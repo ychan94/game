@@ -2,6 +2,7 @@ extends SceneTree
 ## 1분 시험판 장면별 스크린샷 (화면 확인용).
 ##   godot --path . --rendering-driver opengl3 --script res://tests/screens_proto.gd -- <저장 폴더>
 
+const PD = preload("res://src/proto/data.gd")
 var out_dir := ""
 
 
@@ -9,7 +10,7 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	out_dir = args[0] if args.size() > 0 else OS.get_user_data_dir()
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	create_timer(240.0).timeout.connect(func(): print("시간 초과"); quit(1))
+	create_timer(420.0).timeout.connect(func(): print("시간 초과"); quit(1))
 	_all.call_deferred()
 
 
@@ -42,15 +43,31 @@ func _all() -> void:
 	var k = await _open("res://src/game/kiln_scene.tscn")
 	if k.get_script() == null:
 		print("kiln 불러오기 실패"); quit(1); return
+	k.save_enabled = false   # 찍는 동안 판 저장 안 함
+	k.meta.lord_name = ""
+	k._open_naming("title")
+	k.name_edit.text = "가마군주"
+	await _frames(2)
+	await _snap("p00g_naming")
+	k.name_edit.visible = false
+	k.state = "title"
+	k.meta.lord_name = "가마군주"
+	k.meta.lord_exp = 8
 	await _snap("p00b_kiln_title")
+	k.start_ask = true
+	await _snap("p00f_title_continue")
+	k.start_ask = false
 	k.meta.embers = 64
 	k.meta.levels = {"core": 1, "wall": 2, "clay": 1, "ticket": 1, "train": 1, "purse": 1, "fire": 1}
 	k.state = "meta"
 	k.meta_hover = ""
 	await _snap("p00c_kiln_meta")
 	k.meta.records = {"1": [{"time": 132.4, "date": "2026-11-29", "army": ""}, {"time": 151.0, "date": "2026-11-28", "army": ""}], "2": [{"time": 201.7, "date": "2026-11-29", "army": ""}]}
+	k.meta.best = {"reach": 34, "chapter": 3, "night": 4, "kills": 812, "all": false, "date": "2026-11-29"}
 	k.state = "records"
 	await _snap("p00d_kiln_records")
+	k.state = "settings"
+	await _snap("p00e_kiln_settings")
 	k.state = "prep"
 	var run = k.run
 	k.tut_seen = {}
@@ -98,7 +115,14 @@ func _all() -> void:
 		k.gfx["need"] = 3
 		await _frames(2)
 		await _snap("p03a_kiln_gacha_tap")
+		k.gfx["taps"] = 2
+		await _frames(2)
+		await _snap("p03a1_kiln_gacha_tap2")
 		k.gfx["phase"] = "burst"
+		k.gfx["shards"] = k._make_shards(k.gfx["rays"])
+		k.gfx["t"] = 6
+		await _frames(1)
+		await _snap("p03a15_kiln_gacha_shatter")
 		k.gfx["t"] = 24
 		await _frames(1)
 		await _snap("p03a2_kiln_gacha_burst")
@@ -174,6 +198,39 @@ func _all() -> void:
 	await _snap("p05i_kiln_barracks")
 	k.res_pick = -1
 	k.state = "shop"
+	# 합동 기술 고르기
+	run.set_combo(run.best_combo() if run.best_combo() != "" else "blaze")
+	k.state = "combo"
+	await _snap("p05j_kiln_combo")
+	# 도감 네 칸
+	k.codex_from = "prep"
+	k.state = "codex"
+	for tb in [["unit", "dragon"], ["skill", "spear"], ["combo", "spear"], ["rule", "spear"]]:
+		k.codex_tab = tb[0]
+		k.codex_role = tb[1]
+		await _snap("p05k_codex_" + tb[0])
+	# 스킬 영상 · 합동 기술 영상
+	k.codex_tab = "skill"
+	k.codex_role = "cannon"
+	k._preview_start("skill", "cannon", "fire", "")
+	await _frames(40)
+	await _snap("p05m_preview_skill")
+	k.pv_close_now()
+	k._preview_start("combo", "", "", "blaze")
+	for i in 120:
+		await physics_frame
+		if not k.cutin.is_empty() and k.cutin["t"] > 40:
+			break
+	await _frames(60)
+	await _snap("p05n_preview_combo")
+	k.pv_close_now()
+	k.state = "combo"
+	await _snap("p05o_combo_pick")
+	# 상점 목록·확률표
+	k.state = "shop"
+	k.shop_table = true
+	await _snap("p05l_shop_table")
+	k.shop_table = false
 	k.state = "prep"
 	# 전직: ★3 창병 + 같은 관군 재료
 	var sp3: Dictionary = run._add_soldier("spear", "earth", "fine", 3)
@@ -191,9 +248,11 @@ func _all() -> void:
 	# 전투: 합동 기술 파도가 지나가는 순간
 	k.fought = Vector2i(run.chapter, run.night)
 	k.battle = run.start_night()
+	k.battle.combo_id = "blaze"
 	k.battle.village_hp = 99999.0
 	k.state = "battle"
 	var got_wave := false
+	var got_draft := false
 	for i in 1500:
 		await physics_frame
 		if i == 240:
@@ -211,16 +270,35 @@ func _all() -> void:
 			k.hitstop = k.CUTIN_LEN
 			await _frames(40)
 			await _snap("p06d_kiln_cutin")
+		if k.battle.pending == "draft" and not got_draft:
+			# 전술 뽑기 화면 (한 번 찍고 첫 카드)
+			got_draft = true
+			run.roll_draft()
+			k.draft_shown_t = k.t - 60   # 카드가 다 솟아오른 뒤
+			await _frames(3)
+			await _snap("p06e_tactic_draft")
+		_auto_pending(k, run)
 		if k.battle.done:
 			break
+	if not got_draft and not k.battle.done:
+		# 이 시드에서 50마리를 못 채웠으면 직접 띄워서 찍는다
+		k.battle.pending = "draft"
+		run.roll_draft()
+		k.draft_shown_t = k.t - 60
+		await _frames(3)
+		await _snap("p06e_tactic_draft")
+		k.draft_shown_t = k.t - 14   # 솟아오르는 중간
+		await _frames(1)
+		await _snap("p06e2_tactic_draft_rise")
 	while not k.battle.done:
 		await physics_frame
+		_auto_pending(k, run)
 	await _frames(140)
 	await _snap("p07_kiln_night_end")
 	# 챕터 대장들
 	for c in [[1, "chief", "p07b_kiln_chief"], [2, "gumiho", "p07d_kiln_gumiho"], [5, "king", "p07e_kiln_king"]]:
 		run.chapter = c[0]
-		run.night = 5
+		run.night = 6
 		run.state = "prep"
 		k.fought = Vector2i(run.chapter, run.night)
 		k.battle = run.start_night()
@@ -229,25 +307,99 @@ func _all() -> void:
 		k.state = "battle"
 		while not k.battle.units.any(func(u): return u.kind == c[1]):
 			await physics_frame
+			_auto_pending(k, run)
 			if k.battle.done:
 				break
 		await _frames(90)
+		k.cutin = {}
+		await _frames(2)
 		await _snap(c[2])
-	# 챕터 1 클리어 화면
-	run.chapter = 1
-	run.night = 5
+	# 일시정지 창 (Esc)
+	k.paused = true
+	await _frames(2)
+	await _snap("p07h_pause")
+	k.pause_ask = "title"
+	await _frames(2)
+	await _snap("p07i_pause_confirm")
+	k.pause_ask = ""
+	k.paused = false
+	# 최종 보스 스킬 예고 (챕터 5: 스킬 3개)
+	run.chapter = 5
+	run.night = 6
 	run.state = "prep"
-	k.fought = Vector2i(1, 5)
+	k.fought = Vector2i(5, 6)
+	k.battle = run.start_night()
+	k.battle.village_hp = 99999.0
+	k.boss_seen.clear()
+	k.state = "battle"
+	var guard := 0
+	while k.battle.boss_casts.filter(func(c): return c["t"] < c["warn"] / 2).is_empty() and guard < 1500 and not k.battle.done:
+		await physics_frame
+		_auto_pending(k, run)
+		guard += 1
+	k.cutin = {}
+	await _snap("p07g_boss_skill_warn")
+	# 합동 궁극기 (조합마다 다른 연출)
+	for cid in ["volley", "quake", "rite", "guardians"]:
+		k.battle.waves.clear()
+		k.ult_parts.clear()
+		k.ult_marks.clear()
+		k.cutin = {}
+		k.start_ult(cid, PD.COMBOS[cid]["element"])
+		k.battle.waves.append({"element": PD.COMBOS[cid]["element"], "x": 120.0, "power": 1.0, "bonus": "", "combo": true, "id": cid})
+		for f in 22:
+			await physics_frame
+			_auto_pending(k, run)
+		k.cutin = {}
+		await _snap("p06g_ult_" + cid)
+	k.battle.waves.clear()
+	# 원군 고르기 (챕터 3, 대기실 병사)
+	run.clay = 10
+	run.chapter = 3
+	run.night = 2
+	run.state = "prep"
+	k.fought = Vector2i(3, 2)
+	k.battle = run.start_night()
+	k.battle.pending = "reinforce"
+	k.cutin = {}
+	k.rf_pick = run.best_reserve(2)
+	k.state = "battle"
+	await _frames(4)
+	await _snap("p06f_reinforce")
+	k.rf_pick = []
+	# 챕터 1 클리어 화면 (최종 보스 밤)
+	run.chapter = 1
+	run.night = 6
+	run.state = "prep"
+	k.fought = Vector2i(1, 6)
 	var b = run.start_night()
 	b.units = b.units.filter(func(u): return u.team == "ally")
 	b.spawn_queue = []
 	b.step()
 	run.end_night(b)
 	k.battle = b
+	k.cutin = {}
 	k.state = "night_end"
 	k.end_t = 90
 	await _frames(5)
 	await _snap("p07c_kiln_chapter_clear")
+	# 데모 끝 (챕터 3 최종 보스)
+	run.last_chapter = 3
+	run.chapter = 3
+	run.night = 6
+	run.state = "prep"
+	k.fought = Vector2i(3, 6)
+	var bd = run.start_night()
+	bd.units = bd.units.filter(func(u): return u.team == "ally")
+	bd.spawn_queue = []
+	bd.step()
+	run.end_night(bd)
+	k.battle = bd
+	k.state = "night_end"
+	k.end_t = 90
+	await _frames(5)
+	await _snap("p07j_demo_clear")
+	run.last_chapter = 5
 	# 챕터 3 밤 클리어 (전리품에 장비)
 	run.chapter = 3
 	run.night = 2
@@ -268,3 +420,16 @@ func _all() -> void:
 	await _snap("p07f_kiln_loot")
 
 	quit(0)
+
+
+
+## 찍는 동안 전투가 멈추지 않게: 전술 뽑기는 첫 카드, 원군은 추천 병사
+func _auto_pending(k, run) -> void:
+	if k.battle == null:
+		return
+	if k.battle.pending == "draft":
+		if run.draft_offer.is_empty():
+			run.roll_draft()
+		run.pick_tactic(run.draft_offer[0], k.battle)
+	elif k.battle.pending == "reinforce":
+		run.reinforce(k.battle, run.best_reserve(run.reinforce_max()))

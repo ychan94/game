@@ -22,6 +22,7 @@ func bot_merge(run) -> void:
 
 func bot_prep(run, heat: int) -> void:
 	bot_merge(run)
+	run.set_combo(run.best_combo())
 	while run.can_draw() and run.army.size() + run.queued_new() < run.cap():
 		run.draw()
 	for s in run.army.duplicate():
@@ -43,6 +44,12 @@ func play(seed_value: int, heat: int, max_chapter := 1) -> Dictionary:
 		var b = run.start_night()
 		while not b.done and b.frame < 60 * 90:
 			b.step()
+			# 봇도 고르기에 답한다 (2026-11-28 전술 뽑기·원군): 첫 카드 / 가장 센 대기실 병사 3명
+			if b.pending == "draft":
+				run.roll_draft()
+				run.pick_tactic(run.draft_offer[0], b)
+			elif b.pending == "reinforce":
+				run.reinforce(b, run.best_reserve(run.reinforce_max()))
 		run.end_night(b)
 		hp_log.append(roundi(run.village_hp))
 	var st: String = "cleared" if run.state == "prep" or run.state == "won" else run.state
@@ -201,8 +208,9 @@ func test_chapters_advance() -> bool:
 	b.step()
 	run.end_night(b)
 	check(run.chapter == 2 and run.night == 1 and run.state == "prep" and run.chapter_cleared, "다섯째 밤 뒤 챕터 2, 아침 1")
-	check(run.village_hp == PD.VILLAGE_HP, "새 챕터는 마을이 다시 멀쩡")
-	check(run.clay == clay0 + PD.CLAY_PER_NIGHT + PD.CLAY_PER_CHAPTER, "챕터 보너스 흙")
+	# 2026-11-28 '완승 아니면 완패' 고치기: 챕터를 넘기면 마을을 다 고치지 않고 최대의 35% 만큼 고친다
+	check(absf(run.village_hp - minf(PD.VILLAGE_HP, 50.0 + PD.VILLAGE_HP * PD.CHAPTER_REPAIR)) < 0.01, "새 챕터는 마을을 %d%% 고친다 (%.0f)" % [roundi(PD.CHAPTER_REPAIR * 100.0), run.village_hp])
+	check(run.clay == clay0 + roundi(PD.CLAY_PER_NIGHT * PD.BOSS_REWARD_MUL) + PD.CLAY_PER_CHAPTER, "챕터 보너스 흙 (최종 보스 밤 흙은 1.5배)")
 	for c in range(1, PD.CHAPTERS.size()):
 		var a: Array = PD.wave_plan(1, true, c)
 		var z: Array = PD.wave_plan(1, true, c + 1)
@@ -212,7 +220,7 @@ func test_chapters_advance() -> bool:
 		var ch: Dictionary = PD.CHAPTERS[c]
 		check(z.any(func(e): return e[1] == ch["new"]), "챕터 %d 에 새 적 %s" % [c + 1, ch["new"]])
 		var last: Array = PD.wave_plan(PD.KILN_NIGHTS, true, c + 1)
-		check(last.any(func(e): return e[1] == ch["boss"]), "챕터 %d 다섯째 밤 대장 %s" % [c + 1, ch["boss"]])
+		check(last.any(func(e): return e[1] == ch["boss"]), "챕터 %d 마지막(여섯째) 밤 최종 보스 %s" % [c + 1, ch["boss"]])
 	run.chapter = PD.CHAPTERS.size()
 	run.night = PD.KILN_NIGHTS
 	var b2 = run.start_night()
@@ -221,6 +229,23 @@ func test_chapters_advance() -> bool:
 	b2.step()
 	run.end_night(b2)
 	check(run.state == "won", "마지막 챕터를 넘기면 끝까지 지켰다")
+	# 데모: 챕터 3 최종 보스까지 (2026-11-28 "3챕터까지만 열도록")
+	var demo = KilnRun.new(77)
+	demo.last_chapter = PD.DEMO_LAST_CHAPTER
+	demo.draw("spear", "fire")
+	demo.fire()
+	for ch in range(1, PD.DEMO_LAST_CHAPTER + 1):
+		demo.chapter = ch
+		demo.night = PD.KILN_NIGHTS
+		demo.state = "prep"
+		var bd = demo.start_night()
+		bd.units = bd.units.filter(func(u): return u.team == "ally")
+		bd.spawn_queue = []
+		bd.step()
+		demo.end_night(bd)
+		if ch < PD.DEMO_LAST_CHAPTER:
+			check(demo.state == "prep" and demo.chapter == ch + 1, "데모: 챕터 %d 뒤 챕터 %d" % [ch, ch + 1])
+	check(demo.state == "won" and demo.chapter == PD.DEMO_LAST_CHAPTER, "데모: 챕터 %d 최종 보스를 넘기면 끝 (챕터 4는 안 열림)" % PD.DEMO_LAST_CHAPTER)
 	return true
 
 
@@ -402,33 +427,36 @@ func test_loot_tickets_and_equipment() -> bool:
 
 func test_waves_grow_and_chief_on_last_night() -> bool:
 	var p1: Array = PD.wave_plan(1, true)
-	var p5: Array = PD.wave_plan(PD.KILN_NIGHTS, true)
+	# 2026-11-28: 여섯째 밤은 최종 보스 밤(따로 짠 판)이라, '밤이 깊을수록 많다'는 보통 밤 중 마지막(다섯째)과 비교
+	var p5: Array = PD.wave_plan(PD.KILN_NIGHTS - 1, true)
+	var p6: Array = PD.wave_plan(PD.KILN_NIGHTS, true)
 	check(p5.size() > p1.size(), "밤이 깊을수록 적이 많다: %d → %d" % [p1.size(), p5.size()])
-	check(p5.any(func(e): return e[1] == "chief") and not p1.any(func(e): return e[1] == "chief"), "마지막 밤에만 도깨비 대장")
+	check(p6.any(func(e): return e[1] == "chief") and not p5.any(func(e): return e[1] == "chief") and not p1.any(func(e): return e[1] == "chief"), "마지막 밤에만 도깨비 대장")
 	return true
 
 
 func test_synergy_wave_sweeps_left_to_right() -> bool:
 	var b = Battle.new(1, [])
-	for i in 3:
-		b.add_ally("archer", "fire", "normal", "t")
+	b.spawn_queue = []
+	b.combo_id = "blaze"
+	for r in ["slinger", "cannon", "archer"]:
+		var u = b.add_ally(r, "fire", "normal", "t")
+		u.max_hp = 1000000.0
+		u.hp = u.max_hp
 	var near = b.add_enemy("goblin", 100.0)
 	var far = b.add_enemy("goblin", 100.0)
-	near.pos = Vector2(120, 100)
-	far.pos = Vector2(560, 100)
-	near.hp = 1000.0
-	far.hp = 1000.0
-	var hit_near := -1
-	var hit_far := -1
+	near.hp = 100000.0
+	far.hp = 100000.0
+	var order: Array = []
 	for i in PD.SYNERGY_FIRST + 120:
 		near.pos = Vector2(120, 100)
 		far.pos = Vector2(560, 100)
 		b.step()
-		if hit_near < 0 and near.burn_t > 0:
-			hit_near = b.frame
-		if hit_far < 0 and far.burn_t > 0:
-			hit_far = b.frame
-	check(hit_near > 0 and hit_far > hit_near, "파도가 가까운 적부터 차례로 맞힌다: %d, %d" % [hit_near, hit_far])
+		for w in b.waves:
+			for id in w.get("hit", []):
+				if not order.has(id):
+					order.append(id)
+	check(order.size() == 2 and order[0] == near.id and order[1] == far.id, "파도가 가까운 적부터 차례로 맞힌다: %s" % str(order))
 	return true
 
 
@@ -448,6 +476,19 @@ func test_balance_chapters() -> bool:
 	check(ch1 >= 4, "챕터 1은 대체로 넘긴다 (억울함 방지): %d/6" % ch1)
 	check(all_clear == 0, "안전하게만 해서 끝까지 다 깨면 긴장이 없다: %d/6" % all_clear)
 	check(avg >= 2.0 and avg <= 4.0, "평균 챕터 2~4 (챕터마다 어려워진다): %.2f" % avg)
+	# 완승 아니면 완패가 아니게 (2026-11-28): 한 밤에 잃는 마을 체력은 상한까지, 무너지기 전에 마을이 줄어드는 밤이 있다
+	var partial := 0
+	for r in runs:
+		var hp: Array = r["hp"]
+		var prev: float = PD.VILLAGE_HP
+		for v in hp:
+			check(prev - v <= PD.VILLAGE_HP * PD.ROUT_CAP + 0.5, "한 밤에 마을이 %.0f 넘게 줄지 않는다 (%s)" % [PD.VILLAGE_HP * PD.ROUT_CAP, str(hp)])
+			if v > 0 and v < PD.VILLAGE_HP * 0.9:
+				partial += 1
+			prev = v
+		if r["state"] == "lost" and hp.size() >= 2:
+			check(hp[-2] < PD.VILLAGE_HP, "무너진 판은 그 전 밤에 이미 마을이 줄어 있었다 (%s)" % str(hp))
+	check(partial >= runs.size(), "마을이 줄어든 채로 끝난 밤이 있다 (%d번)" % partial)
 	return true
 
 
@@ -456,7 +497,7 @@ func test_skills_all_roles_and_star_levels() -> bool:
 	check(PD.KILN_ROLES.size() == 17 and not PD.KILN_ROLES.has("bulgasari"), "병사 17종, 불가사리 없음")
 	check(PD.grade_roles("mythic") == ["dragon", "baekho", "jujak", "hyeonmu"], "신화 = 청룡·백호·주작·현무")
 	for r in PD.KILN_ROLES:
-		check(PD.SKILLS.has(r) and PD.SKILLS[r]["up"].size() == 3, "%s 스킬과 ★3·★4·★5 강화" % r)
+		check(PD.SKILLS.has(r) and PD.skill_info(r, "water", 0)["up"].size() == 3, "%s 스킬과 ★3·★4·★5 강화" % r)
 		check(PD.faction_of(r) != "", "%s 은(는) 진영이 있다" % r)
 	check([1, 2, 3, 4, 5].map(func(st): return PD.skill_level(st)) == [0, 0, 1, 2, 3], "스킬 단계: ★1·2 기본, ★3·4·5 강화")
 	for r in PD.KILN_ROLES:
@@ -632,9 +673,10 @@ func test_meta_tree() -> bool:
 	var Meta = load("res://src/proto/meta.gd")
 	var m = Meta.new("user://test_meta.cfg")
 	m.embers = 100
-	check(not m.can_buy("command"), "앞 칸(성벽) 없이 지휘 한도는 못 산다")
+	check(not m.can_buy("repair"), "앞 칸(성벽) 없이 마을 수리는 못 산다")
 	check(m.buy("wall") and m.embers == 100 - Meta.NODES["wall"]["cost"][0], "성벽 1단계")
-	check(m.buy("command"), "이제 지휘 한도")
+	check(not m.can_buy("recruit"), "지휘 한도 없이 신병 모집은 못 산다")
+	check(m.buy("command"), "지휘 한도 (부대 가지 첫 칸)")
 	check(m.buy("clay") and m.buy("train"), "흙 창고·단련")
 	var e: Dictionary = m.effects()
 	var run = KilnRun.new(3, e)
@@ -647,7 +689,27 @@ func test_meta_tree() -> bool:
 	var m2 = Meta.new("user://test_meta.cfg")
 	m2.load_saved()
 	check(m2.level("command") == 1 and m2.embers == m.embers, "저장·불러오기")
-	check(Meta.embers_for(2, 12, 400) == 2 * 10 + 12 * 2 + 10, "불씨 = 챕터×10 + 밤×2 + 처치/40")
+	check(Meta.NODES.size() >= 30 and Meta.BRANCH_NAME.size() == 7, "전술 강화 %d칸 · 가지 7개" % Meta.NODES.size())
+	check(Meta.NODES["command"]["max"] >= 3 and Meta.NODES["command"]["key"] == "cap", "부대 자리 +3 까지")
+	for id in Meta.NODES:
+		var n: Dictionary = Meta.NODES[id]
+		check(n["cost"].size() == n["max"] and n["cost"].all(func(c): return c <= 6), "%s 값은 불씨 6 이하 (★3 밤마다 1개)" % id)
+		check(n["need"] == "" or Meta.NODES.has(n["need"]), "%s 앞 칸이 있다" % id)
+	return true
+
+
+## 불씨: 아침·밤을 ★3(마을 90%↑)으로 넘길 때마다 1개
+func test_embers_from_three_stars() -> bool:
+	for case in [[1.0, 1], [0.8, 0]]:
+		var run = KilnRun.new(9)
+		run.draw("spear", "fire")
+		run.fire()
+		var b = run.start_night()
+		b.spawn_queue = []
+		b.step()
+		b.village_hp = PD.VILLAGE_HP * case[0]
+		run.end_night(b)
+		check(run.embers_earned == case[1], "마을 %d%% → 불씨 %d" % [int(case[0] * 100), case[1]])
 	return true
 
 
@@ -746,4 +808,486 @@ func test_enemy_cannot_hit_from_off_field() -> bool:
 	for i in 90:
 		b2.step()
 	check(a2.pos.x > x0 + 20.0 or not e2.alive, "멀리서 쏘는 적에게 다가간다 (%.0f → %.0f)" % [x0, a2.pos.x])
+	return true
+
+
+
+## 유약마다 스킬이 다르다: 이름 51개가 모두 다르고, 설명의 숫자가 실제 피해와 같다
+func test_skills_differ_by_glaze() -> bool:
+	var names := {}
+	for r in PD.KILN_ROLES:
+		for e in PD.ELEMENTS:
+			names[PD.skill_name(r, e)] = true
+			var info: Dictionary = PD.skill_info(r, e, 0)
+			check(info["desc"] != "" and info["elem"] != "", "%s %s 설명" % [r, e])
+	check(names.size() == PD.KILN_ROLES.size() * 3, "스킬 이름 %d개가 모두 다르다 (%d)" % [PD.KILN_ROLES.size() * 3, names.size()])
+	# 창병: 설명의 % = 실제 피해 (진사는 +25%)
+	for e in PD.ELEMENTS:
+		var b = Battle.new(5, [])
+		b.spawn_queue = []
+		var u = b.add_ally("spear", e, "normal", "창병", 1.0, {"star": 3})
+		var t = b.add_enemy("goblin", u.pos.y)
+		t.hp = 100000.0
+		t.max_hp = 100000.0
+		t.pos = u.pos + Vector2(40, 0)
+		var hp0: float = t.hp
+		b._skill(u, "spear")
+		var pct: float = (hp0 - t.hp) / u.atk * 100.0
+		var want: int = roundi(PD.SKILLS["spear"]["pct"] * 100.0 * 1.5 * (PD.SKILL_FIRE_POW if e == "fire" else 1.0))
+		check(PD.skill_info("spear", e, 1)["desc"].find("%d%%" % want) >= 0, "창병 %s 설명에 %d%%" % [e, want])
+		check(absf(pct - want) <= 1.0 + t.armor * 100.0 / u.atk, "창병 %s ★3 피해 공격력의 %d%% (실제 %.0f%%)" % [e, want, pct])
+		match e:
+			"water": check(t.slow_t > 0, "청자: 맞은 적 느리게")
+			"fire": check(t.burn_t > 0, "진사: 맞은 적 화상")
+			"earth": check(t.stun_t > 0 and u.shield_hp > 0.0, "흑유: 기절 + 보호막")
+	# 돕는 스킬: 무당 유약별
+	for e in PD.ELEMENTS:
+		var b2 = Battle.new(6, [])
+		b2.spawn_queue = []
+		var h = b2.add_ally("healer", e, "normal", "무당", 1.0, {"star": 1})
+		var a = b2.add_ally("spear", "water", "normal", "창병", 1.0, {"star": 1})
+		a.pos = h.pos + Vector2(10, 0)
+		a.hp = a.max_hp * 0.3
+		b2._skill(h, "healer")
+		match e:
+			"water": check(a.hp > a.max_hp * 0.3, "청자 굿: 회복")
+			"fire": check(a.buff_t > 0, "진사 굿: 공격력 오름")
+			"earth": check(a.shield_hp > 0.0, "흑유 굿: 보호막")
+	return true
+
+
+## 스킬 균형: 공격 스킬마다 '한 번에 주는 피해 ÷ 재사용 초' (공격력 10, ★3, 적 6명 무리)를 재서
+## 가장 센 것이 가운데 값의 3배를 넘지 않게. 표는 출력으로 남긴다
+func test_skill_balance() -> bool:
+	var rows: Array = []
+	for r in PD.KILN_ROLES:
+		if PD.SKILLS[r]["kind"] != "hit":
+			continue
+		for e in PD.ELEMENTS:
+			var cl: float = _skill_damage(r, e, 6)
+			var one: float = _skill_damage(r, e, 1)
+			var sec: float = PD.SKILLS[r]["cd"] / float(PD.FPS)
+			rows.append([r, e, roundi(cl), roundi(one), (cl + one) / 2.0 / sec])
+	var vals: Array = rows.map(func(x): return x[4])
+	vals.sort()
+	var med: float = vals[vals.size() / 2]
+	print("  스킬 균형 (공격력 10, ★3): 역할 유약 / 무리6 한번 / 대장1 한번 / 평균 초당")
+	for x in rows:
+		print("    %-9s %-6s %5d %5d  %5.1f%s" % [x[0], x[1], x[2], x[3], x[4], "  ← 셈" if x[4] > med * 2.0 else ("  ← 약함" if x[4] < med / 2.0 else "")])
+	print("    가운데 값 %.1f / 가장 큼 %.1f / 가장 작음 %.1f" % [med, vals[-1], vals[0]])
+	check(vals[-1] <= med * 3.0, "가장 센 스킬이 가운데 값의 3배 이하 (%.1f vs %.1f)" % [vals[-1], med])
+	check(vals[0] >= med / 3.0, "가장 약한 스킬이 가운데 값의 1/3 이상 (%.1f vs %.1f)" % [vals[0], med])
+	return true
+
+
+## 스킬 한 번의 피해 (공격력 10, ★3). n 명이 앞에 모여 있을 때
+func _skill_damage(r: String, e: String, n: int) -> float:
+	var b = Battle.new(7, [])
+	b.spawn_queue = []
+	var u = b.add_ally(r, e, "normal", r, 1.0, {"star": 3})
+	u.atk = 10.0
+	u.pos = Vector2(200, 130)
+	var es: Array = []
+	for i in n:
+		var t = b.add_enemy("goblin", 130.0)
+		t.hp = 100000.0
+		t.max_hp = 100000.0
+		t.armor = 0.0
+		t.pos = Vector2(240 + (i % 3) * 14, 118 + (i / 3) * 20) if n > 1 else Vector2(240, 130)
+		es.append(t)
+	b._skill(u, r)
+	var lost: float = 0.0
+	for t in es:
+		lost += 100000.0 - t.hp
+	return lost
+
+
+
+## 합동 기술 고르기: 하나만, 부대에 필요한 병사가 있어야 쓸 수 있다
+func test_combo_select_one() -> bool:
+	var run = KilnRun.new(4)
+	for r in ["spear", "shield", "archer"]:
+		run.draw(r, "water")
+	run.fire()
+	check(run.combo_ready("tide") and not run.combo_ready("blaze"), "부대에 창병·방패병·궁수 → 해일 진격만")
+	check(run.best_combo() == "tide", "쓸 수 있는 것 중 고르기")
+	check(run.set_combo("tide") and run.combo == "tide", "고르기")
+	check(run.set_combo("quake") and run.combo == "quake", "다시 고르면 바뀐다 (하나만)")
+	var b = run.start_night()
+	check(b.combo_id == "quake", "전투에 고른 것 하나만 넘어간다")
+	return true
+
+
+## 진주 상점 확률표: 합 100%, 뽑기권은 하루 한 칸(1장, 드물게 5장), 장비는 챕터 3부터, 사면 가방으로
+func test_shop_table_tickets_equip() -> bool:
+	for ch in [1, 3]:
+		var tot := 0.0
+		for r in PD.shop_table(ch):
+			tot += r[1]
+		check(absf(tot - 1.0) < 1e-6, "챕터 %d 확률 합 100%%" % ch)
+	check(not PD.shop_table(1).any(func(r): return PD.SHOP_ITEMS[r[0]]["stat"] == "equip"), "챕터 1·2 에는 장비 없음")
+	check(PD.shop_table(3).any(func(r): return PD.SHOP_ITEMS[r[0]]["stat"] == "equip"), "챕터 3부터 장비")
+	var run = KilnRun.new(11)
+	var t5 := 0
+	var days := 2000
+	for d in days:
+		run.restock()
+		var nt: int = run.shop.filter(func(k): return PD.SHOP_ITEMS[k]["stat"] == "ticket").size()
+		check(nt <= 1, "뽑기권은 하루 한 칸만")
+		if run.shop.has("ticket5"):
+			t5 += 1
+	check(t5 > 0 and t5 < days * 0.15, "5장 꾸러미는 드물게 (%d/%d일)" % [t5, days])
+	run.chapter = 3
+	run.shop = ["eq_blade", "ticket5", "", ""]
+	run.pearls = 99
+	var inv0: int = run.inventory.size()
+	check(run.buy(0) and run.inventory.size() == inv0 + 1 and run.inventory[-1]["type"] == "blade", "장비를 사면 가방으로")
+	var tk0: int = run.tickets
+	check(run.buy(1) and run.tickets == tk0 + 5, "꾸러미는 뽑기권 5장")
+	return true
+
+
+## 전직 점검 (대기실·합치기와 함께): 재료가 대기실에 있어도 되고, 전직한 병사를 합쳐도 전직이 남는다
+func test_promotion_with_reserve_and_merge() -> bool:
+	var run = KilnRun.new(21)
+	var a: Dictionary = run._add_soldier("spear", "fire", "normal", 3)
+	var ing: Dictionary = run._add_soldier("shield", "earth", "normal", 1, true)   # 대기실
+	ing["equip"] = {"id": 999, "type": "blade", "level": 1}
+	check(not run.in_army(ing["id"]) and run.promo_partners(a["id"]).has(ing["id"]), "대기실 병사도 전직 재료")
+	var inv0: int = run.inventory.size()
+	var m: Dictionary = run.promote(a["id"], ing["id"])
+	check(not m.is_empty() and m["promo"] == "shield" and run.soldier(ing["id"]).is_empty(), "전직: 방패병 스킬을 얻고 재료는 사라진다")
+	check(run.inventory.size() == inv0 + 1, "재료의 장비는 가방으로")
+	check(not run.can_promote(a["id"], run._add_soldier("cavalry", "fire", "normal")["id"]), "한 번만 전직")
+	# 전직한 ★3 + ★3 둘 → 합치면 ★4, 전직은 남는다
+	run._add_soldier("spear", "water", "normal", 3)
+	run._add_soldier("spear", "earth", "normal", 3, true)
+	var g: Array = run.merge_groups().filter(func(x): return x.has(a["id"]))
+	check(not g.is_empty(), "전직한 병사도 같은 병사·같은 별이면 합칠 수 있다")
+	var mm: Dictionary = run.merge(g[0])
+	check(mm["star"] == 4 and mm["promo"] == "shield", "합쳐도 전직(방패병 스킬)은 남는다")
+	var b = run.start_night()
+	var u = b.units.filter(func(o): return o.kind == "spear" and o.skills.size() == 2)
+	check(not u.is_empty() and u[0].skills == ["spear", "shield"], "전투에서 스킬 2개")
+	return true
+
+
+## 장비 점검: 챕터 3 전에는 못 끼고, 끼면 능력치가 오르고, 빼기·바꾸기·대기실로 보내기·돌려보내기에서 장비가 사라지지 않는다
+func test_equipment_flow() -> bool:
+	var run = KilnRun.new(22)
+	var s: Dictionary = run._add_soldier("spear", "fire", "normal")
+	var it := {"id": 501, "type": "blade", "level": 2}
+	run.inventory.append(it)
+	check(not run.equip(s["id"], 501), "챕터 1 에는 장비를 못 낀다")
+	run.chapter = 3
+	check(run.equip(s["id"], 501) and run.inventory.is_empty(), "챕터 3: 끼운다")
+	var st: Dictionary = run.soldier_stats(s)
+	var plain: Dictionary = run._add_soldier("spear", "fire", "normal")
+	check(st["atk"] > run.soldier_stats(plain)["atk"], "칼날++ 공격력이 정보창 수치에 보인다 (%d > %d)" % [st["atk"], run.soldier_stats(plain)["atk"]])
+	run.inventory.append({"id": 502, "type": "armor", "level": 1})
+	check(run.equip(s["id"], 502) and run.inventory.size() == 1 and run.inventory[0]["id"] == 501, "바꿔 끼우면 전 장비는 가방으로")
+	check(run.unequip(s["id"]) and run.inventory.size() == 2 and s["equip"].is_empty(), "빼기")
+	run.equip(s["id"], 501)
+	check(run.to_reserve(s["id"]) and run.soldier(s["id"])["equip"]["id"] == 501, "대기실로 가도 장비는 그대로")
+	check(run.release(s["id"]) and run.inventory.any(func(x): return x["id"] == 501), "돌려보내면 장비는 가방으로")
+	# 모든 장비 종류가 전투 능력치에 들어간다
+	for t in PD.EQUIPS:
+		var r2 = KilnRun.new(23)
+		r2.chapter = 3
+		var a: Dictionary = r2._add_soldier("spear", "fire", "normal")
+		var c: Dictionary = r2._add_soldier("spear", "fire", "normal")
+		r2.inventory.append({"id": 600, "type": t, "level": 1})
+		r2.equip(a["id"], 600)
+		var b = r2.start_night()
+		var ua = b.units.filter(func(o): return o.team == "ally")[0]
+		var uc = b.units.filter(func(o): return o.team == "ally")[1]
+		check(ua.atk > uc.atk or ua.max_hp > uc.max_hp or ua.cd_max < uc.cd_max or ua.regen > uc.regen, "%s 장비가 전투에 들어간다" % t)
+	return true
+
+
+## 합동 기술 피해 = 조합에 드는 병사들의 공격력 합 × pct (2026-11-28)
+func test_combo_damage_from_atk_sum() -> bool:
+	var b = Battle.new(31, [])
+	b.spawn_queue = []
+	b.combo_id = "blaze"
+	var sum := 0.0
+	for r in ["slinger", "cannon", "archer", "archer"]:
+		var u = b.add_ally(r, "fire", "normal", r, 2.5)
+		u.max_hp = 1000000.0
+		u.hp = u.max_hp
+		sum += u.atk
+	var spear = b.add_ally("spear", "fire", "normal", "창병", 1.0)   # 조합에 없는 병사는 안 센다
+	spear.max_hp = 1000000.0
+	spear.hp = spear.max_hp
+	var t = b.add_enemy("goblin", 130.0)
+	t.hp = 1000000.0
+	t.max_hp = 1000000.0
+	t.armor = 0.0
+	t.speed = 0.0
+	var ev := {}
+	for i in PD.SYNERGY_FIRST + 120:
+		t.pos = Vector2(400, 130)
+		var hp0: float = t.hp
+		b.step()
+		for e in b.events:
+			if e["kind"] == "synergy":
+				ev = e
+	check(not ev.is_empty() and absf(ev["atk_sum"] - sum) < 0.01, "참여 병사 공격력 합 %.1f (창병 제외)" % sum)
+	check(absf(ev["dmg"] - sum * PD.COMBOS["blaze"]["pct"]) < 0.01, "피해 = 합 × %d%%" % roundi(PD.COMBOS["blaze"]["pct"] * 100.0))
+	check(PD.combo_dmg_text("blaze").find("%d%%" % roundi(PD.COMBOS["blaze"]["pct"] * 100.0)) >= 0, "설명에 같은 %")
+	var run = KilnRun.new(32)
+	for r in ["slinger", "cannon", "archer"]:
+		run.draw(r, "fire")
+	run.fire()
+	var cp: Dictionary = run.combo_power("blaze")
+	check(cp["n"] == 3 and cp["dmg"] > 0.0, "로비에서 지금 피해를 미리 본다 (%d)" % roundi(cp["dmg"]))
+	return true
+
+
+
+## 새 전술 강화 효과가 실제로 들어간다
+func test_meta_new_effects() -> bool:
+	var e := {"start_soldier": 2.0, "skill": 0.2, "regen": 0.004, "shield": 0.08, "boss_dmg": 0.15, "night_clay": 2.0, "pearl_rate": 2.0, "legend_bonus": 0.04, "combo_heal": 0.1, "cap": 3.0}
+	var run = KilnRun.new(41, e)
+	check(run.army.size() == 2 and run.army.all(func(s): return PD.ROLE_GRADE[s["role"]] == "common"), "신병 모집: 일반 병사 2명으로 시작")
+	check(run.cap() == PD.ARMY_CAP_START + 3, "지휘 한도 +3")
+	check(run.kiln.odds()["legend"] >= PD.kiln_odds(0)["legend"] + 0.04 - 1e-6, "요변 기운 +4%p")
+	var b = run.start_night()
+	var u = b.units.filter(func(o): return o.team == "ally")[0]
+	check(u.regen > 0.0 and u.shield_hp > 0.0 and u.boss_dmg > 0.0 and u.skill_pow > 1.0, "회복·보호막·대장 피해·스킬 위력")
+	check(b.combo_heal > 0.0, "합동 기술 회복")
+	b.spawn_queue = []
+	b.units = b.units.filter(func(o): return o.team == "ally")
+	b.stats["kills"] = 8
+	b.step()
+	var c0: int = run.clay
+	var p0: int = run.pearls
+	run.end_night(b)
+	check(run.clay >= c0 + PD.CLAY_PER_NIGHT + 2, "흙 수레 +2")
+	check(run.pearls >= p0 + 8 / (PD.PEARL_PER_KILLS - 2), "진주 사냥꾼: %d마리마다 진주" % (PD.PEARL_PER_KILLS - 2))
+	return true
+
+
+
+## 챕터마다 밤 6번, 여섯째 밤은 최종 보스 (처음부터 나온다), 보상은 1.5배
+func test_final_boss_night() -> bool:
+	check(PD.KILN_NIGHTS == 6, "챕터마다 밤 6번")
+	for ch in range(1, PD.CHAPTERS.size() + 1):
+		var p5: Array = PD.wave_plan(5, true, ch)
+		var p6: Array = PD.boss_plan(ch)
+		var boss: String = PD.CHAPTERS[ch - 1]["boss"]
+		check(not p5.any(func(e): return e[1] == boss), "챕터 %d 다섯째 밤에는 보스가 없다" % ch)
+		var bs: Array = p6.filter(func(e): return e[1] == boss)
+		check(bs.size() == 1 and bs[0][2].get("final", false) and bs[0][0] <= 400, "챕터 %d 여섯째 밤: 최종 보스가 일찍 나온다" % ch)
+		var esc: Array = p6.filter(func(e): return e[1] != boss)
+		check(esc.size() == PD.BOSS_ESCORTS and esc.all(func(e): return absi(e[0] - bs[0][0]) <= 30), "챕터 %d: 호위 %d명이 보스와 함께 처음부터" % [ch, PD.BOSS_ESCORTS])
+		var nsk: int = bs[0][2].get("boss_skills", []).size()
+		check(nsk >= 1 and nsk <= 3 and nsk == PD.BOSS_SKILL_COUNT[ch - 1], "챕터 %d 보스 스킬 %d개" % [ch, nsk])
+	check(PD.boss_skills(1).size() == 1 and PD.boss_skills(5).size() == 3, "보스 스킬은 난이도에 따라 1~3개")
+	# 보상 1.5배: 같은 밤을 보통 밤 / 보스 밤으로 넘긴다
+	var got := []
+	for nt in [3, PD.KILN_NIGHTS]:
+		var run = KilnRun.new(51)
+		run.night = nt
+		run.draw("spear", "fire")
+		run.fire()
+		var b = run.start_night()
+		b.spawn_queue = []
+		b.units = b.units.filter(func(u): return u.team == "ally")
+		b.stats["kills"] = 60
+		b.step()
+		run.end_night(b)
+		got.append(run.last_loot)
+	check(got[1]["tickets"] == roundi(got[0]["tickets"] * PD.BOSS_REWARD_MUL), "뽑기권 1.5배 (%d → %d)" % [got[0]["tickets"], got[1]["tickets"]])
+	check(got[1]["clay"] == roundi(got[0]["clay"] * PD.BOSS_REWARD_MUL), "흙 1.5배")
+	check(got[1]["pearls"] == roundi(got[0]["pearls"] * PD.BOSS_REWARD_MUL), "진주 1.5배")
+	return true
+
+
+## 최종 보스 스킬: 예고(경고 원)가 먼저 뜨고, 그 뒤에 원 안의 병사만 맞는다
+func test_boss_skills() -> bool:
+	var b = Battle.new(7, [])
+	b.spawn_queue = []
+	var boss = b.add_enemy("king", 120.0, {"boss_skills": ["slam", "rain", "roar"], "final": true})
+	boss.pos = Vector2(400, 120)
+	boss.speed = 0.0
+	var near = b.add_ally("spear", "fire", "normal", "가까이", 1.0)
+	var far = b.add_ally("archer", "water", "normal", "멀리", 1.0)
+	near.pos = Vector2(420, 120)
+	near.home = near.pos
+	near.fixed_home = true
+	near.max_hp = 1e6
+	near.hp = 1e6
+	near.speed = 0.0
+	far.fixed_home = true
+	far.pos = Vector2(150, 30)
+	far.home = far.pos
+	far.max_hp = 1e6
+	far.hp = 1e6
+	far.speed = 0.0
+	boss.bskill_t = [5, 9999, 9999]
+	var warned := false
+	var fired := false
+	var hp_far0: float = far.hp
+	for i in 80:
+		b.step()
+		for e in b.events:
+			if e["kind"] == "boss_warn" and e["id"] == "slam":
+				warned = true
+				check(not fired, "예고가 먼저")
+			if e["kind"] == "boss_skill" and e["id"] == "slam" and not fired:
+				fired = true
+				check(near.stun_t > 0, "가까운 병사는 맞고 기절한다")
+	check(warned and fired, "땅 울리기: 예고 → 발동")
+	check(far.hp == hp_far0, "원 밖 병사는 안 맞는다")
+	boss.bskill_t = [9999, 9999, 1]
+	for i in 40:
+		b.step()
+	check(boss.shield_hp > 0.0 and boss.buff_t > 0, "분노의 포효: 보호막 + 공격력")
+	return true
+
+
+## 전술 뽑기: 챕터 2부터, 처치 50마다 멈추고 카드 3장, 고르면 지금 병사에게 바로 (그 밤에만)
+func test_tactic_draft() -> bool:
+	var r1 = KilnRun.new(52)
+	r1.draw("archer", "fire")
+	r1.fire()
+	check(r1.start_night().draft_every == 0, "챕터 1 에는 전술 뽑기 없음")
+	var run = KilnRun.new(53)
+	run.chapter = 2
+	run.draw("archer", "fire")
+	run.fire()
+	var b = run.start_night()
+	check(b.draft_every == PD.DRAFT_KILLS, "챕터 2: 처치 %d마다" % PD.DRAFT_KILLS)
+	b.spawn_queue = []
+	b.stats["kills"] = PD.DRAFT_KILLS
+	var u = b.units.filter(func(o): return o.team == "ally")[0]
+	u.max_hp = 1e6
+	u.hp = 1e6
+	b.add_enemy("goblin", 100.0).pos = Vector2(500, 100)
+	b.step()
+	check(b.pending == "draft", "50마리 → 전투가 멈추고 카드")
+	var f0: int = b.frame
+	b.step()
+	check(b.frame == f0, "고르기 전에는 전투가 멈춰 있다")
+	var offer: Array = run.roll_draft()
+	check(offer.size() == PD.DRAFT_CHOICES and offer.size() == {} .merged({offer[0]: 1, offer[1]: 1, offer[2]: 1}).size(), "서로 다른 카드 %d장" % PD.DRAFT_CHOICES)
+	var atk0: float = u.atk
+	run.pick_tactic("t_atk", b)
+	check(b.pending == "" and absf(u.atk - atk0 * 1.08) < 0.01, "고르면 지금 병사 공격력 +8%")
+	var s: Dictionary = run.army[0]
+	check(run.soldier_mods(s).get("atk", 0.0) >= 0.08, "그 밤 동안은 남는다")
+	run.end_night(b)
+	check(run.tactics.is_empty() and run.soldier_mods(s).get("atk", 0.0) < 0.08, "밤이 끝나면 전술 카드는 사라진다 (그 밤에만)")
+	# 보스 밤: 보스 체력 50% 에서 한 번
+	run.night = PD.KILN_NIGHTS
+	var bb = run.start_night()
+	check(bb.boss_stage, "여섯째 밤은 보스 밤")
+	bb.spawn_queue = []
+	var boss = bb.add_enemy(PD.CHAPTERS[1]["boss"], 100.0)
+	boss.pos = Vector2(560, 100)
+	boss.hp = boss.max_hp * 0.49
+	bb.stats["kills"] = 999
+	bb.step()
+	check(bb.pending == "draft" and bb.boss_draft_done, "보스 체력 50% 이하 → 카드 (처치 수와 상관없이 한 번)")
+	return true
+
+
+## 원군: 챕터 2부터, 아군이 다 쓰러지면 멈추고 대기실 병사(최대 3명, 1명당 흙 2)를 불러 이어 싸운다 (한 밤에 한 번)
+func test_reinforcements() -> bool:
+	var run = KilnRun.new(54)
+	run.chapter = 2
+	run.draw("spear", "fire")
+	run.fire()
+	for i in 5:
+		run._add_soldier("archer", "water", "normal", 1, true)
+	run.clay = 10
+	var b = run.start_night()
+	check(b.reinforce_ok, "챕터 2 + 대기실 병사 + 흙 → 원군 가능")
+	b.spawn_queue = []
+	var e = b.add_enemy("goblin", 100.0)
+	e.hp = 1e6
+	e.pos = Vector2(560, 100)
+	for u in b.units:
+		if u.team == "ally":
+			u.alive = false
+	b.step()
+	check(b.pending == "reinforce" and not b.done, "아군 전멸 → 마을이 무너지지 않고 원군 고르기")
+	var ids: Array = run.best_reserve(PD.REINFORCE_COUNT)
+	var got: Array = run.reinforce(b, ids)
+	check(got.size() == 3 and b._count("ally") == 3 and b.pending == "", "대기실 병사 3명이 나와 이어 싸운다")
+	check(run.clay == 10 - 3 * PD.REINFORCE_CLAY, "원군 1명당 흙 %d" % PD.REINFORCE_CLAY)
+	for u in b.units:
+		if u.team == "ally":
+			u.alive = false
+	b.step()
+	check(b.done and b.result == "hold", "두 번째 전멸이면 (한 밤에 한 번) 약탈하고 물러간다")
+	# 흙이 모자라면 부를 수 있는 만큼만, 흙 1명 값도 없으면 원군 없음
+	var r3 = KilnRun.new(56)
+	r3.chapter = 2
+	r3.draw("spear", "fire")
+	r3.fire()
+	for i in 5:
+		r3._add_soldier("archer", "water", "normal", 1, true)
+	r3.clay = 3
+	check(r3.reinforce_max() == 1, "흙 3 → 원군 1명만")
+	r3.clay = 1
+	check(not r3.start_night().reinforce_ok, "흙이 모자라면 원군 없음")
+	var r2 = KilnRun.new(55)
+	r2.chapter = 1
+	r2._add_soldier("archer", "water", "normal", 1, true)
+	r2.draw("spear", "fire")
+	r2.fire()
+	r2.clay = 10
+	check(not r2.start_night().reinforce_ok, "챕터 1 에는 원군 없음")
+	return true
+
+
+## 판 저장: 저장했다 불러오면 같은 판 (병사·자원·밤·챕터·가마·뽑기 운까지) — Esc·창 닫기로 판이 사라지지 않게
+func test_run_save() -> bool:
+	var path := "user://test_run_save.save"
+	var run = KilnRun.new(91)
+	run.last_chapter = 3
+	run.draw("spear", "fire")
+	run.draw("archer", "water")
+	run.fire()
+	var b = run.start_night()
+	b.units = b.units.filter(func(u): return u.team == "ally")
+	b.spawn_queue = []
+	b.step()
+	run.end_night(b)
+	run.pearls = 7
+	check(run.save_to(path), "저장된다")
+	check(KilnRun.has_save(path), "저장 파일이 있다")
+	var r2 = KilnRun.load_from(path)
+	check(r2 != null, "불러온다")
+	check(var_to_str(r2.to_save()) == var_to_str(run.to_save()), "불러온 판이 저장한 판과 같다")
+	check(r2.army.size() == run.army.size() and r2.night == run.night and r2.pearls == 7 and r2.last_chapter == 3, "병사·밤·진주·데모 챕터가 그대로")
+	# 운도 이어진다: 같은 다음 뽑기
+	run.draw("spear", "earth")
+	r2.draw("spear", "earth")
+	run.fire()
+	r2.fire()
+	check(var_to_str(run.army.map(func(s): return [s["role"], s["tier"]])) == var_to_str(r2.army.map(func(s): return [s["role"], s["tier"]])), "불러온 뒤 뽑기 결과도 같다")
+	KilnRun.clear_save(path)
+	check(not KilnRun.has_save(path), "판이 끝나면 지운다")
+	return true
+
+
+## 군주 이름·단계 (2026-12-01 "닉네임 ... 군주 같은 개념")
+func test_lord_profile() -> bool:
+	var MetaS = load("res://src/proto/meta.gd")
+	check(MetaS.clean_name("  가마왕 ") == "가마왕", "이름 앞뒤 빈칸은 뺀다")
+	check(MetaS.clean_name("가") == "" and MetaS.clean_name("가나다라마바사아자") == "", "이름은 2~8자")
+	var m = MetaS.new("user://test_meta_lord.cfg")
+	m.lord_name = "흙도공"
+	check(m.lord_title() == "마을 촌장" and m.lord_level() == 0, "처음은 마을 촌장")
+	m.lord_exp = 20
+	check(m.lord_level() == 2 and m.lord_title() == "성주", "넘긴 밤이 쌓이면 칭호가 오른다")
+	check(m.add_record(1, 100.0) == 1 and m.records["1"][0]["name"] == "흙도공", "랭킹 기록에 군주 이름")
+	m.save()
+	var m2 = MetaS.new("user://test_meta_lord.cfg")
+	m2.load_saved()
+	check(m2.lord_name == "흙도공" and m2.lord_exp == 20, "군주 이름·경험이 저장된다")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta_lord.cfg"))
 	return true

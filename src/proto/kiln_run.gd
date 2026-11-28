@@ -35,6 +35,12 @@ var bet_busts := 0               # 내기 꽝 횟수 (3번이면 다음 내기 �
 var last_bet := {}               # 방금 내기 결과 (화면용) {key, name, desc, ids}
 var last_draw := {}              # 방금 뽑은 것 (화면용)
 var last_stars := 0              # 방금 밤의 별 (마을 체력 %)
+var last_bought := {}            # 방금 상점에서 산 장비 (화면용)
+var tactics: Array = []          # 전술 뽑기로 고른 카드 (그 밤에만 모든 병사에게)
+var draft_offer: Array = []      # 지금 내놓은 카드 3장
+var combo := ""                  # 로비에서 고른 합동 기술 (하나만)
+var embers_earned := 0           # 이번 판에서 얻은 불씨 (★3 밤마다 1)
+var free_rerolls := 0            # 오늘 아침 남은 공짜 다시 진열
 
 
 var meta := {}                   # 전술 강화 효과 (판 시작 때 받는다)
@@ -42,6 +48,7 @@ var chapter_time := 0.0          # 이번 챕터 밤 전투 시간 합 (초) —
 var last_chapter_time := 0.0     # 방금 넘긴 챕터의 시간
 var total_kills := 0
 var nights_cleared := 0
+var last_chapter: int = D.CHAPTERS.size()   # 이 판의 마지막 챕터 (데모는 D.DEMO_LAST_CHAPTER)
 
 
 func _init(seed_value: int, meta_effects := {}) -> void:
@@ -52,8 +59,15 @@ func _init(seed_value: int, meta_effects := {}) -> void:
 	tickets += int(meta.get("start_tickets", 0.0))
 	pearls += int(meta.get("start_pearls", 0.0))
 	kiln.safe_bonus = int(meta.get("safe_heat", 0.0))
+	kiln.fine_bonus = meta.get("fine_bonus", 0.0)
+	kiln.legend_bonus = meta.get("legend_bonus", 0.0)
+	# 신병 모집: 판을 시작할 때 일반 병사
+	for i in int(meta.get("start_soldier", 0.0)):
+		var cr: Array = D.grade_roles("common")
+		_add_soldier(cr[rng.randi() % cr.size()], D.ELEMENTS[rng.randi() % D.ELEMENTS.size()], "normal")
 	kiln.shard_need = maxi(1, D.SHARDS_FOR_LEGEND - int(meta.get("shard_need", 0.0)))
 	restock()
+	free_rerolls = int(meta.get("free_reroll", 0.0))
 
 
 func bet_pity() -> int:
@@ -177,6 +191,47 @@ func over_cap() -> int:
 
 func can_start_night() -> bool:
 	return state == "prep" and queue.is_empty() and not army.is_empty() and over_cap() == 0
+
+
+## 합동 기술: 지금 부대로 쓸 수 있나 / 고르기 (하나만)
+func army_roles() -> Array:
+	var out: Array = []
+	for s in army:
+		if not out.has(s["role"]):
+			out.append(s["role"])
+	return out
+
+
+func combo_ready(id: String) -> bool:
+	return D.combo_ok(id, army_roles())
+
+
+func set_combo(id: String) -> bool:
+	if id != "" and not D.COMBOS.has(id):
+		return false
+	combo = id
+	return true
+
+
+## 지금 부대로 이 합동 기술을 쓰면: 참여 병사 공격력 합, 적 하나에 주는 피해
+func combo_power(id: String) -> Dictionary:
+	var cr: Array = D.combo_roles(id)
+	var atk_sum := 0.0
+	var n := 0
+	for s in army:
+		if cr.has(s["role"]):
+			atk_sum += soldier_stats(s)["atk"]
+			n += 1
+	return {"atk_sum": atk_sum, "dmg": atk_sum * D.COMBOS[id]["pct"] * (1.0 + meta.get("combo_pow", 0.0)), "n": n}
+
+
+## 지금 부대로 쓸 수 있는 합동 기술 중 피해가 가장 큰 것 (봇·처음 고를 때)
+func best_combo() -> String:
+	var best := ""
+	for id in D.COMBOS:
+		if combo_ready(id) and (best == "" or combo_power(id)["dmg"] > combo_power(best)["dmg"]):
+			best = id
+	return best
 
 
 ## 병사 돌려보내기: 부대에서 빼고 흙 조금
@@ -451,9 +506,21 @@ func _bet(new_ids: Array) -> void:
 
 # ---------------- 밤 ----------------
 func start_night():
-	var b = Battle.new(rng.randi(), D.wave_plan(night, true, chapter))
+	var boss_night: bool = night >= D.KILN_NIGHTS
+	var b = Battle.new(rng.randi(), D.boss_plan(chapter) if boss_night else D.wave_plan(night, true, chapter))
+	b.boss_stage = boss_night
+	tactics = []   # 전술 카드는 그 밤에만 (2026-11-28 "그 밤에만 효과가 있는 방식")
+	draft_offer = []
+	b.reinforce_ok = can_reinforce()
+	b.draft_every = D.DRAFT_KILLS if chapter >= D.DRAFT_FROM_CHAPTER else 0
+	b.draft_next = D.DRAFT_KILLS
 	b.village_hp = village_hp
-	b.village_guard = meta.get("village_guard", 0.0)
+	b.combo_id = combo
+	b.combo_pow_mul = 1.0 + meta.get("combo_pow", 0.0)
+	b.combo_cd_mul = maxf(0.4, 1.0 - meta.get("combo_cd", 0.0))
+	b.combo_first_cut = int(meta.get("combo_first", 0.0))
+	b.combo_heal = meta.get("combo_heal", 0.0)
+	b.village_guard += meta.get("village_guard", 0.0)
 	for s in army:
 		var home = s.get("home", null)
 		b.add_ally(s["role"], s["element"], s["tier"], s["name"], D.STAR_MUL[s["star"]], soldier_mods(s), home if home is Vector2 else Vector2.INF)
@@ -485,9 +552,12 @@ func soldier_mods(s: Dictionary) -> Dictionary:
 		m["atk"] = m.get("atk", 0.0) + D.PROMO_BONUS
 		m["hp"] = m.get("hp", 0.0) + D.PROMO_BONUS
 	m["star"] = s["star"]
-	for k in ["atk", "hp", "cdr"]:
+	for k in ["atk", "hp", "cdr", "haste", "range", "skill", "regen", "shield", "boss_dmg"]:
 		if meta.has(k):
 			m[k] = m.get(k, 0.0) + meta[k]
+		var tv: float = tactic_val(k)
+		if tv != 0.0:
+			m[k] = m.get(k, 0.0) + tv
 	return m
 
 
@@ -552,15 +622,35 @@ func promote(base_id: int, ing_id: int) -> Dictionary:
 
 
 # ---------------- 진주 상점 ----------------
+## 진열: 확률표(shop_table)대로 4칸. 뽑기권은 하루에 한 칸만 (1장 또는 드물게 5장 꾸러미)
 func restock() -> void:
-	var keys: Array = D.SHOP_ITEMS.keys()
+	var table: Array = D.shop_table(chapter)
 	shop = []
+	var has_ticket := false
 	for i in D.SHOP_SLOTS:
-		shop.append(keys[rng.randi() % keys.size()])
+		var key := ""
+		for tries in 20:
+			var x := rng.randf()
+			for r in table:
+				x -= r[1]
+				key = r[0]
+				if x < 0.0:
+					break
+			if not (has_ticket and D.SHOP_ITEMS[key]["stat"] == "ticket"):
+				break
+		if D.SHOP_ITEMS[key]["stat"] == "ticket":
+			has_ticket = true
+		shop.append(key)
 
 
 func reroll_shop() -> bool:
-	if pearls < D.SHOP_REROLL or state != "prep":
+	if state != "prep":
+		return false
+	if free_rerolls > 0:
+		free_rerolls -= 1
+		restock()
+		return true
+	if pearls < D.SHOP_REROLL:
 		return false
 	pearls -= D.SHOP_REROLL
 	restock()
@@ -579,7 +669,12 @@ func buy(slot: int, soldier_id := -1) -> bool:
 	if pearls < price(shop[slot]):
 		return false
 	if it["stat"] == "ticket":
-		tickets += 1
+		tickets += int(it["val"])
+	elif it["stat"] == "equip":
+		var eq := _roll_equip()
+		eq["type"] = it["type"]
+		inventory.append(eq)
+		last_bought = eq
 	else:
 		var s := soldier(soldier_id)
 		if s.is_empty():
@@ -607,11 +702,13 @@ func set_home(id: int, pos) -> void:
 
 
 func end_night(b) -> void:
+	tactics = []
+	draft_offer = []
 	village_hp = maxf(0.0, b.village_hp)
 	last_kills = b.stats["kills"]
 	total_kills += last_kills
 	chapter_time += b.frame / float(D.FPS)
-	if b.result != "win" or village_hp <= 0.0:
+	if (b.result != "win" and b.result != "hold") or village_hp <= 0.0:
 		state = "lost"
 		return
 	# 전리품: 뽑기권 · 흙 · (챕터 3부터) 장비
@@ -620,9 +717,15 @@ func end_night(b) -> void:
 	# 마을이 멀쩡할수록 별과 보상이 많다: ★3(90%↑) 뽑기권·흙·진주 / ★2·★1(30%↑) 흙·진주 / ★0 진주만
 	last_stars = D.night_stars(village_hp / D.VILLAGE_HP)
 	var tk: int = 0
+	var bm: float = D.BOSS_REWARD_MUL if boss_night else 1.0   # 최종 보스 밤은 1.5배
 	if last_stars >= 3:
-		tk = D.TICKETS_PER_NIGHT + last_kills / D.TICKET_PER_KILLS + (D.TICKETS_BOSS if boss_night else 0) + int(meta.get("night_tickets", 0.0))
-	var cl: int = D.CLAY_PER_NIGHT if last_stars >= 1 else 0
+		tk = roundi((D.TICKETS_PER_NIGHT + last_kills / D.TICKET_PER_KILLS + int(meta.get("night_tickets", 0.0))) * bm)
+	var cl: int = roundi(D.CLAY_PER_NIGHT * bm) if last_stars >= 1 else 0
+	if last_stars >= 3:
+		embers_earned += 1   # 불씨: ★3 밤마다 1개 (화면이 전술 강화에 더한다)
+	village_hp = minf(D.VILLAGE_HP, village_hp + D.VILLAGE_HP * meta.get("night_repair", 0.0))
+	pearls += int(meta.get("night_pearls", 0.0))
+	clay += int(meta.get("night_clay", 0.0))
 	tickets += tk
 	clay += cl
 	last_reward = cl
@@ -631,9 +734,10 @@ func end_night(b) -> void:
 		for i in (D.EQUIP_BOSS if boss_night else D.EQUIP_PER_NIGHT):
 			got.append(_roll_equip(boss_night and i == 0))
 	inventory.append_array(got)
-	var pr: int = last_kills / D.PEARL_PER_KILLS + (D.PEARL_BOSS if boss_night else 0)
+	var pr: int = roundi(last_kills / maxi(2, D.PEARL_PER_KILLS - int(meta.get("pearl_rate", 0.0))) * bm)
 	pearls += pr
 	restock()
+	free_rerolls = int(meta.get("free_reroll", 0.0))
 	last_loot = {"tickets": tk, "clay": cl, "pearls": pr, "equip": got, "chapter_clay": 0, "boss": boss_night, "stars": last_stars}
 	night += 1
 	chapter_cleared = false
@@ -641,8 +745,8 @@ func end_night(b) -> void:
 		last_chapter_time = chapter_time
 		chapter_time = 0.0
 		chapter += 1
-		if chapter > D.CHAPTERS.size():
-			chapter = D.CHAPTERS.size()
+		if chapter > mini(last_chapter, D.CHAPTERS.size()):
+			chapter = mini(last_chapter, D.CHAPTERS.size())
 			night = D.KILN_NIGHTS
 			state = "won"
 			return
@@ -650,7 +754,7 @@ func end_night(b) -> void:
 		chapter_cleared = true
 		clay += D.CLAY_PER_CHAPTER
 		last_loot["chapter_clay"] = D.CLAY_PER_CHAPTER
-		village_hp = D.VILLAGE_HP
+		village_hp = minf(D.VILLAGE_HP, village_hp + D.VILLAGE_HP * D.CHAPTER_REPAIR)
 		state = "prep"
 		return
 	village_hp = minf(D.VILLAGE_HP, village_hp + D.VILLAGE_REPAIR)
@@ -722,3 +826,197 @@ func soldier_stats(s: Dictionary) -> Dictionary:
 		"cdr": m.get("cdr", 0.0),
 		"skills": [s["role"]] + m.get("skills", []),
 	}
+
+
+
+# ---------------- 전술 뽑기 (챕터 2부터) ----------------
+## 고른 카드의 값 합 (key 하나). "atk+hp" 카드는 둘 다에 더한다
+func tactic_val(key: String) -> float:
+	var v := 0.0
+	for id in tactics:
+		var c: Dictionary = D.TACTICS[id]
+		if c["key"] == key or (c["key"] == "atk+hp" and (key == "atk" or key == "hp")):
+			v += c["val"]
+	return v
+
+
+## 카드 3장 (서로 다르게, 몫대로)
+func roll_draft() -> Array:
+	var pool: Array = D.TACTICS.keys()
+	draft_offer = []
+	for i in D.DRAFT_CHOICES:
+		var tot := 0.0
+		for k in pool:
+			tot += D.TACTICS[k]["w"]
+		var x := rng.randf() * tot
+		var pick: String = pool[0]
+		for k in pool:
+			x -= D.TACTICS[k]["w"]
+			pick = k
+			if x < 0.0:
+				break
+		draft_offer.append(pick)
+		pool.erase(pick)
+	return draft_offer
+
+
+func reroll_draft() -> bool:
+	if pearls < D.DRAFT_REROLL:
+		return false
+	pearls -= D.DRAFT_REROLL
+	roll_draft()
+	return true
+
+
+## 카드를 고른다: 판이 끝날 때까지 남고, 지금 싸우는 병사에게도 바로 들어간다
+func pick_tactic(id: String, b) -> void:
+	tactics.append(id)
+	draft_offer = []
+	var c: Dictionary = D.TACTICS[id]
+	var keys: Array = ["atk", "hp"] if c["key"] == "atk+hp" else [c["key"]]
+	var v: float = c["val"]
+	for key in keys:
+		match key:
+			"village_guard":
+				b.village_guard += v
+			"combo_pow":
+				b.combo_pow_mul += v
+		for u in b.units:
+			if not u.alive or u.team != "ally":
+				continue
+			match key:
+				"atk":
+					u.atk *= 1.0 + v
+				"hp":
+					u.max_hp *= 1.0 + v
+					u.hp *= 1.0 + v
+				"haste":
+					u.cd_max = maxi(6, roundi(u.cd_max / (1.0 + v)))
+				"range":
+					u.range *= 1.0 + v
+				"regen":
+					u.regen += v
+				"skill":
+					u.skill_pow += v
+				"cdr":
+					u.cdr = clampf(u.cdr + v, 0.0, 0.6)
+				"shield":
+					u.shield_hp += u.max_hp * v
+				"boss_dmg":
+					u.boss_dmg += v
+	b.events.append({"kind": "tactic", "id": id})
+	b.resume()
+
+
+# ---------------- 원군 (챕터 2부터, 병사 1명당 흙 2) ----------------
+## 이 밤 원군을 부를 수 있나: 챕터 2부터, 대기실에 병사가 있고 흙이 1명 값은 있을 때
+func can_reinforce() -> bool:
+	return chapter >= D.REINFORCE_FROM_CHAPTER and not reserve.is_empty() and clay >= D.REINFORCE_CLAY
+
+
+## 지금 흙으로 부를 수 있는 원군 수
+func reinforce_max() -> int:
+	return mini(mini(D.REINFORCE_COUNT, reserve.size()), clay / D.REINFORCE_CLAY)
+
+
+## 원군을 부르지 않는다 → 예전처럼 도깨비가 약탈하고 물러간다
+func decline_reinforce(b) -> void:
+	b.resume()
+
+## 원군으로 부를 대기실 병사 (힘이 센 순서)
+func best_reserve(n: int) -> Array:
+	var list: Array = reserve.duplicate()
+	list.sort_custom(func(a, b2): return D.STAR_MUL[a["star"]] * D.TIER_MUL[a["tier"]] * (1 + D.GRADES.find(D.ROLE_GRADE[a["role"]])) > D.STAR_MUL[b2["star"]] * D.TIER_MUL[b2["tier"]] * (1 + D.GRADES.find(D.ROLE_GRADE[b2["role"]])))
+	return list.slice(0, n).map(func(s): return s["id"])
+
+
+## 대기실 병사(최대 3명)를 마을 앞에 불러 전투를 잇는다. 돌려준 값: 전투 유닛들
+func reinforce(b, ids: Array) -> Array:
+	var out: Array = []
+	var picked: Array = ids.slice(0, reinforce_max())
+	for i in picked.size():
+		var s := soldier(picked[i])
+		if s.is_empty() or in_army(picked[i]):
+			continue
+		var y: float = Battle.FIELD.size.y * (i + 1) / (picked.size() + 1)
+		var u = b.add_ally(s["role"], s["element"], s["tier"], s["name"], D.STAR_MUL[s["star"]], soldier_mods(s), Vector2(Battle.VILLAGE_X + 50.0, y))
+		u.pos = Vector2(Battle.VILLAGE_X + 6.0, y)
+		out.append([u, s["id"]])
+	clay -= out.size() * D.REINFORCE_CLAY
+	b.events.append({"kind": "reinforce", "count": out.size(), "clay": out.size() * D.REINFORCE_CLAY})
+	b.resume()
+	return out
+
+
+# ---------------- 판 저장 (Esc·창 닫기로 판이 사라지지 않게, 2026-11-28) ----------------
+## 아침(로비)과 밤 시작 직전에 저장한다. 전투 한가운데는 저장하지 않는다 → 불러오면 그 밤의 아침부터
+const SAVE_VERSION := 1
+const RUN_SAVE := "user://kiln_run.save"
+const _NO_SAVE := ["kiln", "rng", "results", "last_draw", "last_bet", "last_bought", "draft_offer"]
+
+
+static func _vars_of(o: Object, skip: Array) -> Dictionary:
+	var d := {}
+	for p in o.get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not skip.has(p["name"]):
+			var v = o.get(p["name"])
+			d[p["name"]] = v.duplicate(true) if (v is Array or v is Dictionary) else v
+	return d
+
+
+static func _set_vars(o: Object, d: Dictionary) -> void:
+	for k in d:
+		if k in o:
+			o.set(k, d[k])
+
+
+func to_save() -> Dictionary:
+	return {"v": SAVE_VERSION, "run": _vars_of(self, _NO_SAVE), "rng": [rng.seed, rng.state],
+		"kiln": _vars_of(kiln, ["rng", "results"]), "kiln_rng": [kiln.rng.seed, kiln.rng.state]}
+
+
+func load_save(d: Dictionary) -> bool:
+	if d.get("v", 0) != SAVE_VERSION:
+		return false
+	_set_vars(self, d["run"])
+	rng.seed = d["rng"][0]
+	rng.state = d["rng"][1]
+	_set_vars(kiln, d["kiln"])
+	kiln.rng.seed = d["kiln_rng"][0]
+	kiln.rng.state = d["kiln_rng"][1]
+	tactics = []
+	draft_offer = []
+	return true
+
+
+func save_to(path := RUN_SAVE) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_var(to_save())
+	return true
+
+
+static func has_save(path := RUN_SAVE) -> bool:
+	return FileAccess.file_exists(path)
+
+
+static func clear_save(path := RUN_SAVE) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path) if path.begins_with("user://") else path)
+
+
+## 저장한 판을 불러온다 (없거나 깨졌으면 null)
+static func load_from(path := RUN_SAVE, meta_effects := {}):
+	if not FileAccess.file_exists(path):
+		return null
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return null
+	var d = f.get_var()
+	if not (d is Dictionary):
+		return null
+	var r = load("res://src/proto/kiln_run.gd").new(0, meta_effects)
+	if not r.load_save(d):
+		return null
+	return r

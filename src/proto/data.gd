@@ -102,27 +102,120 @@ static func draw_odds() -> Dictionary:
 		by[r] = GRADE_ODDS[g] / grade_roles(g).size()
 	return by
 # ---------- 고유 스킬 (병사마다 하나, 별 ★3·★4·★5 에서 강화) ----------
-## cd: 재사용 프레임. lv: ★1~2 = 0, ★3 = 1, ★4 = 2, ★5 = 3. 위력 배율 = 1 + 0.5 × lv
-## up: ★3/★4/★5 에서 무엇이 더 세지나 (화면 안내)
+## 스킬 (2026-11-28 "색깔이 다르면 스킬이 다르도록 ... 스킬마다 정확한 퍼뎀 수치")
+## cd: 재사용 프레임. pct: 피해 = 공격력 × pct (★ 단계마다 위력 × (1 + 0.5 × lv), lv: ★3 = 1, ★4 = 2, ★5 = 3)
+## 설명은 skill_info() 가 수치에서 만든다 → 화면에 나오는 숫자 = 실제 계산
 const SKILLS := {
-	"spear": {"name": "돌격 찌르기", "cd": 300, "desc": "적에게 뛰어들어 공격력 ×2.5", "up": ["위력 ×1.5", "위력 ×2", "찌른 적 1초 기절"]},
-	"archer": {"name": "연사", "cd": 330, "desc": "가까운 적 3명에게 화살 (공격력 ×1.5)", "up": ["화살 4발", "화살 5발", "화살 6발 · 위력 ×2.5"]},
-	"shield": {"name": "방패 벽", "cd": 420, "desc": "주변 아군 4초간 받는 피해 -40%", "up": ["범위 넓게", "더 넓게", "적을 모두 끌어당김"]},
-	"axe": {"name": "회오리 베기", "cd": 330, "desc": "주변 적 모두 공격력 ×2", "up": ["위력 ×1.5", "범위·위력 ↑", "위력 ×2.5"]},
-	"cavalry": {"name": "돌파", "cd": 360, "desc": "앞으로 내달려 지나는 적 모두 공격력 ×2", "up": ["위력 ×1.5", "더 멀리", "지나간 적 밀쳐냄"]},
-	"slinger": {"name": "바윗돌", "cd": 300, "desc": "큰 돌로 공격력 ×2.5 + 기절", "up": ["기절 길게", "주변까지 맞힘", "위력 ×2.5"]},
-	"healer": {"name": "큰 굿", "cd": 420, "desc": "주변 아군 모두 회복", "up": ["회복 ×1.5", "회복 ×2", "보호막까지"]},
-	"cannon": {"name": "신기전 일제 사격", "cd": 420, "desc": "적 4명에게 불화살 (공격력 ×1.2, 폭발)", "up": ["5발", "6발", "7발 · 위력 ×2.5"]},
-	"twin": {"name": "칼춤", "cd": 300, "desc": "주변 적을 6번 벤다 (공격력 ×0.8)", "up": ["7번", "8번", "9번 · 위력 ×2.5"]},
-	"general": {"name": "진군의 북", "cd": 480, "desc": "모든 아군 5초간 공격력 +30%", "up": ["+40%", "+50%", "+60% · 공격 속도도"]},
-	"sniper": {"name": "관통 화살", "cd": 360, "desc": "한 줄을 꿰뚫는 화살 (공격력 ×3)", "up": ["위력 ×1.5", "위력 ×2", "위력 ×2.5"]},
-	"haetae": {"name": "화염 숨결", "cd": 360, "desc": "앞쪽 적 모두 불태움 (공격력 ×1.5 + 화상)", "up": ["위력 ×1.5", "더 멀리", "화상 두 배"]},
-	"cheoyong": {"name": "역신 쫓는 춤", "cd": 480, "desc": "주변 적 모두 1초 기절", "up": ["기절 길게", "범위 넓게", "기절 2초"]},
-	"dragon": {"name": "용오름", "cd": 540, "desc": "모든 적에게 물기둥 (공격력 ×1.2 + 느리게)", "up": ["위력 ×1.5", "위력 ×2", "위력 ×2.5"]},
-	"baekho": {"name": "범의 포효", "cd": 420, "desc": "가장 강한 적에게 덮쳐 공격력 ×5, 주변 기절", "up": ["위력 ×1.5", "위력 ×2", "위력 ×2.5 · 기절 길게"]},
-	"jujak": {"name": "불새 강림", "cd": 480, "desc": "불꽃 깃털 8개가 쏟아진다 (공격력 ×1 + 화상)", "up": ["10개", "12개", "14개 · 위력 ×2.5"]},
-	"hyeonmu": {"name": "거북 등딱지", "cd": 540, "desc": "모든 아군에게 보호막 (최대 체력 20%)", "up": ["25%", "30%", "35%"]},
+	"spear": {"name": "돌격 찌르기", "cd": 300, "pct": 3.5, "kind": "hit"},
+	"archer": {"name": "연사", "cd": 330, "pct": 1.5, "kind": "hit"},
+	"shield": {"name": "방패 벽", "cd": 420, "pct": 0.0, "kind": "support"},
+	"axe": {"name": "회오리 베기", "cd": 330, "pct": 2.0, "kind": "hit"},
+	"cavalry": {"name": "돌파", "cd": 360, "pct": 1.4, "kind": "hit"},
+	"slinger": {"name": "바윗돌", "cd": 300, "pct": 3.0, "kind": "hit"},
+	"healer": {"name": "큰 굿", "cd": 420, "pct": 0.0, "kind": "support"},
+	"cannon": {"name": "신기전 일제 사격", "cd": 420, "pct": 0.8, "kind": "hit"},
+	"twin": {"name": "칼춤", "cd": 300, "pct": 0.8, "kind": "hit"},
+	"general": {"name": "진군의 북", "cd": 480, "pct": 0.0, "kind": "support"},
+	"sniper": {"name": "관통 화살", "cd": 360, "pct": 3.0, "kind": "hit"},
+	"haetae": {"name": "화염 숨결", "cd": 360, "pct": 1.5, "kind": "hit"},
+	"cheoyong": {"name": "역신 쫓는 춤", "cd": 480, "pct": 1.0, "kind": "hit"},
+	"dragon": {"name": "용오름", "cd": 540, "pct": 1.2, "kind": "hit"},
+	"baekho": {"name": "범의 포효", "cd": 420, "pct": 7.0, "kind": "hit"},
+	"jujak": {"name": "불새 강림", "cd": 480, "pct": 1.0, "kind": "hit"},
+	"hyeonmu": {"name": "거북 등딱지", "cd": 540, "pct": 0.0, "kind": "support"},
 }
+## 유약마다 스킬 이름 [청자, 진사, 흑유]
+const SKILL_NAMES := {
+	"spear": ["물살 찌르기", "불창 돌격", "바위 꿰뚫기"],
+	"archer": ["물방울 연사", "불화살 연사", "돌촉 연사"],
+	"shield": ["물막이 방패", "불벽 방패", "바위 방패"],
+	"axe": ["소용돌이 베기", "불회오리 베기", "땅울림 베기"],
+	"cavalry": ["물보라 돌파", "불말 돌파", "지축 돌파"],
+	"slinger": ["물수제비 돌", "불덩이 돌", "큰 바윗돌"],
+	"healer": ["맑은 물 굿", "불씨 굿", "흙 굿"],
+	"cannon": ["물폭탄 신기전", "대신기전", "철환 신기전"],
+	"twin": ["물결 칼춤", "불꽃 칼춤", "흙먼지 칼춤"],
+	"general": ["물결 진군고", "불꽃 진군고", "철벽 진군고"],
+	"sniper": ["물줄기 관통", "불꽃 관통", "철촉 관통"],
+	"haetae": ["물안개 숨결", "화염 숨결", "흙먼지 숨결"],
+	"cheoyong": ["물 위의 춤", "불탈 춤", "땅 구르는 춤"],
+	"dragon": ["물기둥 용오름", "불기둥 용오름", "흙기둥 용오름"],
+	"baekho": ["서리 포효", "불꽃 포효", "바위 포효"],
+	"jujak": ["비 깃털 강림", "불새 강림", "돌깃털 강림"],
+	"hyeonmu": ["물 등딱지", "불 등딱지", "바위 등딱지"],
+}
+## 유약 효과: 공격 스킬은 맞은 적에게, 돕는 스킬은 받은 아군에게
+const SKILL_FIRE_POW := 1.25      # 진사: 피해 +25% + 화상
+const SKILL_WATER_SLOW := 180     # 청자: 맞은 적 3초 느리게 (40%)
+const SKILL_EARTH_STUN := 30      # 흑유: 맞은 적 0.5초 기절
+const SKILL_EARTH_SHIELD := 0.15  # 흑유: 쓴 병사 최대 체력 15% 보호막
+const SKILL_SUP_HEAL := 0.10      # 청자 돕는 스킬: 받은 아군 최대 체력 10% 회복
+const SKILL_SUP_ATK := 0.15       # 진사 돕는 스킬: 받은 아군 4초 공격력 +15%
+const SKILL_SUP_SHIELD := 0.10    # 흑유 돕는 스킬: 받은 아군 최대 체력 10% 보호막
+
+
+static func skill_name(role: String, element: String) -> String:
+	var i: int = ELEMENTS.find(element)
+	return SKILL_NAMES[role][i] if i >= 0 and SKILL_NAMES.has(role) else SKILLS[role]["name"]
+
+
+## 스킬 설명 (실제 계산 수치로). lv = 스킬 단계 (★3 = 1). 화면은 이것만 쓴다
+static func skill_info(role: String, element: String, lv: int) -> Dictionary:
+	var sk: Dictionary = SKILLS[role]
+	var mul: float = 1.0 + 0.5 * lv
+	var fire: bool = element == "fire"
+	var pc := func(x: float) -> String: return "%d%%" % roundi(x * mul * (SKILL_FIRE_POW if fire else 1.0) * 100.0)
+	var d := ""
+	match role:
+		"spear": d = "가장 가까운 적에게 뛰어들어 공격력의 %s 피해%s" % [pc.call(sk["pct"]), " · 1초 기절" if lv >= 3 else ""]
+		"archer": d = "가까운 적 %d명에게 화살, 한 발에 공격력의 %s" % [3 + lv, pc.call(sk["pct"])]
+		"shield": d = "반경 %d 안 아군 4초간 받는 피해 -40%%%s" % [70 + 30 * lv, " · 적을 끌어당김" if lv >= 3 else ""]
+		"axe": d = "반경 %d 안 적 모두 공격력의 %s" % [45 + 8 * lv, pc.call(sk["pct"])]
+		"cavalry": d = "앞으로 %d 내달려 지나는 적 모두 공격력의 %s%s" % [110 + 30 * lv, pc.call(sk["pct"]), " · 밀쳐냄" if lv >= 3 else ""]
+		"slinger": d = "큰 돌로 공격력의 %s + %.1f초 기절%s" % [pc.call(sk["pct"]), (50 + 20 * lv) / 60.0, (" · 주변 %s" % pc.call(1.2)) if lv >= 2 else ""]
+		"healer": d = "주변 아군 모두 치유력의 %d%% 회복%s" % [roundi(150 * mul), " · 보호막 10%" if lv >= 3 else ""]
+		"cannon": d = "적 %d명에게 불화살 공격력의 %s + 주변 폭발 %s" % [4 + lv, pc.call(sk["pct"]), pc.call(sk["pct"] * 0.5)]
+		"twin": d = "주변 적을 %d번 벤다, 한 번에 공격력의 %s" % [6 + lv, pc.call(sk["pct"])]
+		"general": d = "모든 아군 5초간 공격력 +%d%%%s" % [30 + 10 * lv, " · 공격 속도도" if lv >= 3 else ""]
+		"sniper": d = "한 줄을 꿰뚫어 맞은 적 모두 공격력의 %s" % pc.call(sk["pct"])
+		"haetae": d = "앞쪽 반경 %d 적 모두 공격력의 %s + 화상" % [90 + 30 * lv, pc.call(sk["pct"])]
+		"cheoyong": d = "반경 %d 적 모두 공격력의 %s + %.1f초 기절" % [120 + 25 * lv, pc.call(sk["pct"]), (60 + 20 * lv) / 60.0]
+		"dragon": d = "모든 적에게 공격력의 %s + 3초 느리게" % pc.call(sk["pct"])
+		"baekho": d = "가장 강한 적에게 덮쳐 공격력의 %s, 주변 기절" % pc.call(sk["pct"])
+		"jujak": d = "깃털 %d개, 하나에 공격력의 %s + 화상" % [8 + 2 * lv, pc.call(sk["pct"])]
+		"hyeonmu": d = "모든 아군에게 최대 체력의 %d%% 보호막" % (20 + 5 * lv)
+	var e := ""
+	if sk["kind"] == "hit":
+		e = {"water": "청자: 맞은 적 3초간 40% 느리게", "fire": "진사: 피해 +25% · 3초 화상", "earth": "흑유: 맞은 적 0.5초 기절 · 나에게 보호막 15%"}.get(element, "")
+	else:
+		e = {"water": "청자: 받은 아군 체력 10% 회복", "fire": "진사: 받은 아군 4초간 공격력 +15%", "earth": "흑유: 받은 아군 보호막 10%"}.get(element, "")
+	var ups := []
+	for i in 3:
+		ups.append(skill_info_short(role, i + 1))
+	return {"name": skill_name(role, element), "base": sk["name"], "cd": sk["cd"], "desc": d, "elem": e, "up": ups}
+
+
+## ★3·★4·★5 에서 무엇이 오르나 (짧게)
+static func skill_info_short(role: String, lv: int) -> String:
+	var m := "위력 ×%.1f" % (1.0 + 0.5 * lv)
+	match role:
+		"spear": return m + (" · 1초 기절" if lv >= 3 else "")
+		"archer": return "화살 %d발 · %s" % [3 + lv, m]
+		"shield": return "반경 %d%s" % [70 + 30 * lv, " · 끌어당김" if lv >= 3 else ""]
+		"axe": return "반경 %d · %s" % [45 + 8 * lv, m]
+		"cavalry": return "거리 %d · %s%s" % [110 + 30 * lv, m, " · 밀쳐냄" if lv >= 3 else ""]
+		"slinger": return "기절 %.1f초 · %s%s" % [(50 + 20 * lv) / 60.0, m, " · 주변까지" if lv >= 2 else ""]
+		"healer": return "회복 ×%.1f%s" % [1.0 + 0.5 * lv, " · 보호막" if lv >= 3 else ""]
+		"cannon": return "%d발 · %s" % [4 + lv, m]
+		"twin": return "%d번 · %s" % [6 + lv, m]
+		"general": return "공격력 +%d%%%s" % [30 + 10 * lv, " · 공격 속도" if lv >= 3 else ""]
+		"cheoyong": return "반경 %d · 기절 %.1f초 · %s" % [120 + 25 * lv, (60 + 20 * lv) / 60.0, m]
+		"haetae": return "반경 %d · %s%s" % [90 + 30 * lv, m, " · 화상 두 배" if lv >= 3 else ""]
+		"jujak": return "깃털 %d개 · %s" % [8 + 2 * lv, m]
+		"hyeonmu": return "보호막 %d%%" % (20 + 5 * lv)
+	return m
+
+
 const SKILL_FIRST := 0.5          # 첫 스킬은 재사용 시간의 절반 뒤
 
 
@@ -158,16 +251,35 @@ const PROMO_ADJ := {"spear": "창술", "shield": "철벽", "cavalry": "질풍", 
 
 # ---------- 진주와 상점 ----------
 const PEARL_PER_KILLS := 6        # 처치 6마리마다 진주 1
-const PEARL_BOSS := 5             # 대장을 쓰러뜨리면 진주 5
+const PEARL_BOSS := 5             # (예전) 대장 진주 — 2026-11-28 부터 최종 보스 밤은 보상 ×1.5 (BOSS_REWARD_MUL)
 const SHOP_SLOTS := 4             # 아침마다 진열 4개
 const SHOP_REROLL := 1            # 진열 다시 굴리기 진주 1
+## w: 진열될 몫 (확률표에 % 로 보인다), from: 이 챕터부터 나온다 (2026-11-28 "뽑기권은 많이 나와도 1개만 ... 낮은 확률로 5개", "챕터 3부터는 장비도")
 const SHOP_ITEMS := {
-	"whetstone": {"name": "숫돌", "price": 3, "desc": "공격력 +15%", "stat": "atk", "val": 0.15},
-	"scale": {"name": "쇠비늘", "price": 3, "desc": "체력 +20%", "stat": "hp", "val": 0.2},
-	"scroll": {"name": "비급서", "price": 4, "desc": "스킬 위력 +25%", "stat": "skill", "val": 0.25},
-	"bell": {"name": "신령 방울", "price": 4, "desc": "스킬 재사용 -15%", "stat": "cdr", "val": 0.15},
-	"ticket": {"name": "뽑기권", "price": 2, "desc": "뽑기 1번", "stat": "ticket", "val": 1.0},
+	"whetstone": {"name": "숫돌", "price": 3, "desc": "공격력 +15%", "stat": "atk", "val": 0.15, "w": 20},
+	"scale": {"name": "쇠비늘", "price": 3, "desc": "체력 +20%", "stat": "hp", "val": 0.2, "w": 20},
+	"scroll": {"name": "비급서", "price": 4, "desc": "스킬 위력 +25%", "stat": "skill", "val": 0.25, "w": 16},
+	"bell": {"name": "신령 방울", "price": 4, "desc": "스킬 재사용 -15%", "stat": "cdr", "val": 0.15, "w": 16},
+	"ticket": {"name": "뽑기권", "price": 2, "desc": "뽑기권 1장", "stat": "ticket", "val": 1.0, "w": 10},
+	"ticket5": {"name": "뽑기권 꾸러미", "price": 8, "desc": "뽑기권 5장", "stat": "ticket", "val": 5.0, "w": 2},
+	"eq_blade": {"name": "강철 칼날", "price": 5, "desc": "장비: 공격력", "stat": "equip", "type": "blade", "w": 6, "from": 3},
+	"eq_armor": {"name": "두석린갑", "price": 5, "desc": "장비: 체력", "stat": "equip", "type": "armor", "w": 6, "from": 3},
+	"eq_charm": {"name": "신속 부적", "price": 5, "desc": "장비: 공격 속도", "stat": "equip", "type": "charm", "w": 6, "from": 3},
+	"eq_gourd": {"name": "약 호리병", "price": 5, "desc": "장비: 체력 회복", "stat": "equip", "type": "gourd", "w": 6, "from": 3},
 }
+
+
+## 이 챕터 진열 확률표 [[key, 몫(0~1)], ...] — 화면의 표와 restock 이 같이 쓴다
+static func shop_table(chapter: int) -> Array:
+	var tot := 0.0
+	var rows: Array = []
+	for k in SHOP_ITEMS:
+		if chapter >= SHOP_ITEMS[k].get("from", 1):
+			rows.append([k, float(SHOP_ITEMS[k]["w"])])
+			tot += SHOP_ITEMS[k]["w"]
+	for r in rows:
+		r[1] /= tot
+	return rows
 const UPG_MAX := 1.0              # 한 병사의 같은 강화는 +100% 까지 (재사용 단축은 50%)
 
 
@@ -204,7 +316,71 @@ const SLOW_FRAMES := 90
 const SLOW_MUL := 0.5
 const KNOCKBACK := 14.0
 const SPECIAL_EVERY := 360       # 요변·전설은 6초마다 혼자 특수기
-const SYNERGY_COUNT := 3         # 같은 속성 3이면 합동 기술
+const SYNERGY_COUNT := 3         # (예전) 같은 속성 3이면 합동 기술 — 2026-11-28 부터 병사 조합 합동 기술(COMBOS)로 바뀜
+## 합동 기술: 부대에 필요한 병사가 모두 있으면, 로비에서 고른 하나만 쓴다 (2026-11-28 "병사 조합에 따른 합동 공격 ... 무조건 1개만 선택")
+## needs: 꼭 있어야 하는 병사들, any: [후보 병사들, 몇 종] (신화처럼 고르는 조건), element: 파도·컷신 빛깔
+## pct: 파도가 적 하나에 주는 피해 = 조합에 드는 병사들(부대에 있는 그 종류 모두)의 공격력 합 × pct (2026-11-28 "조합에 들어가는 병사와 유닛의 공격력을 합한 거에 퍼센트 데미지")
+## bonus: 파도와 함께 오는 효과 (atk 모든 아군 공격력 / shield 보호막 / heal 회복 / stun 기절 / slow 느리게)
+const COMBOS := {
+	"tide": {"name": "해일 진격", "needs": ["spear", "shield", "archer"], "element": "water", "pct": 0.5, "bonus": "slow", "desc": "물마루가 전장을 휩쓸어 적을 밀어내고 느리게 한다"},
+	"blaze": {"name": "화염 폭풍", "needs": ["slinger", "cannon", "archer"], "element": "fire", "pct": 0.65, "bonus": "", "desc": "불길이 전장을 훑고 지나가며 모두 불태운다"},
+	"quake": {"name": "대지 가르기", "needs": ["axe", "shield", "cavalry"], "element": "earth", "pct": 0.5, "bonus": "stun", "desc": "땅을 갈라 적을 1.5초 기절시킨다"},
+	"march": {"name": "진군의 함성", "needs": ["general", "spear", "cavalry"], "element": "fire", "pct": 0.4, "bonus": "atk", "desc": "불 파도와 함께 모든 아군 6초간 공격력 +40%"},
+	"fortress": {"name": "철벽진", "needs": ["shield", "haetae", "hyeonmu"], "element": "earth", "pct": 0.3, "bonus": "shield", "desc": "흙 파도와 함께 모든 아군에게 최대 체력 25% 보호막"},
+	"rite": {"name": "큰 굿판", "needs": ["healer", "cheoyong", "twin"], "element": "water", "pct": 0.4, "bonus": "heal", "desc": "맑은 물결과 함께 모든 아군 체력 40% 회복"},
+	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 0.7, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
+	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 1.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +40%"},
+}
+const COMBO_ATK := 0.4             # atk: 공격력 +40%
+const COMBO_ATK_FRAMES := 360      # 6초
+const COMBO_SHIELD := 0.25         # shield: 최대 체력 25%
+const COMBO_HEAL := 0.4            # heal: 최대 체력 40%
+const COMBO_STUN := 90             # stun: 1.5초
+
+
+## 이 병사들(역할 목록)로 합동 기술을 쓸 수 있나
+static func combo_ok(id: String, roles: Array) -> bool:
+	if not COMBOS.has(id):
+		return false
+	var c: Dictionary = COMBOS[id]
+	for r in c["needs"]:
+		if not roles.has(r):
+			return false
+	if c.has("any"):
+		var n := 0
+		for r in c["any"][0]:
+			if roles.has(r):
+				n += 1
+		if n < c["any"][1]:
+			return false
+	return true
+
+
+## 합동 기술에 드는 병사 종류 (needs + any 후보)
+static func combo_roles(id: String) -> Array:
+	var c: Dictionary = COMBOS[id]
+	var out: Array = c["needs"].duplicate()
+	if c.has("any"):
+		for r in c["any"][0]:
+			if not out.has(r):
+				out.append(r)
+	return out
+
+
+## 조건을 글로: "창병 + 방패병 + 궁수" / "청룡·백호·주작·현무 중 2"
+## 합동 기술 설명 (실제 계산과 같은 수치)
+static func combo_dmg_text(id: String) -> String:
+	var c: Dictionary = COMBOS[id]
+	var e: String = {"water": "밀어내고 느리게", "fire": "화상", "earth": "1.5초 기절"}[c["element"]]
+	return "참여 병사 공격력 합의 %d%% 피해 + %s" % [roundi(c["pct"] * 100.0), e]
+
+
+static func combo_need_text(id: String) -> String:
+	var c: Dictionary = COMBOS[id]
+	var parts: Array = c["needs"].map(func(r): return ROLE_NAME_KILN[r])
+	if c.has("any"):
+		parts.append("%s 중 %d종" % ["·".join(c["any"][0].map(func(r): return ROLE_NAME_KILN[r])), c["any"][1]])
+	return " + ".join(parts)
 const SYNERGY_FIRST := 360       # 첫 합동 기술은 6초 뒤 (2026-11-28 "쿨타임이 너무 짧은 것 같아": 3초 → 6초)
 const SYNERGY_EVERY := 900       # 그 뒤 15초마다 (8초 → 15초)
 const SYNERGY_POWER := 12.0      # 합동 기술 기본 위력 (같은 속성 3마리 기준). 높으면 승부가 합동 기술 하나로 갈린다
@@ -233,10 +409,10 @@ const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
 ## 챕터: 아침 5번·밤 5번. 다섯째 밤에 대장. hp: 도깨비 체력 배율 (챕터 첫 밤 기준)
 const CHAPTERS := [
 	{"name": "마을 어귀", "new": "", "boss": "chief", "hp": 1.0, "boss_hp": 1.0},
-	{"name": "여우골 숲", "new": "fox", "boss": "gumiho", "hp": 1.6, "boss_hp": 0.8},
-	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 2.4, "boss_hp": 0.65},
-	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 3.4, "boss_hp": 0.65},
-	{"name": "도깨비 성", "new": "giant", "boss": "king", "hp": 4.6, "boss_hp": 0.65},
+	{"name": "여우골 숲", "new": "fox", "boss": "gumiho", "hp": 2.4, "boss_hp": 0.8},
+	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 6.8, "boss_hp": 0.65},
+	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 16.0, "boss_hp": 0.65},
+	{"name": "도깨비 성", "new": "giant", "boss": "king", "hp": 20.0, "boss_hp": 0.65},
 ]
 const CHAPTER_NEW_EVERY := 3      # 챕터의 새 적: 도깨비 3마리마다 1마리가 새 적으로
 const CLAY_PER_CHAPTER := 12      # 챕터를 넘기면 흙 보너스
@@ -255,6 +431,8 @@ const ARMY_RUSH := 10             # 밤 5번 한 판의 몰려오기
 ## big_army: 밤 5번 한 판 (병사가 많다) — 더 촘촘하고 밤마다 더 몰려온다
 static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	var n := maxi(1, night)
+	if n >= KILN_NIGHTS:
+		return boss_plan(chapter)   # 여섯째 밤은 최종 보스 밤
 	var ch: Dictionary = CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]
 	var ch_mul: float = ch["hp"]
 	var every := maxi(12, ARMY_GOBLIN_EVERY - (n - 1) * 3) if big_army else maxi(22, WAVE_GOBLIN_EVERY - (n - 1) * 5)
@@ -267,7 +445,10 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	while f <= 1100:
 		k += 1
 		var kind: String = ch["new"] if ch["new"] != "" and k % CHAPTER_NEW_EVERY == 0 else "goblin"
-		plan.append([f, kind, st.call(kind)])
+		var o: Dictionary = st.call(kind).duplicate()
+		if n >= 2 and k % SNEAK_EVERY == 3:
+			o["sneak"] = true
+		plan.append([f, kind, o])
 		f += every
 	var imps: Array = WAVE_IMPS.duplicate()
 	var brutes: Array = WAVE_BRUTES.duplicate()
@@ -280,16 +461,98 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 		plan.append([f3, "brute", st.call("brute")])
 	for i in (ARMY_RUSH + (n - 1) * 4) if big_army else (WAVE_RUSH + (n - 1) * 2):
 		plan.append([1150 + i * 12, "goblin", st.call("goblin")])
-	if n >= KILN_NIGHTS:
-		var boss: String = ch["boss"]
-		plan.append([1250, boss, {"hp": ENEMIES[boss]["hp"] * ch["boss_hp"]}])
 	plan.sort_custom(func(a, b): return a[0] < b[0])
 	return plan
 
 
+## 최종 보스 밤 (챕터의 여섯째 밤): 처음부터 최종 보스 + 호위 도깨비 10명이 같이 나온다
+## (2026-11-28 "호위 도깨비 10명만 나오도록 하고 처음부터 같이 나오도록")
+static func boss_plan(chapter := 1) -> Array:
+	var ch: Dictionary = CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]
+	var hp_mul: float = (1.0 + (KILN_NIGHTS - 2) * NIGHT_HP_GROWTH) * ch["hp"] * BOSS_ESCORT_HP
+	var st := func(kind: String) -> Dictionary:
+		return {"hp": ENEMIES[kind]["hp"] * hp_mul, "atk": ENEMIES[kind]["atk"] * sqrt(ch["hp"])}
+	var plan: Array = []
+	var boss: String = ch["boss"]
+	plan.append([BOSS_START, boss, {"hp": ENEMIES[boss]["hp"] * ch["boss_hp"] * BOSS_STAGE_HP, "final": true,
+		"boss_skills": boss_skills(chapter)}])
+	for i in BOSS_ESCORTS:
+		var kind: String = BOSS_ESCORT_KINDS[i % BOSS_ESCORT_KINDS.size()]
+		if kind == "new":
+			kind = ch["new"] if ch["new"] != "" else "goblin"
+		plan.append([BOSS_START + i * 2, kind, st.call(kind)])
+	return plan
+
+
+## 최종 보스 스킬: 난이도(챕터)에 따라 1~3개 (2026-11-28 "보스 스킬이 난이도에 따라서 1~3개")
+static func boss_skills(chapter: int) -> Array:
+	var n: int = BOSS_SKILL_COUNT[clampi(chapter, 1, BOSS_SKILL_COUNT.size()) - 1]
+	var order: Array = BOSS_SKILL_ORDER.get(CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]["boss"], BOSS_SKILL_LIST)
+	return order.slice(0, n)
+
+
+# ---------- 데모 ----------
+const VERSION := "0.1.0"
+const DEMO := true                # 처음 화면에 DEMO 표시
+const DEMO_LAST_CHAPTER := 3      # 데모는 챕터 3 최종 보스까지 (2026-11-28 "3챕터까지만 열도록")
+
 # ---------- 여러 밤 (가마의 병사 한 판) ----------
-const KILN_NIGHTS := 5            # 다섯째 밤에 도깨비 대장
+const KILN_NIGHTS := 6            # 챕터마다 밤 6번, 여섯째 밤은 최종 보스 (2026-11-28 "각 챕터별로 6번째 밤 ... 최종 보스")
+const BOSS_STAGE_HP := 1.6        # 최종 보스는 예전 대장보다 체력 ×1.6
+const BOSS_REWARD_MUL := 1.5      # 최종 보스 밤 보상 = 보통 밤의 1.5배 (뽑기권·흙·진주)
+const BOSS_START := 60            # 보스·호위가 나오는 프레임
+const BOSS_ESCORTS := 10          # 호위 도깨비 수
+const BOSS_ESCORT_HP := 1.8       # 호위는 다섯째 밤 도깨비보다 단단하다
+const BOSS_ESCORT_KINDS := ["goblin", "new", "goblin", "imp", "new", "brute", "goblin", "new", "imp", "brute"]
+## 최종 보스 스킬. cd: 재사용(프레임) · first: 첫 사용 · 화면에 미리 표시(warn 프레임) 뒤에 터진다 (억울하지 않게)
+const BOSS_SKILLS := {
+	"slam": {"name": "땅 울리기", "desc": "보스 둘레 병사에게 공격력 ×2.0 피해 + 잠깐 기절", "cd": 330, "first": 150, "warn": 45, "radius": 64.0, "dmg": 2.0, "stun": 40},
+	"rain": {"name": "도깨비불 비", "desc": "병사 3명 자리에 불덩이 — 공격력 ×1.5 피해", "cd": 390, "first": 240, "warn": 60, "radius": 26.0, "dmg": 1.5, "count": 3},
+	"roar": {"name": "분노의 포효", "desc": "보호막(최대 체력 8%) + 공격력 +30% (5초)", "cd": 480, "first": 330, "warn": 30, "shield": 0.08, "buff": 0.3, "dur": 300},
+}
+const BOSS_SKILL_LIST := ["slam", "rain", "roar"]
+const BOSS_SKILL_COUNT := [1, 2, 2, 3, 3]   # 챕터 1~5
+const BOSS_SKILL_ORDER := {
+	"chief": ["slam", "roar", "rain"],
+	"gumiho": ["rain", "slam", "roar"],
+	"imugi": ["slam", "rain", "roar"],
+	"reaper": ["rain", "roar", "slam"],
+	"king": ["slam", "rain", "roar"],
+}
+## 원군 (2026-11-28 "아군이 다 죽게 되면 ... 원군이 도와주는 돌발 ... 대기실 병사 3명 ... 챕터 3부터")
+## 2026-11-28 "병사 1명당 흙 2개가 필요 ... 2챕터부터 가능하게"
+const REINFORCE_FROM_CHAPTER := 2
+const REINFORCE_COUNT := 3
+const REINFORCE_CLAY := 2         # 원군 병사 1명당 흙
+## 전술 뽑기 (2026-11-28 "2챕터에서는 ... 전술 뽑기 ... 50명의 적군을 물리칠 때마다 ... 보스의 HP가 50% 이하가 될 때")
+const DRAFT_FROM_CHAPTER := 2
+const DRAFT_KILLS := 50
+const DRAFT_CHOICES := 3
+const DRAFT_REROLL := 1           # 다시 뽑기 진주 1
+## 카드: key 는 병사 능력치(soldier_mods 와 같은 이름) 또는 판 전체(village_guard · combo_pow). w: 나올 몫
+const TACTICS := {
+	"t_atk": {"name": "날 선 창끝", "desc": "모든 병사 공격력 +8%", "key": "atk", "val": 0.08, "rare": "common", "icon": "blade", "w": 10},
+	"t_hp": {"name": "두꺼운 갑옷", "desc": "모든 병사 체력 +12%", "key": "hp", "val": 0.12, "rare": "common", "icon": "armor", "w": 10},
+	"t_haste": {"name": "빠른 손놀림", "desc": "모든 병사 공격 속도 +8%", "key": "haste", "val": 0.08, "rare": "common", "icon": "charm", "w": 9},
+	"t_range": {"name": "멀리 보기", "desc": "모든 병사 사거리 +10%", "key": "range", "val": 0.10, "rare": "common", "icon": "scale", "w": 8},
+	"t_regen": {"name": "약초 주머니", "desc": "모든 병사 초당 체력 0.3% 회복", "key": "regen", "val": 0.003, "rare": "common", "icon": "gourd", "w": 8},
+	"t_skill": {"name": "비전 수련", "desc": "모든 병사 스킬 위력 +15%", "key": "skill", "val": 0.15, "rare": "rare", "icon": "scroll", "w": 6},
+	"t_cdr": {"name": "명상", "desc": "모든 병사 스킬 재사용 -8%", "key": "cdr", "val": 0.08, "rare": "rare", "icon": "bell", "w": 6},
+	"t_shield": {"name": "가마 수호막", "desc": "모든 병사에게 지금 보호막 (최대 체력 8%)", "key": "shield", "val": 0.08, "rare": "rare", "icon": "armor", "w": 6},
+	"t_boss": {"name": "대장 사냥꾼", "desc": "도깨비 대장에게 주는 피해 +15%", "key": "boss_dmg", "val": 0.15, "rare": "rare", "icon": "fire", "w": 5},
+	"t_wall": {"name": "목책", "desc": "도깨비가 마을에 주는 피해 -10%", "key": "village_guard", "val": 0.10, "rare": "rare", "icon": "armor", "w": 5},
+	"t_combo": {"name": "북소리 맞추기", "desc": "합동 기술 피해 +20%", "key": "combo_pow", "val": 0.20, "rare": "hero", "icon": "bell", "w": 3},
+	"t_all": {"name": "가마신의 숨결", "desc": "모든 병사 공격력 +12% · 체력 +12%", "key": "atk+hp", "val": 0.12, "rare": "hero", "icon": "fire", "w": 2},
+}
+const TACTIC_RARE_NAME := {"common": "일반", "rare": "희귀", "hero": "영웅"}
 const NIGHT_HP_GROWTH := 0.45     # 챕터 안에서 밤마다 도깨비 체력 +45% (봇 균형 검사)
+## '완승 아니면 완패' 막기 (2026-11-28 "완승 아니면 완패 현상은 고쳐야"):
+##   1) 몰래 파고드는 도깨비: 둘째 밤부터 일부가 아군을 피해 마을로 → 잡는 힘이 모자란 만큼만 조금씩 샌다
+##   2) 한 밤에 마을이 잃는 체력은 ROUT_CAP 까지 (아군이 다 쓰러져도 남은 도깨비는 약탈하고 물러간다)
+const SNEAK_EVERY := 6            # 둘째 밤부터 도깨비 6마리 중 1마리가 몰래 파고든다
+const SNEAK_SPEED := 1.25         # 몰래 파고드는 도깨비는 조금 빠르다
+const ROUT_CAP := 0.6            # 한 밤에 마을이 잃는 체력 상한 (최대 체력의 60%) — 아무리 나빠도 한 밤에 끝나지는 않는다
+const CHAPTER_REPAIR := 0.35      # 챕터를 넘기면 마을 체력을 최대의 35% 만큼 고친다 (예전: 다 고침)
 const ARMY_CAP_START := 9         # 병사 자리 (사용자: "병사 종류랑 갯수도 좀 더 많아야")
 const ARMY_CAP_PER_NIGHT := 2     # 밤마다 자리 +2
 const ARMY_CAP_MAX := 18          # 자리는 여기까지 (그다음 성장은 별·등급·요변으로)

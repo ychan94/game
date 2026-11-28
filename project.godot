@@ -1,16 +1,17 @@
-; Engine configuration file.
-; It's best edited using the editor UI and not directly,
-; since the parameters that go here are not all obvious.
-;
-; Format:
-;   [section] ; section goes between []
-;   param=value ; assign values to parameters
+; Godot 4 프로젝트 설정
 
 config_version=5
 
 [application]
 
 config/name="KILNBORN"
+config/version="0.1.0"
+config/description="도자기 병사로 마을을 지키는 로그라이트 디펜스 (데모)"
+boot_splash/bg_color=Color(0.07, 0.055, 0.086, 1)
+boot_splash/image="res://assets/sprites/ui/logo.png"
+boot_splash/fullsize=false
+boot_splash/show_image=true
+config/icon="res://assets/sprites/ui/app_icon.png"
 run/main_scene="res://src/game/launcher.tscn"
 config/features=PackedStringArray("4.7")
 
@@ -21,6 +22,7 @@ window/size/viewport_height=400
 window/size/window_width_override=1280
 window/size/window_height_override=800
 window/stretch/mode="viewport"
+window/stretch/aspect="keep"
 
 [rendering]
 

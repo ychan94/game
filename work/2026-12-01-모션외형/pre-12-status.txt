@@ -1,0 +1,7 @@
+ M project.godot
+ M reports/boss/history.csv
+?? "work/2026-11-28-\353\241\234\352\263\240/render-project/"
+?? "work/2026-11-28-\353\241\234\352\263\240/runtime-user/"
+?? "work/2026-11-28-\355\221\234\354\247\200/render-project/"
+?? "work/2026-11-30-UI\352\267\270\353\246\274/final-run2-backup/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/pre-12-status.txt"

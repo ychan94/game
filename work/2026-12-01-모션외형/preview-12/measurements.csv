@@ -1,0 +1,13 @@
+﻿name,width,height,frames,opaque_colors,partial_alpha,bottom_y,bottom_empty_rows
+goblin,768,64,12,11,0,59,4
+imp,768,64,12,6,0,59,4
+fox,768,64,12,10,0,59,4
+armored,768,64,12,14,0,59,4
+ghost,768,64,12,7,0,59,4
+brute,1152,96,12,10,0,91,4
+giant,1152,96,12,13,0,91,4
+chief,1152,96,12,15,0,91,4
+gumiho,1152,96,12,11,0,91,4
+imugi,1152,96,12,14,0,91,4
+reaper,1152,96,12,11,0,91,4
+king,1152,96,12,16,0,91,4

@@ -1,0 +1,2728 @@
+OpenAI Codex v0.172.0
+--------
+workdir: C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a226b2-832f-7b01-9c8a-e3c702618b97
+--------
+user
+# Codex 작업 지시서 — 16번 고치기: 합동 컷신 8장을 '도자기 인형' 픽셀 그림체로
+
+- 날짜: 2026-12-01
+- 작업 폴더: work/2026-12-01-모션외형/
+- 지시서 번호: 16b (16번 컷신 8장만 다시)
+
+## 먼저 읽을 것
+1. AGENTS.md
+2. **기준 그림(이대로 맞춘다): `assets/sprites/fx/cutin_water.png` · `cutin_fire.png` · `cutin_earth.png`** (지시서 09 결과, 게임에 이미 쓰임)
+3. work/2026-12-01-모션외형/handoff-16.md, handoff-16.report.md — 처음 지시와 결과
+4. 다시 그릴 그림: `assets/sprites/fx/cutin_{tide,blaze,quake,march,fortress,rite,volley,guardians}.png` (16번 결과)
+5. `assets/sprites/unit/*_s3.png` — 병사 17종의 생김새 (컷신 병사는 이 인형을 크게 그린 것)
+6. work/2026-11-30-UI그림/handoff-08.md "AI 티 없애기" 10가지
+
+## 목표 (사용자 말 그대로)
+> "합동 공격을 보니까 전부다 똑같은 모습으로 공격하더라. 너무 이상해. 스킬 이펙트나 모션이 완전 새롭고 진짜 궁극기 쓰는 듯한 쾌감이 들어야 한다고."
+
+## Claude가 찾은 문제 (16번 컷신)
+- 병사가 **사람 얼굴**(수염·이·소리치는 입·눈썹)로 그려졌다. 이 게임의 병사는 **유약 바른 도자기 인형**이고 얼굴은 **이목구비 없는 매끈한 회색 도자기**(기준 그림처럼 눈만 짧은 선)다
+- 그림체가 세밀한 만화 일러스트(색 64개)라 기준 그림(픽셀 그림, 색 16~20개, 큰 색 덩어리)과 다르다 → 게임 안에서 컷신만 따로 논다
+- 구도·내용(어느 병사가 무엇을 하는지)은 좋다 → **구도는 살리고 그림체만** 기준 그림에 맞춘다
+
+## 고칠 것
+8장 모두, 지금 구도를 바탕으로:
+- **얼굴:** 기준 그림처럼 매끈한 회색 도자기 얼굴 (입·이·수염·코 없음, 눈은 짧은 어두운 선 둘). 감정은 몸짓·기울기·속도선으로
+- **몸:** 유약 바른 도자기 인형 — 매끈한 몸, 유약 반사 1~2줄, 갓·투구·무기는 병사 시트(`unit/*_s3.png`)와 같은 모양
+- **그림체:** 기준 그림과 같은 픽셀 그림 — 굵은 먹 외곽선, 큰 색 덩어리, 명암 2~3단, **색 24개 이하**, 흐림·그라데이션 없음
+- **유약 색:** 이 합동 기술의 유약 (해일·큰 굿판·명궁 일제 사격 = 청자 비취 / 화염 폭풍·진군의 함성·사신 강림 = 진사 구리빛 / 대지 가르기·철벽진 = 흑유 검은 갈색)
+- **신수(해치·현무·청룡·백호·주작)**는 도자기 석상처럼 (`unit/<신수>_s3.png` 모습), 사람처럼 그리지 않는다
+- 글자·로고 없음, 크기 560×220, 꽉 찬 그림(투명 없음)
+
+| 파일 | 담을 것 (16번 구도 유지) |
+|---|---|
+| cutin_tide.png | 창병·방패병·궁수가 물마루 앞으로 뛰어듦 |
+| cutin_blaze.png | 투석병·화차·궁수, 불기둥 |
+| cutin_quake.png | 도끼병·방패병·기마병이 땅을 가름, 바위 가시 |
+| cutin_march.png | 장수(깃발)·창병·기마병의 함성 |
+| cutin_fortress.png | 방패병·해치·현무, 육각 빛 돔 |
+| cutin_rite.png | 무당·처용·쌍검무사, 오방색 천·등불 |
+| cutin_volley.png | 궁수·신궁·투석병, 화살비 |
+| cutin_guardians.png | 청룡·백호·주작·현무가 한 점으로 모여 폭발 |
+
+## 그리는 방법 (사용자가 정한 것)
+- [x] 이미지 생성 후 코드로 다듬기 — 사용자가 handoff-01 에서 정함
+- 생성할 때 기준 그림 3장을 함께 넣어 그림체를 맞추고, 다듬기에서 **색을 24개 이하로 강제**, 외톨이 점 지우기, 1배로 확인
+
+## 끝나면 직접 잴 것
+- 8장: 560×220 · 색 수(24 이하) · 반투명 점 0
+- 비교 시트 `work/2026-12-01-모션외형/sheet-16b.png` — 줄 = 합동 기술, 칸 = 기준 그림 하나 / 16번 / 16b
+
+## 고쳐도 되는 범위
+- `assets/sprites/fx/cutin_tide.png`, `cutin_blaze.png`, `cutin_quake.png`, `cutin_march.png`, `cutin_fortress.png`, `cutin_rite.png`, `cutin_volley.png`, `cutin_guardians.png`
+- `work/2026-12-01-모션외형/preview-16b/`, `work/2026-12-01-모션외형/sheet-16b.png`, `work/2026-12-01-모션외형/handoff-16b.report.md`
+
+이 목록에 없는 파일은 만들거나 고치지 않는다 (특히 cutin_water/fire/earth.png 기준 그림은 고치지 않는다).
+
+## 보호 검사 결과 (Claude가 미리 확인함)
+- 위 8장은 16번에서 Codex가 새로 만든 파일이고 PROTECTED.txt 에 없다 → 걸린 파일 없음
+- (사용자 컴퓨터의 Claude는 돌리기 전에 `python scripts/protected.py <위 8장>` 으로 한 번 더 확인)
+
+## 하면 안 되는 일
+- 범위 밖 파일 수정·삭제, 게임 코드 수정, 저장소 Python 스크립트 실행, git commit / push, 기준 그림 수정, 못 했는데 했다고 보고하기
+
+## 끝나면 이 형식으로 보고
+```
+결과: 통과 | 실패 | 못 돌림
+바뀐 파일:
+- 경로 — 무엇을
+직접 확인한 것: (크기·색 수·얼굴이 도자기인지)
+그리는 데 쓴 방법:
+못 한 것 / 걱정되는 것:
+```
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+이미지 생성 스킬을 사용해 기준 그림과 병사 시트를 먼저 확인하겠습니다. 기존 구도를 바탕으로 8장을 다시 그리고, 허용된 경로 안에서 색 수와 크기 검사 및 비교 시트까지 만들겠습니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content AGENTS.md; Get-Content C:/Users/pc/.codex/skills/.system/imagegen/SKILL.md; git status --porcelain; Get-Content PROTECTED.txt; Get-Content work/2026-12-01-모션외형/handoff-16.md; Get-Content work/2026-12-01-모션외형/handoff-16.report.md; Get-Content work/2026-11-30-UI그림/handoff-08.md' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 437ms:
+# AGENTS.md
+
+紐⑤뱺 ?먯씠?꾪듃(Claude, Codex ????洹쒖튃? ???뚯씪 ??怨녹뿉留??대떎. CLAUDE.md ?????뚯씪??遺덈윭?ㅺ린留??쒕떎.
+
+## 媛??癒쇱? 吏??寃?
+
+1. **理쒖떊 吏?쒓? ???뚯씪蹂대떎 ?곗꽑?쒕떎.** ?ъ슜?먭? 吏湲???붿뿉????留먯씠 ???뚯씪怨??ㅻⅤ硫??ъ슜?먯쓽 留먯쓣 ?곕Ⅴ怨? 洹??댁슜???꾨옒 "?묒뾽 硫붾え" 洹쒖튃?濡??곷뒗??
+2. **?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪? ??뼱?곗? ?딅뒗??** 怨좎튂湲??꾩뿉 `python3 scripts/protected.py <?뚯씪...>` 濡??뺤씤?쒕떎. 嫄몃━硫?諛붽? ?댁슜???쒖븞留??섍퀬 ?먮?吏 ?딅뒗?? (`PROTECTED.txt`, 留덉?留?而ㅻ컠???ъ슜?먭? ???뚯씪, ?묒뾽 ?쒖옉 ???대? 而ㅻ컠 ????蹂寃쎌씠 ?덈뜕 ?뚯씪)
+   - **Codex????寃?щ? 吏곸젒 ?뚮━吏 ?딅뒗??** Claude媛 吏?쒖꽌瑜??곌린 ?꾩뿉 ?뚮━怨?寃곌낵瑜?吏?쒖꽌???곷뒗?? Codex??吏?쒖꽌??"怨좎퀜???섎뒗 踰붿쐞" 諛뽮낵 `PROTECTED.txt` ???곹엺 ?뚯씪??嫄대뱶由ъ? ?딅뒗 寃껋쑝濡???洹쒖튃??吏?⑤떎.
+3. **?먮룞 寃???듦낵???щ?쨌誘몄닠 ?뱀씤???꾨땲??** ?뚯뒪?맞룸큸쨌痢≪젙???듦낵?대룄 "寃?щ뒗 ?듦낵, ?щ?쨌誘몄닠 ?먮떒? ?ъ슜??紐??대씪怨?留먰븳?? ?ㅼ뒪濡?"?щ컡??, "?덉걯??, "?꾩꽦"?대씪怨?寃곕줎 ?댁? ?딅뒗??
+
+## ?묒뾽 硫붾え
+
+- ?묒뾽留덈떎 ?대뜑瑜?留뚮뱺?? `work/<YYYY-MM-DD>-<?묒뾽?대쫫>/` (洹몃┝ 猷⑦봽??`work/art-<?묒뾽>/`)
+- 洹??덉쓽 `NOTES.md` ???묒뾽 以??덈줈 ?뺥븳 寃껋쓣 **?좎쭨? ?ъ슜??留?洹몃?濡?* ?곷뒗??
+  ```
+  - 2026-11-26 "蹂댁뒪 泥대젰? 吏湲덈낫??2?좊쭔 ??떠 以?
+    ??src/core/data.gd ECHO_HP 議곗젙
+  ```
+- ?묒뾽 ?쒖옉 ??`git status --porcelain` 寃곌낵瑜?NOTES.md ??遺숈뿬 ?붾떎 (?대? ?덈뜕 ?ъ슜??蹂寃쎌쓣 援щ텇?섎젮怨?.
+- ?묒뾽 硫붾え???곸? 寃껋씠 ?щ윭 ?묒뾽??怨꾩냽 ?곗씪 洹쒖튃?대㈃, ?ъ슜?먯뿉寃?臾쇱뼱蹂??????뚯씪濡???릿??
+
+## ??븷 ?섎늻湲?
+
+- **洹몃┝???꾩슂???묒뾽? Codex?먭쾶 ?섍릿??* ??`.claude/skills/codex-handoff/SKILL.md`
+  - 吏?쒖꽌: 癒쇱? ?쎌쓣 寃?/ 紐⑺몴(?ъ슜??留?洹몃?濡? / 怨좎퀜???섎뒗 踰붿쐞 / ?섎㈃ ???섎뒗 ??
+  - Codex 蹂닿퀬 泥?以? `寃곌낵: ?듦낵` | `寃곌낵: ?ㅽ뙣` | `寃곌낵: 紐??뚮┝`
+  - Claude??諛붾??뚯씪쨌蹂댄샇 ?뚯씪쨌寃??룸젋?붾? **吏곸젒 ?ㅼ떆 ?뺤씤???ㅼ뿉留?* 而ㅻ컠?쒕떎.
+- 肄붾뱶쨌?뚯뒪?맞룹륫?뺤? Claude媛 吏곸젒 ?쒕떎.
+- Codex??而ㅻ컠쨌?몄떆?섏? ?딅뒗??
+- Codex??????μ냼??Python ?ㅽ겕由쏀듃(寃??룻뀒?ㅽ듃쨌痢≪젙)瑜??뚮━吏 ?딅뒗?? Windows??Codex ?곌린 紐⑤뱶?먯꽌??Python???????녿떎. 寃?щ뒗 Claude媛 Codex ?묒뾽 ?꾪썑???쒕떎. Codex媛 寃?щ? 紐??뚮┛ 寃껊쭔?쇰줈??`紐??뚮┝`???꾨땲??
+
+## ?꾨줈?앺듃 援ъ“
+
+吏湲? **KILNBORN** ?섎굹 (2026-11-28 ?ъ슜?먭? ?뺥븳 寃뚯엫 ?대쫫. ?덉쟾 ?대쫫 "媛留덉쓽 蹂묒궗" ??肄붾뱶쨌臾몄꽌 二쇱꽍???⑥븘 ?덉쑝硫?媛숈? 寃뚯엫) (2026-11-30 ?ъ슜?? "寃뚯엫? 媛留?蹂묒궗留??섍퀬 ??愿??寃뚯엫? ?놁씠"). ?쒖옉?섎㈃ `src/game/kiln_scene` 泥??붾㈃?쇰줈 諛붾줈 媛꾨떎.
+吏???쒗뿕??**AFTERSELF (媛??** ??蹂대쪟 (`docs/湲고쉷??md`, `src/core/`). Godot 4.7, ?꾩뿉???대젮?ㅻ낫??2D ?쎌? ?꾪듃(???32횞32).
+
+| ?꾩튂 | ?댁슜 |
+|---|---|
+| `src/proto/` | 媛留덉쓽 蹂묒궗 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `battle.gd` ?꾪닾 쨌 `kiln.gd` 媛留?쨌 `kiln_run.gd` ????梨뺥꽣쨌戮묎린쨌?곸젏쨌?꾩쭅) 쨌 `meta.gd` ?꾩닠 媛뺥솕쨌湲곕줉 |
+| `src/core/` | (蹂대쪟) AFTERSELF 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `world.gd` 諛??섎굹???꾪닾 쨌 `run.gd` ?????먮쫫 쨌 `habits.gd` ?듦? 湲곕줉 쨌 `echo.gd` ?댁젣????쨌 `save.gd` ???ъ씠 ???|
+| `src/game/` | ?붾㈃쨌?낅젰. `kiln_scene` 紐⑤뱺 ?붾㈃ 쨌 `proto_base` 怨듯넻 ?곗텧쨌UI 遺??쨌 `pixel_art.gd` ?꾩떆 ?꾪듃 쨌 `launcher` 諛붾줈 kiln ?쇰줈 쨌 `main` (蹂대쪟) AFTERSELF. 洹쒖튃???쎌뼱??洹몃━湲곕쭔 ?쒕떎 |
+| `assets/` | 寃뚯엫???ㅼ뼱媛??洹몃┝쨌湲瑗?(湲瑗? 蹂몃Ц Pretendard 쨌 ?쒕ぉ ?꾪쁽, 紐⑤몢 OFL. 媛덈Т由щ뒗 ?덈퉬). 洹몃┝? `assets/sprites/` ??紐⑸줉 `art/sprite_list.json`, ?ㅻ챸 `docs/洹몃┝-紐⑸줉.md`. ?뚯씪???덉쑝硫?寃뚯엫???곌퀬, ?놁쑝硫??꾪삎?쇰줈 洹몃┛??|
+| `tests/` | Godot ?뚯뒪??(`test_p0.gd`, `test_p1.gd`, `test_boss.gd`), 遊? ?깅뒫 痢≪젙(`bench.gd`), ?ㅽ겕由곗꺑(`screens.gd`) |
+| `art/` | 洹몃┝ 猷⑦봽??湲곗? 洹몃┝쨌湲곗???(寃뚯엫?????ㅼ뼱媛? |
+
+- 洹쒖튃? `src/proto/`(吏湲? 쨌 `src/core/`(蹂대쪟) ?먮쭔 ?대떎. ?붾㈃ 肄붾뱶?먯꽌 洹쒖튃??諛붽씀吏 ?딅뒗??(?뚯뒪?맞룸큸???붾㈃ ?놁씠 洹쒖튃???뚮━湲??뚮Ц).
+- ?섏튂(諛몃윴????`src/proto/data.gd`(吏湲? ??怨녹뿉?쒕쭔 諛붽씔??
+- **洹몃━湲?痢?(HD-2D)**: ?붾㈃? 1280횞800 ?쇰줈 洹몃━怨??ㅽ뻾 以묒뿉 canvas_items 濡?諛붽퓞), ?쎌? 洹몃┝? ?먮졆?섍쾶, 鍮쎛룹븞媛쒕뒗 遺?쒕읇寃? 痢? `bg` 諛붾떏 ??`back` 洹몃┝?먃룸뮮鍮쎛룹븞媛???湲곕낯(罹먮┃?걔톃I) ??`glow` 鍮?媛???쇳빀) ??`front` ???덇컻쨌諛??됯컧쨌鍮꾨꽕??(`src/game/glow_layer.gd`, `proto_base.gd` ??`draw_layer`). ?꾪닾媛 蹂댁씪 ??湲곕낯痢듭? ?붾㈃ ?꾩껜瑜?移좏븯吏 ?딅뒗??(`draw_screen_bg`).
+- **?댄럺???좊땲硫붿씠??*: `assets/sprites/fx/<?대쫫>.png` (?뺤궗媛곹삎 ?λ㈃??媛濡???以? ???덉쑝硫?`play_fx` 濡??ъ깮, ?놁쑝硫?肄붾뱶 ?④낵.
+- **?듭슱?섏? ?딆? ??* (?ъ슜???붿껌): ?덉쟾 援ш컙? 諛섎뱶??蹂댄넻 ?댁긽 쨌 ?뺣쪧? ?붾㈃???レ옄濡?쨌 ?ㅽ뙣?섎㈃ ?뚰렪/議곌컖 쨌 3媛?紐⑥씠硫??뺤젙 蹂댁긽. ??洹쒖튃??源⑤뒗 蹂寃쎌? ?ъ슜?먯뿉寃?癒쇱? 臾삳뒗??
+- `work/`, `reports/`, `docs/`, `scripts/`, `perf/`, `art/` ?먮뒗 `.gdignore` 媛 ?덉뼱 Godot 媛 ?쎌? ?딅뒗??
+
+## ?ㅽ뻾 ?섍꼍
+
+- ??臾몄꽌??`python3` 紐낅졊? Windows?먯꽌 `python3` ?????섎㈃ `python` ?쇰줈 諛붽퓭 ?ㅽ뻾?쒕떎 (媛숈? 寃?.
+- Godot: `scripts/godot_cmd.py` 媛 李얜뒗??(?섍꼍 蹂??`GODOT` ??PATH ??`godot` ??Windows 湲곕낯 ?꾩튂??`*_console.exe`). 紐?李얠쑝硫??섍꼍 蹂??`GODOT` ???ㅽ뻾 ?뚯씪 寃쎈줈瑜??ｋ뒗?? Windows??李??녿뒗 ?ㅽ뻾???꾪빐 `_console.exe` 瑜??대떎.
+- ?붾㈃ ?뺤씤(?ㅽ겕由곗꺑): `godot --path . --script res://tests/screens_proto.gd -- <????대뜑>` (吏???쒗뿕?먯? `screens.gd`) (?붾㈃???덈뒗 ?섍꼍?먯꽌. ?쒕쾭?먯꽌??Xvfb ?꾩슂). ?붾㈃??諛붽씀硫??ㅽ겕由곗꺑??吏곸젒 ?댁뼱 ?뺤씤?쒕떎.
+- Codex??`codex exec` (Codex CLI)濡?遺瑜몃떎. git ??μ냼 ?대뜑 ?덉뿉?쒕쭔 ?ㅽ뻾?쒕떎.
+  ?곌린 ?묒뾽? `--sandbox workspace-write`, ?쎄린留??섎㈃ `--sandbox read-only` (Codex CLI 0.172 湲곗?. `--full-auto` ???놁쓬).
+
+## ?먮룞 ?뚯뒪??
+
+| ?④퀎 | ??| ?꾩튂 |
+|---|---|---|
+| P0 | 源⑥?硫?寃뚯엫?????섎뒗 寃?(?쒖옉쨌?대룞쨌怨듦꺽쨌二쎌쓬?믩찓?꾨━쨌媛숈? ?쒕뱶 媛숈? 寃곌낵) | `tests/test_p0.gd` |
+| P1 | 寃뚯엫 ?꾨컲. 媛留덉쓽 蹂묒궗(媛留??뺣쪧쨌?뚰렪쨌?⑸룞 湲곗닠쨌戮묎린쨌梨뺥꽣쨌?ㅽ궗쨌吏꾩쁺쨌?곸젏쨌洹좏삎) `tests/test_proto.gd` `tests/test_kiln_run.gd` + AFTERSELF `tests/test_p1.gd` | `tests/test_proto.gd`, `tests/test_kiln_run.gd`, `tests/test_p1.gd` |
+| boss | ?댁젣???섍? ?듦?쨌鍮뚮뱶瑜??곕씪 ?섎뒗吏 + 遺꾩꽍?쒕? ?쎈뒗 遊?`reader`)???щ윭 ?댁젣???섏? ?몄? ??源쇰뒗吏쨌嫄몃┛ ?쒓컙쨌?껋? 泥대젰 | `tests/test_boss.gd` ??`reports/boss/` |
+
+```bash
+python3 scripts/test.py              # 諛붾??뚯씪??留욌뒗 ?④퀎留?
+python3 scripts/test.py --dry-run    # 臾댁뾿???뚮┫吏留?
+python3 scripts/test.py --stage all  # ?꾨?
+```
+
+- ?뚯씪 ???④퀎 ?곌껐? `test_map.json`. ???대뜑쨌?뚯씪??留뚮뱾硫??ш린??洹쒖튃??異붽??쒕떎.
+- 寃뚯엫 洹쒖튃(`src/core/*.gd`)??怨좎튂硫?boss ?④퀎媛 媛숈씠 ?덈떎: Claude媛 怨좎튇 吏곹썑(`.claude/hooks/after_edit.py`) + 而ㅻ컠 ??`.githooks/pre-commit`).
+- ?뚯뒪???⑥닔??`test_` 濡??쒖옉?섍퀬, ?앷퉴吏 媛硫?`return true`. ?뺤씤? `check(議곌굔, "?ㅻ챸")`.
+- 遊뉕낵 ?댁젣???섎뒗 媛숈? ?먮뇤(`echo.gd` ??`Brain`)瑜??곌퀬, ?뚮젅?댁뼱 議곗옉(?대룞쨌議곗?쨌怨듦꺽쨌援щⅤ湲?留??몃떎. 寃뚯엫 ?대? 媛믪쓣 吏곸젒 諛붽씀吏 ?딅뒗??
+- ?뚯뒪?몃? ?듦낵?쒗궎?ㅺ퀬 ?뚯뒪?몃굹 遊?湲곗????먯뒯?섍쾶 怨좎튂吏 ?딅뒗?? 怨좎퀜???섎㈃ ?댁쑀瑜??ъ슜?먯뿉寃?癒쇱? 留먰븳??
+
+## ?깅뒫 寃??
+
+議곌굔(??120留덈━ + ?댁젣???? ?쒕뱶 42, 600?꾨젅?? 怨좎젙 ?낅젰)? `tests/bench.gd` 留????곸닔濡?怨좎젙?쒕떎. ?붾㈃ 洹몃━湲곕뒗 鍮쇨퀬 洹쒖튃 怨꾩궛留??곕떎.
+
+1. `python3 perf/bench.py profile` ???⑥닔(?쒖뒪??蹂??꾨젅???쒓컙, 蹂묐ぉ 李얘린
+2. 怨좎튂湲??? `python3 perf/bench.py baseline` ??寃곌낵 吏臾????
+3. 怨좎튇 ?? `python3 perf/bench.py compare` ??諛붽씀湲??꾧낵 寃곌낵媛 媛숈?吏 (?뚭? ?뚯뒪??. ?ㅻⅤ硫??깅뒫 媛쒖꽑?쇰줈 ?몄젙?섏? ?딅뒗??
+4. `python3 perf/bench.py fps --note "臾댁뾿??諛붽엥??` ??FPS ?됯퇏쨌1% ??먯쓣 媛숈? 議곌굔?먯꽌 ?ъ꽌 `perf/records.csv` ???좎쭨? ?④퍡 ?④릿?? 怨좎튂湲??꽷룻썑 ?????곕떎.
+
+- 寃곌낵媛 ?쇰????щ씪?몄빞 ?섎뒗 蹂寃?寃뚯엫 洹쒖튃 蹂寃??대㈃ ?ъ슜?먯뿉寃?留먰븯怨?baseline ???덈줈 ??ν븳 ?댁쑀瑜?NOTES.md ???곷뒗??
+
+## 洹몃┝ 寃??
+
+- Codex媛 洹몃┝???ｌ쑝硫? `python3 scripts/check_sprites.py [--group ?대쫫] [--sheet 鍮꾧탳?쒗듃.png]` ???ш린쨌?щ챸 諛곌꼍쨌????24媛??댄븯)쨌?먮┛ 媛?μ옄由?
+- 洹몃떎???ㅽ겕由곗꺑?쇰줈 寃뚯엫 ?붾㈃?먯꽌 吏곸젒 蹂몃떎. 洹몃┝泥??먮떒? ?ъ슜??紐?
+
+## 洹몃┝ 猷⑦봽
+
+??`.claude/skills/art-loop/SKILL.md`, ?꾧뎄 `scripts/art_loop.py`, 湲곕낯媛?`art/loop_config.json`
+
+- ?뚯감留덈떎 `work/art-<?묒뾽>/round_NN/` ?ㅻ깄??
+- ? ???덈뒗 寃??≫떚, ?딄릿 ??? ?ㅽ겕由쏀듃濡??곕떎.
+- "AI ??? "?곕━ 洹몃┝泥댁? ?댁슱由щ뒗吏"??泥섏쓬 蹂대뒗 寃?좎옄 2紐낆씠 `art/rubric.md` ? `art/references/` 留?蹂닿퀬 梨꾩젏 ???됯퇏
+- ?뚯감 ?곹븳(湲곕낯 6), 2???곗냽 ?먯닔媛 ???ㅻⅤ硫?硫덉텛怨??ъ슜?먯뿉寃?鍮꾧탳 ?쒗듃瑜?蹂댁뿬 以??
+
+## 而ㅻ컠
+
+- 而ㅻ컠 ?꾩뿉 `python3 scripts/test.py` 媛 ?듦낵?댁빞 ?쒕떎 (pre-commit ?낆씠 ?먮룞?쇰줈 ?뚮┝).
+- 泥섏쓬 諛쏆? ??μ냼?쇰㈃ `git config core.hooksPath .githooks` 瑜???踰??ㅽ뻾?쒕떎.
+- 而ㅻ컠 硫붿떆吏??臾댁뾿????諛붽엥?붿?, ?뚮┛ 寃?ъ? 寃곌낵瑜??곷뒗??
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural ??candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup ??product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup ??app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram ??diagrams/infographics with structured layout and text.
+- scientific-educational ??classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing ??campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual ??slide, chart, workflow, and data-heavy business visuals.
+- logo-brand ??logo/mark exploration, vector-friendly.
+- illustration-story ??comics, children?셲 book art, narrative scenes.
+- stylized-concept ??style-driven concept art, 3D/stylized renders.
+- historical-scene ??period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization ??translate/replace in-image text, preserve layout.
+- identity-preserve ??try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit ??remove/replace a specific element (including interior swaps).
+- lighting-weather ??time-of-day/season/atmosphere changes only.
+- background-extraction ??transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer ??apply reference style while changing subject/scene.
+- compositing ??multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render ??drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+# ?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪 / ??뼱?곕㈃ ???섎뒗 ?뚯씪 (??以꾩뿉 ?섎굹, glob 媛??
+# Claude쨌Codex???ш린 ?곹엺 ?뚯씪????뼱?곗? ?딅뒗?? 怨좎퀜???섎㈃ 諛붽? ?댁슜???쒖븞留??쒕떎.
+art/references/*
+art/rubric.md
+# Codex ?묒뾽 吏?쒖꽌 ???⑸룞 沅곴레湲?8醫?쨌 ?⑸룞 而룹떊 8??쨌 留욌뒗 ?댄럺??6醫?쨌 蹂?湲곗슫 3醫?
+
+- ?좎쭨: 2026-12-01
+- ?묒뾽 ?대뜑: work/2026-12-01-紐⑥뀡?명삎/
+- 吏?쒖꽌 踰덊샇: 16
+
+## 癒쇱? ?쎌쓣 寃?
+1. AGENTS.md
+2. art/references/ ???뺥븳 洹몃┝泥?
+3. work/2026-12-01-紐⑥뀡?명삎/NOTES.md ???ъ슜??留?
+4. work/2026-11-30-UI洹몃┝/handoff-08.md "AI ???놁븷湲?, handoff-09.md (而룹떊 ?뺤떇)
+5. 吏湲??댄럺?? `assets/sprites/fx/` (skill_*.png, fire_wall.png, water_wave.png, earth_crack.png, cutin_*.png, hit_spark.png)
+6. `src/proto/data.gd` ??COMBOS (?⑸룞 湲곗닠 8醫? ?대쫫쨌?꾩슂??蹂묒궗쨌?좎빟쨌?ㅻ챸) ???쎄린留?
+
+## 紐⑺몴 (?ъ슜??留?洹몃?濡?
+> "?⑸룞 怨듦꺽??蹂대땲源??꾨????묎컳? 紐⑥뒿?쇰줈 怨듦꺽?섎뜑?? ?덈Т ?댁긽?? ?ㅽ궗 ?댄럺?몃굹 紐⑥뀡???꾩쟾 ?덈∼怨?吏꾩쭨 沅곴레湲??곕뒗 ??븳 苡뚭컧???ㅼ뼱???쒕떎怨?"
+> "蹂묒궗?ㅼ쓽 ?ㅽ궗?????덉뿉 ???ㅼ뼱?ㅻ뒗 寃?媛숈븘. ?ㅽ궗?????뺤떎?섍쾶 ?붾젮?섍쾶 ??蹂댁씠?꾨줉 ?섏젙?댁쨾. 蹂??깃툒???곕씪???명삎 肉먮쭔 ?꾨땲???ㅽ궗???ㅻⅤ?덇퉴 洹몄뿉 留욎떠???ㅽ궗????媛뺥빐吏??먮굦???ㅻ룄濡??댄럺?몃? ?꾩껜 ?섏젙?댁쨾. ???붿옄?명븯怨?醫뗭? ?먯뀑?쇰줈 留뚮뱾?댁쨾."
+> "?꾧묠鍮꾧? 怨듦꺽留욎쑝硫?留욌뒗 ?댄럺?몃룄 ?놁씠 洹몃깷 ?놁뼱吏?붾뜲, 留욎? ?④낵 ?댄럺?멸? 蹂댁씠?꾨줉 ?섏젙?댁쨾."
+
+?댁꽍(李멸퀬??: ?⑸룞 湲곗닠留덈떎 ?꾩쟾???ㅻⅨ 沅곴레湲?洹몃┝(?곗????댄럺??+ 而룹떊)??留뚮뱺?? 寃뚯엫(Claude)????洹몃┝???붾㈃ ?붾뱾由셋룸쾲姨띿엫쨌?쒓컙 ?먮젮吏먃룹냼由щ? 遺숈씤?? 留욌뒗 ?댄럺?몃뒗 怨듦꺽 醫낅쪟留덈떎 ?ㅻⅤ寃? 蹂?湲곗슫? ??쨌??쨌?? 蹂묒궗 諛쒕컩/紐??ㅼ뿉 ?꾨뒗 鍮?(??媛 ?ㅻ??섎줉 ?ш퀬 ?붾젮).
+
+## 洹몃━??諛⑸쾿 (?ъ슜?먭? ?뺥븳 寃?
+- [x] ?대?吏 ?앹꽦 ??肄붾뱶濡??ㅻ벉湲?(?ш린 留욎텛湲걔룸같寃??щ챸쨌??以꾩씠湲? ???ъ슜?먭? handoff-01 ?먯꽌 ?뺥븿
+- ?댄럺?몃뒗 媛???쇳빀(鍮쏆쓣 ?뷀븿)?쇰줈 洹몃젮吏꾨떎: 諛곌꼍? **?꾩쟾 ?щ챸**, ?댄럺???됱? 諛앷쾶. 移?寃쎄퀎 諛뽰쑝濡??섍?吏 ?딄쾶
+- 12移맞?移??쒗듃??移몄씠 ?댁뼱吏寃?(媛숈? 以묒떖, ?먯젏 而ㅼ?怨??щ씪吏?. GIF 誘몃━蹂닿린瑜?`work/2026-12-01-紐⑥뀡?명삎/preview-16/` ???④릿??
+
+?뺥븳 諛⑸쾿???????놁쑝硫??ㅻⅨ 諛⑸쾿?쇰줈 諛붽씀吏 留먭퀬 `寃곌낵: 紐??뚮┝` ?쇰줈 蹂닿퀬?쒕떎.
+
+## 留뚮뱾 寃?(25??
+| ?뚯씪 | ?ш린 | ?댁슜 |
+|---|---|---|
+| `assets/sprites/fx/combo_tide.png` | 1536횞128 (128移?12媛? | '?댁씪 吏꾧꺽' 沅곴레湲?(臾? ??嫄곕???臾쇰쭏猷④? ?쇱そ?먯꽌 ?잛븘 ?ㅻⅨ履쎌쑝濡???튂硫?遺?쒖????뚮룄, 臾쇰낫?셋룰굅?? ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/combo_blaze.png` | 1536횞128 (128移?12媛? | '?붿뿼 ??뭾' 沅곴레湲?(遺? ???낆뿉??遺덇린???щ윭 媛쒓? ?뚯삤由ъ튂硫??잕뎄移섍퀬 遺덊떚媛 ?⑸궇由? ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/combo_quake.png` | 1536횞128 (128移?12媛? | '?吏 媛瑜닿린' 沅곴레湲?(?? ???낆씠 姨?媛덈씪吏硫?諛붿쐞 媛?쒓? 李⑤?濡??잕뎄移섍퀬 ?숇㉫吏. ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/combo_march.png` | 1536횞128 (128移?12媛? | '吏꾧뎔???⑥꽦' 沅곴레湲?(遺? ???μ닔??源껊컻 ?꾨옒 遺됱? ?⑥꽦 異⑷꺽?뚭? ?κ?寃??쇱?怨?遺덇퐙 源껎꽭. ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/combo_fortress.png` | 1536횞128 (128移?12媛? | '泥좊꼍吏? 沅곴레湲?(?? ???↔컖???숇튆 蹂댄샇留??붿씠 ?낆뿉???잛븘 ?꾧뎔????퀬, ?뚮몢由ъ뿉 ?댁튂쨌?꾨Т 臾몄뼇. ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/combo_rite.png` | 1536횞128 (128移?12媛? | '??援욱뙋' 沅곴레湲?(臾? ???ㅼ깋 泥쒖씠 ?섎궇由ш퀬 泥?옄鍮??곹샎 ?깅텋???먯쓣 洹몃━硫??щ씪媛? ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/combo_volley.png` | 1536횞128 (128移?12媛? | '紐낃턿 ?쇱젣 ?ш꺽' 沅곴레湲?(臾? ???섎뒛??源뚮㎗寃???? ?붿궡鍮꾧? 鍮꾩뒪?ы엳 ?잛븘吏怨??낆뿉 苑귦엳硫?臾쇰낫??鍮? ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/combo_guardians.png` | 1536횞128 (128移?12媛? | '?ъ떊 媛뺣┝' 沅곴레湲?(遺? ??泥?！쨌諛깊샇쨌二쇱옉쨌?꾨Т ???좎닔??鍮쏅굹??洹몃┝?먭? ?섎뒛?먯꽌 ?대젮? ???먯쑝濡?紐⑥뿬 ??컻. ??3移?紐⑥쑝湲???4~8移??곗쭚(媛???? ??9~12移??щ씪吏?|
+| `assets/sprites/fx/cutin_tide.png` | 560횞220 | '?댁씪 吏꾧꺽' 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/cutin_blaze.png` | 560횞220 | '?붿뿼 ??뭾' 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/cutin_quake.png` | 560횞220 | '?吏 媛瑜닿린' 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/cutin_march.png` | 560횞220 | '吏꾧뎔???⑥꽦' 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/cutin_fortress.png` | 560횞220 | '泥좊꼍吏? 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/cutin_rite.png` | 560횞220 | '??援욱뙋' 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/cutin_volley.png` | 560횞220 | '紐낃턿 ?쇱젣 ?ш꺽' 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/cutin_guardians.png` | 560횞220 | '?ъ떊 媛뺣┝' 而룹떊 ?????⑸룞 湲곗닠???꾩슂??蹂묒궗?ㅼ씠 沅곴레湲곕? ?곕뒗 ?쒓컙???쇰윭?ㅽ듃. handoff-09 cutin_* ? 媛숈? ?뺤떇쨌洹몃┝泥? 湲???놁쓬 |
+| `assets/sprites/fx/hit_blade.png` | 384횞64 (64移?6媛? | 留욌뒗 ?쒓컙 ?댄럺????移셋룹갹쨌?꾨겮: ??移쇱옄援?+ 遺덊떚. 1~2移?媛??諛앷퀬 ?ш쾶, 6移몄뿉 ?щ씪吏?|
+| `assets/sprites/fx/hit_arrow.png` | 384횞64 (64移?6媛? | 留욌뒗 ?쒓컙 ?댄럺?????붿궡쨌?? 苑귦엳????+ ?묒? ?뚰렪. 1~2移?媛??諛앷퀬 ?ш쾶, 6移몄뿉 ?щ씪吏?|
+| `assets/sprites/fx/hit_blunt.png` | 384횞64 (64移?6媛? | 留욌뒗 ?쒓컙 ?댄럺????諛⑺뙣쨌紐명넻 諛뺤튂湲? ?κ렐 異⑷꺽 怨좊━ + 癒쇱?. 1~2移?媛??諛앷퀬 ?ш쾶, 6移몄뿉 ?щ씪吏?|
+| `assets/sprites/fx/hit_fire.png` | 384횞64 (64移?6媛? | 留욌뒗 ?쒓컙 ?댄럺????遺? 遺덇퐙 ?곗쭚 + 遺덊떚. 1~2移?媛??諛앷퀬 ?ш쾶, 6移몄뿉 ?щ씪吏?|
+| `assets/sprites/fx/hit_water.png` | 384횞64 (64移?6媛? | 留욌뒗 ?쒓컙 ?댄럺????臾? 臾쇰낫??+ 臾쇰갑?? 1~2移?媛??諛앷퀬 ?ш쾶, 6移몄뿉 ?щ씪吏?|
+| `assets/sprites/fx/hit_earth.png` | 384횞64 (64移?6媛? | 留욌뒗 ?쒓컙 ?댄럺?????? ???뚰렪 + ??議곌컖. 1~2移?媛??諛앷퀬 ?ш쾶, 6移몄뿉 ?щ씪吏?|
+| `assets/sprites/fx/star_aura_3.png` | 768횞96 (96移?8媛? 諛섎났) | ?? 蹂묒궗 諛쒕컩 湲곗슫 ?????????섎굹媛 泥쒖쿇???덈떎 |
+| `assets/sprites/fx/star_aura_4.png` | 768횞96 (96移?8媛? 諛섎났) | ?? ??????寃?+ ?꾨줈 ?ㅻⅤ??鍮??뚭갚??|
+| `assets/sprites/fx/star_aura_5.png` | 768횞96 (96移?8媛? 諛섎났) | ?? ??湲덈튆 臾몄뼇 怨좊━ + 鍮쏄린??+ 湲?遺덊떚 (湲덉깋? ?? ?먮쭔) |
+
+## 怨좎퀜???섎뒗 踰붿쐞
+- ???쒖쓽 ?뚯씪 25媛?(紐⑤몢 ???뚯씪. 湲곗〈 cutin_water/fire/earth.png ??怨좎튂吏 ?딅뒗??
+- `work/2026-12-01-紐⑥뀡?명삎/preview-16/`, `work/2026-12-01-紐⑥뀡?명삎/sheet-16.png`, `work/2026-12-01-紐⑥뀡?명삎/handoff-16.report.md`
+
+??紐⑸줉???녿뒗 ?뚯씪? 留뚮뱾嫄곕굹 怨좎튂吏 ?딅뒗??
+
+## 蹂댄샇 寃??寃곌낵 (Claude媛 誘몃━ ?뺤씤??
+- `python3 scripts/protected.py <???뚯씪??` ??嫄몃┛ ?뚯씪 ?놁쓬 (紐⑤몢 ???뚯씪)
+
+## ?섎㈃ ???섎뒗 ??
+- 踰붿쐞 諛??뚯씪 ?섏젙쨌??젣 (湲곗〈 fx 洹몃┝? 怨좎튂吏 ?딅뒗??
+- 寃뚯엫 肄붾뱶 ?섏젙 (Claude媛 ?대? ?쒗듃瑜??쎄쾶 ???먯뿀??
+- ??μ냼 Python ?ㅽ겕由쏀듃 ?ㅽ뻾, git commit / push, 湲곗? 洹몃┝ ?섏젙, 紐??덈뒗???덈떎怨?蹂닿퀬?섍린
+
+## ?앸굹硫????뺤떇?쇰줈 蹂닿퀬
+```
+寃곌낵: ?듦낵 | ?ㅽ뙣 | 紐??뚮┝
+諛붾??뚯씪:
+- 寃쎈줈 ??臾댁뾿??
+吏곸젒 ?뺤씤??寃? (移??샕룻겕湲걔룸컻 ?꾩튂쨌?щ챸 諛곌꼍쨌???샕텴IF 濡?蹂?嫄몄쓬)
+洹몃━??????諛⑸쾿:
+紐???寃?/ 嫄깆젙?섎뒗 寃?
+```
+寃곌낵: ?듦낵
+
+?먯젙 踰붿쐞: ?붿껌??25媛?PNG ?쒖옉 諛??뚯씪 洹쒓꺽 ?뺤씤. ?ㅼ젣 GIF ?곗냽 ?ъ깮怨?寃뚯엫 ?뚮뜑 ?뺤씤? ?꾨옒 誘명솗????ぉ 李몄“.
+
+諛붾??뚯씪:
+- `assets/sprites/fx/combo_tide.png` ???댁씪 吏꾧꺽, 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_tide.png` ???댁씪 吏꾧꺽 蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/combo_blaze.png` ???붿뿼 ??뭾, 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_blaze.png` ???붿뿼 ??뭾 蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/combo_quake.png` ???吏 媛瑜닿린, 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_quake.png` ???吏 媛瑜닿린 蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/combo_march.png` ??吏꾧뎔???⑥꽦, 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_march.png` ??吏꾧뎔???⑥꽦 蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/combo_fortress.png` ??泥좊꼍吏? 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_fortress.png` ??泥좊꼍吏?蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/combo_rite.png` ????援욱뙋, 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_rite.png` ????援욱뙋 蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/combo_volley.png` ??紐낃턿 ?쇱젣 ?ш꺽, 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_volley.png` ??紐낃턿 ?쇱젣 ?ш꺽 蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/combo_guardians.png` ???ъ떊 媛뺣┝, 128횞128 12移? 1536횞128.
+- `assets/sprites/fx/cutin_guardians.png` ???ъ떊 媛뺣┝ 蹂묒궗 援ъ꽦 而룹떊, 560횞220, 湲???놁쓬.
+- `assets/sprites/fx/hit_blade.png` ??移셋룹갹쨌?꾨겮 ?쇨꺽, 64횞64 6移? 384횞64.
+- `assets/sprites/fx/hit_arrow.png` ???붿궡쨌???쇨꺽, 64횞64 6移? 384횞64.
+- `assets/sprites/fx/hit_blunt.png` ??諛⑺뙣쨌紐명넻 ?쇨꺽, 64횞64 6移? 384횞64.
+- `assets/sprites/fx/hit_fire.png` ??遺??쇨꺽, 64횞64 6移? 384횞64.
+- `assets/sprites/fx/hit_water.png` ??臾??쇨꺽, 64횞64 6移? 384횞64.
+- `assets/sprites/fx/hit_earth.png` ?????쇨꺽, 64횞64 6移? 384횞64.
+- `assets/sprites/fx/star_aura_3.png` ???? 諛섎났 湲곗슫, 96횞96 8移? 768횞96.
+- `assets/sprites/fx/star_aura_4.png` ???? 諛섎났 湲곗슫, 96횞96 8移? 768횞96.
+- `assets/sprites/fx/star_aura_5.png` ???? 諛섎났 湲곗슫, 96횞96 8移? 768횞96.
+- `work/2026-12-01-紐⑥뀡?명삎/sheet-16.png` ??25??鍮꾧탳 ?쒗듃.
+- `work/2026-12-01-紐⑥뀡?명삎/preview-16/` ??GIF 17媛? 媛ㅻ윭由?index.html, ?꾩껜 ?꾨젅?? ?앹꽦 ?먮낯, ?꾨＼?꾪듃, ?꾩쿂由?C# 諛??ы쁽??PowerShell, 寃??寃곌낵, ?쒖옉쨌醫낅즺 Git ?곹깭.
+- `work/2026-12-01-紐⑥뀡?명삎/handoff-16.report.md` ????蹂닿퀬??
+
+吏곸젒 ?뺤씤??寃?
+- 鍮꾧탳 ?쒗듃, PNG ?꾩껜 ?꾨젅?? GIF瑜??붿퐫?⑺븳 ?꾩껜 ?꾨젅?꾩쓣 ?대?吏濡??댁뼱 ?뺤씤.
+- ?⑸룞 8醫낆? ?뚮룄 / 遺덇린??/ 諛붿쐞 媛??/ 源껊컻怨??먰삎 異⑷꺽??/ ?↔컖 ??/ ?ㅼ깋 泥쒓낵 ?깅텋 / ?붿궡鍮꾩? 臾쇰낫??/ ???좎닔? ??컻濡?援щ텇.
+- 而룹떊??蹂묒궗 援ъ꽦? COMBOS? ?議? ?ъ떊 媛뺣┝? ???좎닔瑜?紐⑤몢 ?쒗쁽.
+- 25媛?紐⑤몢 吏???ш린? 移????쇱튂. FX 17媛쒕뒗 ?щ챸 諛뷀깢 諛?0/255 ?뚰뙆留??ъ슜; ?щ챸 ?쎌? RGB??0. 而룹떊? handoff-09 ?뺤떇??遺덊닾紐?吏곸궗媛곹삎 ?쇰윭?ㅽ듃.
+- FX???щ챸???ы븿 6~24?? 而룹떊? 媛?64??handoff-09 湲곗?). 移?媛?μ옄由?理쒖냼 3px ?щ갚.
+- ?⑸룞 12移몄? 1~3移?紐⑥쑝湲? 4~8移?以?理쒕? 硫댁쟻, 9~12移??뚮㈇. ?쇨꺽 6移몄? 泥???移??대궡 理쒕? 硫댁쟻, 留덉?留?移??꾩쟾 ?뚮㈇. 留덉?留?鍮?移몃룄 ?꾨젅???섏뿉 ?ы븿.
+- 蹂?湲곗슫??諛쒕컩 湲곗??먯? ??(48,69~70). ?? ?뉗? ??寃?/ ?? ??寃밴낵 ?곸듅 ?낆옄 / ?? 湲덈튆 臾몄뼇怨?湲곕뫁. ??쨌???먮뒗 湲덈튆 ?놁쓬.
+- GIF 17媛?珥?156?꾨젅?꾩쓣 System.Drawing?쇰줈 ?ㅼ떆 ?붿퐫?⑺빐 PNG ?쎌?怨?鍮꾧탳: ?꾨젅?????쇱튂, ?쎌? 遺덉씪移?0. ?곗냽 ?ъ깮??吏곸젒 蹂댁븯?ㅻ뒗 ?살? ?꾨떂. 蹂댄뻾 ?숈옉? ?대쾲 ?묒뾽 ????꾨떂.
+- ?곸꽭 ?섏튂: [verification.json](preview-16/verification.json), [asset-checks.json](preview-16/asset-checks.json).
+- ?쒖옉怨?醫낅즺??湲곗〈 異붿쟻 ?뚯씪 Git ?곹깭 ?숈씪. ?대쾲 ?묒뾽? ?덉슜?????먯궛쨌誘몃━蹂닿린쨌蹂닿퀬?쒖뿉 ?쒖젙. 蹂댄샇 ?뚯씪, 湲곗〈 FX 諛?寃뚯엫 肄붾뱶???몄쭛?섏? ?딆쓬.
+
+洹몃━??????諛⑸쾿:
+- image_gen ?대?吏 ?앹꽦 ???앹꽦 ?먮낯??preview-16/sources??蹂닿? ??C# System.Drawing?쇰줈 媛?移?遺꾨━, 理쒓렐??異뺤냼, 以묒떖쨌諛??꾩튂 ?뺣젹, ?뚰뙆 ?뺣━, ?붾젅???쒗븳, 1?쎌? ?≫떚 ?쒓굅 ??媛濡??쒗듃쨌GIF쨌鍮꾧탳 ?쒗듃 異쒕젰.
+- ?대?吏 ?앹꽦?먯꽌 ?꾩옄湲?蹂묒궗쨌?쒓뎅 ?좎닔쨌泥?옄/吏꾩궗/?숇튆 ?뚯옱瑜?吏?쒗븯怨?湲곗〈 李멸퀬 洹몃┝ 諛?而룹떊 ?뺤떇??諛섏쁺.
+- 泥좊꼍吏꾩? 蹂묒궗 ?ㅻ（?ｌ씠 ?욎씤 珥덉븞???ㅼ떆 ?앹꽦?????④낵濡?援먯껜.
+- ?쇱젣 ?ш꺽? ?붿궡?媛 ?щ씪吏??珥덉븞???ㅼ떆 ?앹꽦. ??踰덉㎏ ?앹꽦蹂몄쓽 援듭? ?붿궡怨?泥??앹꽦蹂몄쓽 ?섎떒 臾쇰낫?쇰? ?⑹꽦???앸퀎?깆쓣 蹂댁젙.
+- 理쒖쥌 ?앹꽦 異쒖쿂??generation-manifest-final.json, 理쒖쥌 ?꾨＼?꾪듃??prompts-final.json. ?쇱젣 ?ш꺽 臾쇰낫???먮낯? sources/combo_volley-splash-original.png.
+- Art16.cs媛 ?ㅼ젣 ?꾩쿂由?援ы쁽. build.ps1? ?ы쁽???쒖꽌瑜?蹂닿????뚯씪?대ŉ ?ㅽ뻾 ?뺤콉?쇰줈 吏곸젒 ?ㅽ뻾? 留됲삍?? 媛숈? C# 硫붿꽌?쒕? PowerShell 紐낅졊?쇰줈 ?몄텧???쒖옉??
+- ??μ냼 Python ?ㅽ겕由쏀듃 ?ㅽ뻾, git commit/push ?놁쓬.
+
+紐???寃?/ 嫄깆젙?섎뒗 寃?
+- 而댄벂??釉뚮씪?곗? ?꾧뎄??Node ?고????쒖옉 ?ㅽ뙣(os error 3)濡?GIF ?곗냽 ?ъ깮??吏곸젒 蹂댁? 紐삵븿. GIF ?붿퐫??寃利앷낵 ?꾨젅???대?吏 ?뺤씤?쇰줈 ?뚯씪 ?댁슜? ?뺤씤?덉?留? ?吏곸엫???띾룄媛먃룸컲蹂?寃쎄퀎???먯뿰?ㅻ윭?? 誘명솗??
+- Godot ?ㅼ젣 ?붾㈃??媛???쇳빀, 蹂묒궗 ??諛곗튂, 而룹떊 ?뺣?, ?붾㈃ ?붾뱾由셋룸쾲姨띿엫쨌?먮젮吏먃룹냼由щ뒗 誘명솗?? ??遺遺꾩? 寃뚯엫 肄붾뱶 ?대떦 Claude??寃뚯엫 ?뚮뜑 ?뺤씤???꾩슂.
+- GIF???대몢??諛곌꼍???쇰컲 ?⑹꽦??誘몃━蹂닿린. ?ㅺ쾶?꾩쓽 媛???쇳빀?먯꽌??諛앷린? ?됱씠 ?щ씪吏????덉쓬.
+- ??μ냼 怨듭떇 check_sprites.py 諛?寃뚯엫 ?뚯뒪?몃뒗 ??븷 洹쒖튃???곕씪 ?ㅽ뻾?섏? ?딆쓬. ?대쾲 C# ?뚯씪 洹쒓꺽 寃利앹씠 怨듭떇 寃?щ굹 ?ъ슜??誘몄닠 ?뱀씤????좏븯吏 ?딆쓬.
+- 寃?щ뒗 ?듦낵, ?щ?쨌誘몄닠 ?먮떒? ?ъ슜??紐?
+
+?묒뾽 硫붾え (吏?쒖꽌 ?좎쭨 2026-12-01):
+- 理쒖떊 吏?쒖꽌???뚯씪 ?덉슜 紐⑸줉??NOTES.md媛 ?놁뼱, ?대쾲 湲곕줉? ?덉슜??蹂닿퀬?쒖? preview-16 ?덉뿉 ?④?.
+- ?쒖옉 ??git status --porcelain 異쒕젰: [initial-status.txt](preview-16/initial-status.txt). 醫낅즺: [final-status.txt](preview-16/final-status.txt). 李⑥씠: [status-delta.json](preview-16/status-delta.json).
+- 2026-12-01 "?⑸룞 怨듦꺽??蹂대땲源??꾨????묎컳? 紐⑥뒿?쇰줈 怨듦꺽?섎뜑?? ?덈Т ?댁긽?? ?ㅽ궗 ?댄럺?몃굹 紐⑥뀡???꾩쟾 ?덈∼怨?吏꾩쭨 沅곴레湲??곕뒗 ??븳 苡뚭컧???ㅼ뼱???쒕떎怨?"
+  ???⑸룞 湲곗닠蹂꾨줈 ?쒕줈 ?ㅻⅨ 二??ㅻ（?ｊ낵 而룹떊 援ъ꽦.
+- 2026-12-01 "蹂묒궗?ㅼ쓽 ?ㅽ궗?????덉뿉 ???ㅼ뼱?ㅻ뒗 寃?媛숈븘. ?ㅽ궗?????뺤떎?섍쾶 ?붾젮?섍쾶 ??蹂댁씠?꾨줉 ?섏젙?댁쨾. 蹂??깃툒???곕씪???명삎 肉먮쭔 ?꾨땲???ㅽ궗???ㅻⅤ?덇퉴 洹몄뿉 留욎떠???ㅽ궗????媛뺥빐吏??먮굦???ㅻ룄濡??댄럺?몃? ?꾩껜 ?섏젙?댁쨾. ???붿옄?명븯怨?醫뗭? ?먯뀑?쇰줈 留뚮뱾?댁쨾."
+  ???대쾲 吏?쒖꽌 踰붿쐞???⑸룞 8醫? 而룹떊 8?? 蹂?湲곗슫 3醫??쒖옉.
+- 2026-12-01 "?꾧묠鍮꾧? 怨듦꺽留욎쑝硫?留욌뒗 ?댄럺?몃룄 ?놁씠 洹몃깷 ?놁뼱吏?붾뜲, 留욎? ?④낵 ?댄럺?멸? 蹂댁씠?꾨줉 ?섏젙?댁쨾."
+  ??怨듦꺽 ?좏삎蹂??쇨꺽 6醫??쒖옉. ?щ쭩 吏곸쟾 ?쒖떆 ??대컢? 寃뚯엫 肄붾뱶 ?대떦 ?뺤씤 ???
+
+# Codex ?묒뾽 吏?쒖꽌 ??UI 洹몃┝ (?꾩씠肄?14 쨌 李승룸쾭?셋룹뭅??? 7 쨌 ?곸씤 1)
+
+- ?좎쭨: 2026-11-30
+- ?묒뾽 ?대뜑: work/2026-11-30-UI洹몃┝/
+- 吏?쒖꽌 踰덊샇: 08
+
+## 癒쇱? ?쎌쓣 寃?
+1. AGENTS.md
+2. art/references/ ???뺥븳 洹몃┝泥?(媛 + ?? ?쇑룸㉨??諛뷀깢, ?좎빟 ?됱? ?ъ씤??
+3. `assets/sprites/kiln/soldier_*.png` ??蹂묒궗 ?꾩옄湲??명삎 (?곸씤? ???명삎怨?媛숈? 洹몃┝泥?
+4. `work/2026-11-30-UI洹몃┝/ref_lobby.png`, `ref_gacha.png`, `ref_shop.png`, `ref_clear.png`, `ref_tactics.png` ??吏湲?寃뚯엫 ?붾㈃ (肄붾뱶濡?洹몃┛ ?꾩떆 UI). **???먮━???ㅼ뼱媛?洹몃┝**?대떎
+5. UI ?쒖븞: claude.ai ?꾪떚?⑺듃 "媛留덉쓽 蹂묒궗 UI 媛쒗렪 ?쒖븞" ???됯낵 諛곗튂??諛⑺뼢 (?살튌 諛뷀깢 쨌 泥?룞 ?뚮몢由?쨌 湲덈컯)
+6. docs/洹몃┝-紐⑸줉.md, art/sprite_list.json ??"UI" 臾띠쓬
+
+## 紐⑺몴 (?ъ슜??留?洹몃?濡?
+> "UI 洹몃┝(?꾩씠肄? ?⑤꼸 ?μ떇, ?곸씤 洹몃┝)??Codex 吏?쒖꽌濡?留뚮뱾?댁쨾. 醫 ???몃젴?섍퀬 AI媛 留뚮뱺 寃?媛숈? ?딅룄濡??ㅼ젣 ?꾨Ц ?붿옄?대꼫媛 ??寃껋쿂???먯뿰?ㅻ읇寃?留뚮뱾?댁쨾."
+
+## AI ???놁븷湲????꾨Ц ?쎌? UI ?붿옄?대꼫泥섎읆 (諛섎뱶??吏?⑤떎)
+?ъ슜?먭? 媛???좉꼍 ?곕뒗 遺遺꾩씠?? ?꾨옒??"AI媛 留뚮뱺 ??媛 ?섎뒗 ?뷀븳 ?먯씤怨?洹?諛섎?濡??섎뒗 諛⑸쾿?대떎.
+
+1. **?붾젅?몃? 癒쇱? ?뺥븯怨?洹??됰쭔 ?대떎.** ?꾨옒 ?붾젅??諛뽰쓽 ??湲덉? (?쒖쓽 理쒕? ?????덉뿉??. 鍮꾩듂?????щ윭 媛???踰덉쭚) 湲덉?
+   - 癒?`#282322` 쨌 ?살튌 ?대몺 `#120e16` `#1c1622` `#2a2236` 쨌 泥?룞 `#5a4630` `#8a6a48` `#a8862e` 쨌 湲덈컯 `#e8c35a` `#fff1c4`
+   - ??`#b98a5e` `#7a5a44` 쨌 ?쒖? `#e8dcb8` `#f2e6c8` 쨌 ??`#6f6c66` `#b0b8c0` `#dfe6ee` 쨌 吏꾩궗 `#b8463a` `#7a2a24` 쨌 泥?옄 `#6b9878` `#a6c5a3` 쨌 遺?`#ff9a3c`
+2. **?먯? ?먯쑝濡?李띿? 寃껋쿂??** ?섎? ?덈뒗 ?⑹뼱由??대윭?ㅽ꽣)濡쒕쭔. ?명넧???먃룻씓肉뚮┛ ?≫떚쨌?몄씠利?寃?湲덉?. 紐⑤뱺 ?먯씠 "??嫄곌린 ?덈뒗吏" ?ㅻ챸?섏뼱???쒕떎
+3. **鍮쏆? ?쇱そ ????諛⑺뼢.** ?섏씠?쇱씠?몃뒗 1~2px, 洹몃┝?먮뒗 ?ㅻⅨ履??꾨옒. ?뺥깭留덈떎 鍮?諛⑺뼢???ㅻⅤ硫?AI ?곌? ?쒕떎
+4. **洹몃씪?곗씠?샕룻쓲由셋룰킅??踰덉쭚 湲덉?.** ?④퀎??2~3?⑥쑝濡??딅뒗?? ?붾뜑留곸? ?꾩슂??怨녹뿉留??꾩＜ 議곌툑
+5. **1諛??ш린?먯꽌 ?쏀????쒕떎.** 16횞16 ?꾩씠肄섏? ?ㅻ（?ｋ쭔 蹂닿퀬??臾댁뾿?몄? ?뚯븘???쒕떎 ???뷀뀒?쇰낫???뺥깭 癒쇱?. ?묎쾶 以꾩뿬 ?뺤씤??寃?
+6. **?멸낸??** 癒뱀깋 1px. ?덉そ ?좎? 諛붽묑蹂대떎 諛앷쾶(?좏깮???멸낸??. 怨꾨떒(jaggies) ?놁씠 1-2-3 洹쒖튃?곸씤 湲곗슱湲?
+7. **??踰뚮줈:** ?꾩씠肄?14媛쒕뒗 媛숈? ?ш린 ?(???12~13px ??, 媛숈? ?멸낸??援듦린, 媛숈? 鍮쎛룰컳? 梨꾨룄. ?섎굹留??硫????쒕떎
+8. **9議곌컖 洹몃┝(panel쨌button쨌card쨌title_plate쨌chip):** 紐⑥꽌由щ뒗 ?뺥빐吏?px ?덉뿉???앸굹怨? **媛?대뜲? 蹂? ?⑥깋**(?섏뼱?섎룄 臾대뒳媛 ?섏뼱吏吏 ?딄쾶). 踰꾪듉쨌移대뱶쨌?쒕ぉ ?먯? **諛앹? 臾댁콈??*?쇰줈 ??寃뚯엫???곹솴留덈떎 ?됱쓣 ?낇엺??
+9. **?μ떇? ?덉젣:** ?쒓뎅 ?꾪넻 ?μ꽍쨌援щ쫫臾대뒳??紐⑥꽌由ъ뿉 ?묎쾶 ?섎굹. ?뚮몢由??꾩껜瑜?臾몄뼇?쇰줈 梨꾩슦吏 ?딅뒗??
+10. 湲?먃룸줈怨좊? 洹몃┝???ｌ? ?딅뒗??(寃뚯엫??湲???대떎)
+
+## ?뺥븳 洹몃┝泥?(諛섎뱶???곕Ⅸ??
+- 媛 + ???욎쓬: ?뺥깭???먮졆?섍쾶, 諛뷀깢? 癒뮤룻쓾 ?뚯깋議? 媛뺥븳 ?됱? ?ъ씤?몄뿉留?
+- ?щ챸 諛곌꼍 (9議곌컖??源롮? 紐⑥꽌由?諛붽묑???щ챸), ?먮┝(?덊떚?먯씪由ъ뼱?? ?놁쓬, ?쒖쓽 ?????댄븯
+
+## 洹몃━??諛⑸쾿 (?ъ슜?먭? ?뺥븳 寃?
+- [x] ?대?吏 ?앹꽦 ??肄붾뱶濡??ㅻ벉湲?(?ш린 留욎텛湲걔룸같寃??щ챸쨌??以꾩씠湲? ???ъ슜?먭? handoff-01 ?먯꽌 ?뺥븿 (2026-11-27)
+- ?? ??"AI ???놁븷湲? 洹쒖튃??留욊쾶 **?됱쓣 ?붾젅?몃줈 媛뺤젣濡?留욎텛怨? ?명넧???먯쓣 吏?곌퀬, 1諛곕줈 以꾩뿬 ?뺤씤**?섎뒗 ?ㅻ벉湲곕? 瑗?嫄곗튇??
+
+?뺥븳 諛⑸쾿???????놁쑝硫??ㅻⅨ 諛⑸쾿?쇰줈 諛붽씀吏 留먭퀬 `寃곌낵: 紐??뚮┝` ?쇰줈 蹂닿퀬?쒕떎.
+
+## 留뚮뱾 寃?(22??
+
+| ?뚯씪 | ?ш린 | 理쒕? ??| ?댁슜 |
+|---|---|---|---|
+| `assets/sprites/ui/icon_ticket.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 戮묎린沅???遺됱? ?좊? ?먮Ⅸ ?꾨윴 ?쒖? ?? 洹?곸씠 ?묓옒. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_clay.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?????먯쑝濡?萸됱튇 遺됱? ?숇뜦?? ?먯옄援??쒕몢 媛? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_pearl.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 吏꾩＜ ????吏꾩＜ ???? ?쇱そ ??諛섏궗愿?1px, ?꾨옒 ?고븳 洹몃┝?? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_shard.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?붾? ?뚰렪 ???좎빟 鍮쏆씠 ?꾨뒗 源⑥쭊 ?꾩옄湲?議곌컖 (蹂대씪쨌湲?諛섏궗). 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_ember.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 遺덉뵪 ?????꾩쓽 ?묒? 遺덉뵪, 二쇳솴 ?ъ?. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_fire.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 遺??ㅼ뒪由ш린 ???꾧턿??遺덇퐙 ??媛덈옒. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_blade.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 媛뺤쿋 移쇰궇 ??鍮꾩뒪?ы븳 吏㏃? ?섎룄 ?? 湲덈튆 肄붾벑?? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_armor.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?먯꽍由곌컩 ????鍮꾨뒛 媛묒샆 ?욏뙋 (鍮꾨뒛 3以?. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_charm.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?좎냽 遺?????몃? ?쒖???遺됱? 寃쎈㈃二쇱궗 湲??(湲???????紐⑥뼇留?. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_gourd.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ???몃━蹂???遺됱? ??留??몃━蹂? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_whetstone.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?ル룎 ???뚯깋 ?ル룎 ??臾쇨린 ??以? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_scale.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?좊퉬????寃뱀튇 ??鍮꾨뒛 ???? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_scroll.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 鍮꾧툒?????ㅻ줈 臾띠? ?≪? 梨?(?쒖? ??. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_bell.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?좊졊 諛⑹슱 ??臾대떦 諛⑹슱 ?뗭씠 ?щ┛ ?먯옟?? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/panel_9.png` | 48횞48 | 16 | 李??⑤꼸) 9議곌컖 洹몃┝ ??紐⑥꽌由?8px ? 洹몃?濡? 媛?대뜲쨌蹂? 寃뚯엫???섎┛?? ?살튌??寃遺됱? ?섎Т??#1c1622 怨꾩뿴) + 諛붽묑 泥?룞 ?뚮몢由?2px + ?덉そ 媛????1px. 媛?대뜲(?섏뼱?섎뒗 遺遺????⑥깋 ?먮뒗 ?꾩＜ ?쏀븳 寃??섎굹留?(?섏뿬???댁긽?섏? ?딄쾶). 紐⑥꽌由?1~2px 源롪린 |
+| `assets/sprites/ui/panel_corner.png` | 14횞14 | 10 | 李?紐⑥꽌由??μ떇 (?쇱そ ?????? 寃뚯엫???ㅼ쭛????紐⑥꽌由ъ뿉) ??諛섎떕???μ꽍 媛숈? 湲덈컯 ???μ떇, ?깆옄 紐⑥뼇???묒? 援щ쫫臾대뒳 ?섎굹. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/button_9.png` | 24횞24 | 12 | 踰꾪듉 9議곌컖 (紐⑥꽌由?6px). **諛앹? 臾댁콈??泥?룞** (寃뚯엫??踰꾪듉留덈떎 ?됱쓣 ?낇엺??. ?꾩そ 1px ?섏씠?쇱씠?? ?꾨옒 2px ?먭퍡媛? 紐⑥꽌由?源롪린. 媛?대뜲???⑥깋 |
+| `assets/sprites/ui/button_primary_9.png` | 24횞24 | 12 | 二?踰꾪듉 9議곌컖 (紐⑥꽌由?6px) ??湲덈컯 移?(#e8c35a 怨꾩뿴), ???섏씠?쇱씠?맞룹븘???먭퍡媛? 媛?대뜲???⑥깋 (湲?먭? 洹??꾩뿉 癒뱀깋?쇰줈 ?щ씪媛꾨떎) |
+| `assets/sprites/ui/card_9.png` | 24횞24 | 12 | 蹂묒궗 移대뱶 ? 9議곌컖 (紐⑥꽌由?6px) ??**諛앹? 臾댁콈??* (寃뚯엫???깃툒 ?됱쓣 ?낇엺??, ?덉そ? ?대몢??諛뷀깢, ?꾨옒履??대쫫 ???먮━媛 ?댁쭩 ???대몼寃? 媛?대뜲 ?⑥깋 |
+| `assets/sprites/ui/title_plate_9.png` | 20횞14 | 8 | 李??쒕ぉ ??9議곌컖 (紐⑥꽌由?5px) ???묒? ?꾪뙋 紐⑥뼇, 諛앹? 臾댁콈???뚮몢由?(寃뚯엫???됱쓣 ?낇엺??, ?덉? ?대몢???살튌 |
+| `assets/sprites/ui/chip_9.png` | 16횞16 | 8 | ?먯썝 ?뚯빟 9議곌컖 (紐⑥꽌由?6px) ???덉쑝濡??뚯씤 ?대몢???? 泥?룞 ?뚮몢由?1px |
+| `assets/sprites/ui/merchant.png` | 48횞64 | 24 | 吏꾩＜ ?곸젏 ?곸씤 (媛?????뺣룄, ?ㅻⅨ履쎌쓣 遊? ??吏寃뚯뿉 蹂대뵲由щ? 吏?蹂대????꾩옄湲??명삎, ?⑤옲??紐⑥옄??紐⑺솕 ?≪씠, ?먯뿉 吏꾩＜ ???? 遺?쒕읇寃??껊뒗 ?쇨뎬. 蹂묒궗 ?꾩옄湲??명삎怨?媛숈? 洹몃┝泥?(?쇨뎬 ?뚯깋, ??愿묓깮), ?룹? ?숇튆쨌履쎈튆. ?щ챸 諛곌꼍 |
+
+## 怨좎퀜???섎뒗 踰붿쐞
+- `assets/sprites/ui/icon_ticket.png` (???뚯씪)
+- `assets/sprites/ui/icon_clay.png` (???뚯씪)
+- `assets/sprites/ui/icon_pearl.png` (???뚯씪)
+- `assets/sprites/ui/icon_shard.png` (???뚯씪)
+- `assets/sprites/ui/icon_ember.png` (???뚯씪)
+- `assets/sprites/ui/icon_fire.png` (???뚯씪)
+- `assets/sprites/ui/icon_blade.png` (???뚯씪)
+- `assets/sprites/ui/icon_armor.png` (???뚯씪)
+- `assets/sprites/ui/icon_charm.png` (???뚯씪)
+- `assets/sprites/ui/icon_gourd.png` (???뚯씪)
+- `assets/sprites/ui/icon_whetstone.png` (???뚯씪)
+- `assets/sprites/ui/icon_scale.png` (???뚯씪)
+- `assets/sprites/ui/icon_scroll.png` (???뚯씪)
+- `assets/sprites/ui/icon_bell.png` (???뚯씪)
+- `assets/sprites/ui/panel_9.png` (???뚯씪)
+- `assets/sprites/ui/panel_corner.png` (???뚯씪)
+- `assets/sprites/ui/button_9.png` (???뚯씪)
+- `assets/sprites/ui/button_primary_9.png` (???뚯씪)
+- `assets/sprites/ui/card_9.png` (???뚯씪)
+- `assets/sprites/ui/title_plate_9.png` (???뚯씪)
+- `assets/sprites/ui/chip_9.png` (???뚯씪)
+- `assets/sprites/ui/merchant.png` (???뚯씪)
+
+??紐⑸줉???녿뒗 ?뚯씪? 留뚮뱾嫄곕굹 怨좎튂吏 ?딅뒗??
+
+## 蹂댄샇 寃??寃곌낵 (Claude媛 誘몃━ ?뺤씤??
+- `python3 scripts/protected.py <???뚯씪??` ??嫄몃┛ ?뚯씪 ?놁쓬 (紐⑤몢 ???뚯씪)
+- ??寃?щ뒗 Claude媛 ?덈떎. Codex???ㅼ떆 ?뚮━吏 ?딅뒗??
+
+## ?섎㈃ ???섎뒗 ??
+- 踰붿쐞 諛??뚯씪 ?섏젙쨌??젣 (?뱁엳 `src/`, `tests/`, `art/references/`, `art/rubric.md`, ?대? ?덈뒗 `assets/sprites/`)
+- 寃뚯엫 肄붾뱶??洹몃┝???곌껐?섎뒗 ?묒뾽 (?대? ?섏뼱 ?덈떎: ?뚯씪???덉쑝硫?肄붾뱶 洹몃┝ ????대떎)
+- ??μ냼??Python ?ㅽ겕由쏀듃 ?ㅽ뻾 (寃?щ뒗 Claude媛 ?묒뾽 ?꾩뿉 ?쒕떎)
+- git commit / push
+- 紐??덈뒗???덈떎怨?蹂닿퀬?섍린
+
+## ?앸굹硫????뺤떇?쇰줈 蹂닿퀬
+```
+寃곌낵: ?듦낵 | ?ㅽ뙣 | 紐??뚮┝   ????以??섎굹留?
+諛붾??뚯씪:
+- 寃쎈줈 ??臾댁뾿??
+吏곸젒 ?뺤씤??寃?
+- ?? 1諛걔?諛곕줈 以꾩뿬 蹂닿퀬 ?ㅻ（???뺤씤, ?붾젅??諛????놁쓬, 9議곌컖 媛?대뜲 ?⑥깋
+洹몃━??????諛⑸쾿:
+- ?대?吏 ?앹꽦 / 肄붾뱶 / ????(臾댁뾿???대뼸寃? ?붾젅??留욎텛湲곕? ?대뼸寃??덈뒗吏)
+紐???寃?/ 嫄깆젙?섎뒗 寃?
+- ??
+```
+- ??μ냼??Python 寃?щ? 紐??뚮┛ 寃껊쭔?쇰줈??`紐??뚮┝`???꾨땲?? 寃?щ뒗 Claude媛 ?쒕떎.
+
+## Claude媛 諛쏆? ??????
+1. `git status` ??諛붾??뚯씪????踰붿쐞肉먯씤吏
+2. `python3 scripts/check_sprites.py --group "UI" --sheet work/2026-11-30-UI洹몃┝/sheet-08.png` ???ш린쨌?щ챸 諛곌꼍쨌???샕룻쓲由?媛?μ옄由?
+3. 寃뚯엫 ?붾㈃ ?ㅽ겕由곗꺑 (`tests/screens_proto.gd`): 濡쒕퉬쨌戮묎린쨌?곸젏쨌?대━??李승룹쟾??媛뺥솕?먯꽌 吏곸젒 蹂몃떎 (9議곌컖???섏뼱????源⑥?吏 ?딅뒗吏)
+4. **洹몃┝ 猷⑦봽** (`.claude/skills/art-loop/SKILL.md`): 泥섏쓬 蹂대뒗 寃?좎옄 2紐낆씠 `art/rubric.md` 濡?"AI ??쨌"洹몃┝泥??댁슱由? 梨꾩젏 ????쑝硫??ㅼ떆 吏??
+5. `python3 scripts/test.py --stage all`
+6. ?ъ슜?먯뿉寃?蹂댁뿬 二쇨퀬 "寃?щ뒗 ?듦낵, 誘몄닠 ?먮떒? ?ъ슜??紐? ???덈씫??諛쏆? ??而ㅻ컠
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Get-Content -Encoding UTF8 C:/Users/pc/.codex/skills/.system/imagegen/SKILL.md | Select-Object -Skip 115; git status --porcelain; Get-Content -Encoding UTF8 PROTECTED.txt; Get-Content -Encoding UTF8 work/2026-12-01-모션외형/handoff-16.md; Get-Content -Encoding UTF8 work/2026-12-01-모션외형/handoff-16.report.md; Get-Content -Encoding UTF8 work/2026-11-30-UI그림/handoff-08.md; Get-ChildItem assets/sprites/unit/*_s3.png | Select-Object -ExpandProperty Name; Get-Command magick,node -ErrorAction SilentlyContinue | Select-Object Name,Source' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ exited 1 in 2426ms:
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+# 사용자가 직접 고친 파일 / 덮어쓰면 안 되는 파일 (한 줄에 하나, glob 가능)
+# Claude·Codex는 여기 적힌 파일을 덮어쓰지 않는다. 고쳐야 하면 바꿀 내용을 제안만 한다.
+art/references/*
+art/rubric.md
+# Codex 작업 지시서 — 합동 궁극기 8종 · 합동 컷신 8장 · 맞는 이펙트 6종 · 별 기운 3종
+
+- 날짜: 2026-12-01
+- 작업 폴더: work/2026-12-01-모션외형/
+- 지시서 번호: 16
+
+## 먼저 읽을 것
+1. AGENTS.md
+2. art/references/ — 정한 그림체
+3. work/2026-12-01-모션외형/NOTES.md — 사용자 말
+4. work/2026-11-30-UI그림/handoff-08.md "AI 티 없애기", handoff-09.md (컷신 형식)
+5. 지금 이펙트: `assets/sprites/fx/` (skill_*.png, fire_wall.png, water_wave.png, earth_crack.png, cutin_*.png, hit_spark.png)
+6. `src/proto/data.gd` 의 COMBOS (합동 기술 8종: 이름·필요한 병사·유약·설명) — 읽기만
+
+## 목표 (사용자 말 그대로)
+> "합동 공격을 보니까 전부다 똑같은 모습으로 공격하더라. 너무 이상해. 스킬 이펙트나 모션이 완전 새롭고 진짜 궁극기 쓰는 듯한 쾌감이 들어야 한다고."
+> "병사들의 스킬이 한 눈에 안 들어오는 것 같아. 스킬이 더 확실하게 화려하게 잘 보이도록 수정해줘. 별 등급에 따라서 외형 뿐만 아니라 스킬도 다르니까 그에 맞춰서 스킬이 더 강해진 느낌이 들도록 이펙트를 전체 수정해줘. 잘 디자인하고 좋은 에셋으로 만들어줘."
+> "도깨비가 공격맞으면 맞는 이펙트도 없이 그냥 없어지는데, 맞은 효과 이펙트가 보이도록 수정해줘."
+
+해석(참고용): 합동 기술마다 완전히 다른 궁극기 그림(터지는 이펙트 + 컷신)을 만든다. 게임(Claude)이 이 그림에 화면 흔들림·번쩍임·시간 느려짐·소리를 붙인다. 맞는 이펙트는 공격 종류마다 다르게. 별 기운은 ★3·★4·★5 병사 발밑/몸 뒤에 도는 빛 (★ 가 오를수록 크고 화려).
+
+## 그리는 방법 (사용자가 정한 것)
+- [x] 이미지 생성 후 코드로 다듬기 (크기 맞추기·배경 투명·색 줄이기) — 사용자가 handoff-01 에서 정함
+- 이펙트는 가산 혼합(빛을 더함)으로 그려진다: 배경은 **완전 투명**, 이펙트 색은 밝게. 칸 경계 밖으로 나가지 않게
+- 12칸·6칸 시트는 칸이 이어지게 (같은 중심, 점점 커지고 사라짐). GIF 미리보기를 `work/2026-12-01-모션외형/preview-16/` 에 남긴다
+
+정한 방법을 쓸 수 없으면 다른 방법으로 바꾸지 말고 `결과: 못 돌림` 으로 보고한다.
+
+## 만들 것 (25장)
+| 파일 | 크기 | 내용 |
+|---|---|---|
+| `assets/sprites/fx/combo_tide.png` | 1536×128 (128칸 12개) | '해일 진격' 궁극기 (물) — 거대한 물마루가 왼쪽에서 솟아 오른쪽으로 덮치며 부서지는 파도, 물보라·거품. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/combo_blaze.png` | 1536×128 (128칸 12개) | '화염 폭풍' 궁극기 (불) — 땅에서 불기둥 여러 개가 회오리치며 솟구치고 불티가 흩날림. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/combo_quake.png` | 1536×128 (128칸 12개) | '대지 가르기' 궁극기 (땅) — 땅이 쩍 갈라지며 바위 가시가 차례로 솟구치고 흙먼지. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/combo_march.png` | 1536×128 (128칸 12개) | '진군의 함성' 궁극기 (불) — 장수의 깃발 아래 붉은 함성 충격파가 둥글게 퍼지고 불꽃 깃털. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/combo_fortress.png` | 1536×128 (128칸 12개) | '철벽진' 궁극기 (땅) — 육각형 흙빛 보호막 돔이 땅에서 솟아 아군을 덮고, 테두리에 해치·현무 문양. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/combo_rite.png` | 1536×128 (128칸 12개) | '큰 굿판' 궁극기 (물) — 오색 천이 휘날리고 청자빛 영혼 등불이 원을 그리며 올라감. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/combo_volley.png` | 1536×128 (128칸 12개) | '명궁 일제 사격' 궁극기 (물) — 하늘을 까맣게 덮은 화살비가 비스듬히 쏟아지고 땅에 꽂히며 물보라 빛. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/combo_guardians.png` | 1536×128 (128칸 12개) | '사신 강림' 궁극기 (불) — 청룡·백호·주작·현무 네 신수의 빛나는 그림자가 하늘에서 내려와 한 점으로 모여 폭발. 앞 3칸 모으기 → 4~8칸 터짐(가장 큼) → 9~12칸 사라짐 |
+| `assets/sprites/fx/cutin_tide.png` | 560×220 | '해일 진격' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/cutin_blaze.png` | 560×220 | '화염 폭풍' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/cutin_quake.png` | 560×220 | '대지 가르기' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/cutin_march.png` | 560×220 | '진군의 함성' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/cutin_fortress.png` | 560×220 | '철벽진' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/cutin_rite.png` | 560×220 | '큰 굿판' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/cutin_volley.png` | 560×220 | '명궁 일제 사격' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/cutin_guardians.png` | 560×220 | '사신 강림' 컷신 — 이 합동 기술에 필요한 병사들이 궁극기를 쓰는 순간의 일러스트. handoff-09 cutin_* 와 같은 형식·그림체, 글자 없음 |
+| `assets/sprites/fx/hit_blade.png` | 384×64 (64칸 6개) | 맞는 순간 이펙트 — 칼·창·도끼: 흰 칼자국 + 불티. 1~2칸 가장 밝고 크게, 6칸에 사라짐 |
+| `assets/sprites/fx/hit_arrow.png` | 384×64 (64칸 6개) | 맞는 순간 이펙트 — 화살·돌: 꽂히는 점 + 작은 파편. 1~2칸 가장 밝고 크게, 6칸에 사라짐 |
+| `assets/sprites/fx/hit_blunt.png` | 384×64 (64칸 6개) | 맞는 순간 이펙트 — 방패·몸통 박치기: 둥근 충격 고리 + 먼지. 1~2칸 가장 밝고 크게, 6칸에 사라짐 |
+| `assets/sprites/fx/hit_fire.png` | 384×64 (64칸 6개) | 맞는 순간 이펙트 — 불: 불꽃 터짐 + 불티. 1~2칸 가장 밝고 크게, 6칸에 사라짐 |
+| `assets/sprites/fx/hit_water.png` | 384×64 (64칸 6개) | 맞는 순간 이펙트 — 물: 물보라 + 물방울. 1~2칸 가장 밝고 크게, 6칸에 사라짐 |
+| `assets/sprites/fx/hit_earth.png` | 384×64 (64칸 6개) | 맞는 순간 이펙트 — 땅: 흙 파편 + 돌 조각. 1~2칸 가장 밝고 크게, 6칸에 사라짐 |
+| `assets/sprites/fx/star_aura_3.png` | 768×96 (96칸 8개, 반복) | ★3 병사 발밑 기운 — 은은한 원 하나가 천천히 돈다 |
+| `assets/sprites/fx/star_aura_4.png` | 768×96 (96칸 8개, 반복) | ★4 — 원 두 겹 + 위로 오르는 빛 알갱이 |
+| `assets/sprites/fx/star_aura_5.png` | 768×96 (96칸 8개, 반복) | ★5 — 금빛 문양 고리 + 빛기둥 + 금 불티 (금색은 ★5 에만) |
+
+## 고쳐도 되는 범위
+- 위 표의 파일 25개 (모두 새 파일. 기존 cutin_water/fire/earth.png 는 고치지 않는다)
+- `work/2026-12-01-모션외형/preview-16/`, `work/2026-12-01-모션외형/sheet-16.png`, `work/2026-12-01-모션외형/handoff-16.report.md`
+
+이 목록에 없는 파일은 만들거나 고치지 않는다.
+
+## 보호 검사 결과 (Claude가 미리 확인함)
+- `python3 scripts/protected.py <위 파일들>` → 걸린 파일 없음 (모두 새 파일)
+
+## 하면 안 되는 일
+- 범위 밖 파일 수정·삭제 (기존 fx 그림은 고치지 않는다)
+- 게임 코드 수정 (Claude가 이미 시트를 읽게 해 두었다)
+- 저장소 Python 스크립트 실행, git commit / push, 기준 그림 수정, 못 했는데 했다고 보고하기
+
+## 끝나면 이 형식으로 보고
+```
+결과: 통과 | 실패 | 못 돌림
+바뀐 파일:
+- 경로 — 무엇을
+직접 확인한 것: (칸 수·크기·발 위치·투명 배경·색 수·GIF 로 본 걸음)
+그리는 데 쓴 방법:
+못 한 것 / 걱정되는 것:
+```
+결과: 통과
+
+판정 범위: 요청한 25개 PNG 제작 및 파일 규격 확인. 실제 GIF 연속 재생과 게임 렌더 확인은 아래 미확인 항목 참조.
+
+바뀐 파일:
+- `assets/sprites/fx/combo_tide.png` — 해일 진격, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_tide.png` — 해일 진격 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_blaze.png` — 화염 폭풍, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_blaze.png` — 화염 폭풍 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_quake.png` — 대지 가르기, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_quake.png` — 대지 가르기 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_march.png` — 진군의 함성, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_march.png` — 진군의 함성 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_fortress.png` — 철벽진, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_fortress.png` — 철벽진 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_rite.png` — 큰 굿판, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_rite.png` — 큰 굿판 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_volley.png` — 명궁 일제 사격, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_volley.png` — 명궁 일제 사격 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_guardians.png` — 사신 강림, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_guardians.png` — 사신 강림 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/hit_blade.png` — 칼·창·도끼 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_arrow.png` — 화살·돌 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_blunt.png` — 방패·몸통 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_fire.png` — 불 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_water.png` — 물 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_earth.png` — 땅 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/star_aura_3.png` — ★3 반복 기운, 96×96 8칸, 768×96.
+- `assets/sprites/fx/star_aura_4.png` — ★4 반복 기운, 96×96 8칸, 768×96.
+- `assets/sprites/fx/star_aura_5.png` — ★5 반복 기운, 96×96 8칸, 768×96.
+- `work/2026-12-01-모션외형/sheet-16.png` — 25장 비교 시트.
+- `work/2026-12-01-모션외형/preview-16/` — GIF 17개, 갤러리 index.html, 전체 프레임, 생성 원본, 프롬프트, 후처리 C# 및 재현용 PowerShell, 검사 결과, 시작·종료 Git 상태.
+- `work/2026-12-01-모션외형/handoff-16.report.md` — 이 보고서.
+
+직접 확인한 것:
+- 비교 시트, PNG 전체 프레임, GIF를 디코딩한 전체 프레임을 이미지로 열어 확인.
+- 합동 8종은 파도 / 불기둥 / 바위 가시 / 깃발과 원형 충격파 / 육각 돔 / 오색 천과 등불 / 화살비와 물보라 / 네 신수와 폭발로 구분.
+- 컷신의 병사 구성은 COMBOS와 대조. 사신 강림은 네 신수를 모두 표현.
+- 25개 모두 지정 크기와 칸 수 일치. FX 17개는 투명 바탕 및 0/255 알파만 사용; 투명 픽셀 RGB도 0. 컷신은 handoff-09 형식의 불투명 직사각형 일러스트.
+- FX는 투명색 포함 6~24색, 컷신은 각 64색(handoff-09 기준). 칸 가장자리 최소 3px 여백.
+- 합동 12칸은 1~3칸 모으기, 4~8칸 중 최대 면적, 9~12칸 소멸. 피격 6칸은 첫 두 칸 이내 최대 면적, 마지막 칸 완전 소멸. 마지막 빈 칸도 프레임 수에 포함.
+- 별 기운의 발밑 기준점은 약 (48,69~70). ★3 얇은 한 겹 / ★4 두 겹과 상승 입자 / ★5 금빛 문양과 기둥. ★3·★4에는 금빛 없음.
+- GIF 17개 총 156프레임을 System.Drawing으로 다시 디코딩해 PNG 픽셀과 비교: 프레임 수 일치, 픽셀 불일치 0. 연속 재생을 직접 보았다는 뜻은 아님. 보행 동작은 이번 작업 대상 아님.
+- 상세 수치: [verification.json](preview-16/verification.json), [asset-checks.json](preview-16/asset-checks.json).
+- 시작과 종료의 기존 추적 파일 Git 상태 동일. 이번 작업은 허용된 새 자산·미리보기·보고서에 한정. 보호 파일, 기존 FX 및 게임 코드는 편집하지 않음.
+
+그리는 데 쓴 방법:
+- image_gen 이미지 생성 → 생성 원본을 preview-16/sources에 보관 → C# System.Drawing으로 각 칸 분리, 최근접 축소, 중심·발 위치 정렬, 알파 정리, 팔레트 제한, 1픽셀 잡티 제거 → 가로 시트·GIF·비교 시트 출력.
+- 이미지 생성에서 도자기 병사·한국 신수·청자/진사/흙빛 소재를 지시하고 기존 참고 그림 및 컷신 형식을 반영.
+- 철벽진은 병사 실루엣이 섞인 초안을 다시 생성해 돔 효과로 교체.
+- 일제 사격은 화살대가 사라지던 초안을 다시 생성. 두 번째 생성본의 굵은 화살과 첫 생성본의 하단 물보라를 합성해 식별성을 보정.
+- 최종 생성 출처는 generation-manifest-final.json, 최종 프롬프트는 prompts-final.json. 일제 사격 물보라 원본은 sources/combo_volley-splash-original.png.
+- Art16.cs가 실제 후처리 구현. build.ps1은 재현용 순서를 보관한 파일이며 실행 정책으로 직접 실행은 막혔음. 같은 C# 메서드를 PowerShell 명령으로 호출해 제작함.
+- 저장소 Python 스크립트 실행, git commit/push 없음.
+
+못 한 것 / 걱정되는 것:
+- 컴퓨터/브라우저 도구의 Node 런타임 시작 실패(os error 3)로 GIF 연속 재생을 직접 보지 못함. GIF 디코딩 검증과 프레임 이미지 확인으로 파일 내용은 확인했지만, 움직임의 속도감·반복 경계의 자연스러움은 미확인.
+- Godot 실제 화면의 가산 혼합, 병사 뒤 배치, 컷신 확대, 화면 흔들림·번쩍임·느려짐·소리는 미확인. 이 부분은 게임 코드 담당 Claude의 게임 렌더 확인이 필요.
+- GIF는 어두운 배경에 일반 합성한 미리보기. 실게임의 가산 혼합에서는 밝기와 색이 달라질 수 있음.
+- 저장소 공식 check_sprites.py 및 게임 테스트는 역할 규칙에 따라 실행하지 않음. 이번 C# 파일 규격 검증이 공식 검사나 사용자 미술 승인을 대신하지 않음.
+- 검사는 통과, 재미·미술 판단은 사용자 몫.
+
+작업 메모 (지시서 날짜 2026-12-01):
+- 최신 지시서의 파일 허용 목록에 NOTES.md가 없어, 이번 기록은 허용된 보고서와 preview-16 안에 남김.
+- 시작 시 git status --porcelain 출력: [initial-status.txt](preview-16/initial-status.txt). 종료: [final-status.txt](preview-16/final-status.txt). 차이: [status-delta.json](preview-16/status-delta.json).
+- 2026-12-01 "합동 공격을 보니까 전부다 똑같은 모습으로 공격하더라. 너무 이상해. 스킬 이펙트나 모션이 완전 새롭고 진짜 궁극기 쓰는 듯한 쾌감이 들어야 한다고."
+  → 합동 기술별로 서로 다른 주 실루엣과 컷신 구성.
+- 2026-12-01 "병사들의 스킬이 한 눈에 안 들어오는 것 같아. 스킬이 더 확실하게 화려하게 잘 보이도록 수정해줘. 별 등급에 따라서 외형 뿐만 아니라 스킬도 다르니까 그에 맞춰서 스킬이 더 강해진 느낌이 들도록 이펙트를 전체 수정해줘. 잘 디자인하고 좋은 에셋으로 만들어줘."
+  → 이번 지시서 범위의 합동 8종, 컷신 8장, 별 기운 3종 제작.
+- 2026-12-01 "도깨비가 공격맞으면 맞는 이펙트도 없이 그냥 없어지는데, 맞은 효과 이펙트가 보이도록 수정해줘."
+  → 공격 유형별 피격 6종 제작. 사망 직전 표시 타이밍은 게임 코드 담당 확인 대상.
+
+# Codex 작업 지시서 — UI 그림 (아이콘 14 · 창·버튼·카드 틀 7 · 상인 1)
+
+- 날짜: 2026-11-30
+- 작업 폴더: work/2026-11-30-UI그림/
+- 지시서 번호: 08
+
+## 먼저 읽을 것
+1. AGENTS.md
+2. art/references/ — 정한 그림체 (가 + 다: 흙·먹색 바탕, 유약 색은 포인트)
+3. `assets/sprites/kiln/soldier_*.png` — 병사 도자기 인형 (상인은 이 인형과 같은 그림체)
+4. `work/2026-11-30-UI그림/ref_lobby.png`, `ref_gacha.png`, `ref_shop.png`, `ref_clear.png`, `ref_tactics.png` — 지금 게임 화면 (코드로 그린 임시 UI). **이 자리에 들어갈 그림**이다
+5. UI 시안: claude.ai 아티팩트 "가마의 병사 UI 개편 시안" — 색과 배치의 방향 (옻칠 바탕 · 청동 테두리 · 금박)
+6. docs/그림-목록.md, art/sprite_list.json 의 "UI" 묶음
+
+## 목표 (사용자 말 그대로)
+> "UI 그림(아이콘, 패널 장식, 상인 그림)도 Codex 지시서로 만들어줘. 좀 더 세련되고 AI가 만든 것 같지 않도록 실제 전문 디자이너가 한 것처럼 자연스럽게 만들어줘."
+
+## AI 티 없애기 — 전문 픽셀 UI 디자이너처럼 (반드시 지킨다)
+사용자가 가장 신경 쓰는 부분이다. 아래는 "AI가 만든 티"가 나는 흔한 원인과 그 반대로 하는 방법이다.
+
+1. **팔레트를 먼저 정하고 그 색만 쓴다.** 아래 팔레트 밖의 색 금지 (표의 최대 색 수 안에서). 비슷한 색 여러 개(색 번짐) 금지
+   - 먹 `#282322` · 옻칠 어둠 `#120e16` `#1c1622` `#2a2236` · 청동 `#5a4630` `#8a6a48` `#a8862e` · 금박 `#e8c35a` `#fff1c4`
+   - 흙 `#b98a5e` `#7a5a44` · 한지 `#e8dcb8` `#f2e6c8` · 쇠 `#6f6c66` `#b0b8c0` `#dfe6ee` · 진사 `#b8463a` `#7a2a24` · 청자 `#6b9878` `#a6c5a3` · 불 `#ff9a3c`
+2. **점은 손으로 찍은 것처럼:** 의미 있는 덩어리(클러스터)로만. 외톨이 점·흩뿌린 잡티·노이즈 결 금지. 모든 점이 "왜 거기 있는지" 설명되어야 한다
+3. **빛은 왼쪽 위 한 방향.** 하이라이트는 1~2px, 그림자는 오른쪽 아래. 형태마다 빛 방향이 다르면 AI 티가 난다
+4. **그라데이션·흐림·광택 번짐 금지.** 단계는 2~3단으로 끊는다. 디더링은 필요한 곳에만 아주 조금
+5. **1배 크기에서 읽혀야 한다.** 16×16 아이콘은 실루엣만 보고도 무엇인지 알아야 한다 — 디테일보다 형태 먼저. 작게 줄여 확인할 것
+6. **외곽선:** 먹색 1px. 안쪽 선은 바깥보다 밝게(선택적 외곽선). 계단(jaggies) 없이 1-2-3 규칙적인 기울기
+7. **한 벌로:** 아이콘 14개는 같은 크기 틀(대략 12~13px 안), 같은 외곽선 굵기, 같은 빛·같은 채도. 하나만 튀면 안 된다
+8. **9조각 그림(panel·button·card·title_plate·chip):** 모서리는 정해진 px 안에서 끝나고, **가운데와 변은 단색**(늘어나도 무늬가 늘어지지 않게). 버튼·카드·제목 판은 **밝은 무채색**으로 — 게임이 상황마다 색을 입힌다
+9. **장식은 절제:** 한국 전통 장석·구름무늬는 모서리에 작게 하나. 테두리 전체를 문양으로 채우지 않는다
+10. 글자·로고를 그림에 넣지 않는다 (게임이 글을 쓴다)
+
+## 정한 그림체 (반드시 따른다)
+- 가 + 다 섞음: 형태는 또렷하게, 바탕은 먹·흙 회색조, 강한 색은 포인트에만
+- 투명 배경 (9조각의 깎은 모서리 바깥도 투명), 흐림(안티에일리어싱) 없음, 표의 색 수 이하
+
+## 그리는 방법 (사용자가 정한 것)
+- [x] 이미지 생성 후 코드로 다듬기 (크기 맞추기·배경 투명·색 줄이기) — 사용자가 handoff-01 에서 정함 (2026-11-27)
+- 단, 위 "AI 티 없애기" 규칙에 맞게 **색을 팔레트로 강제로 맞추고, 외톨이 점을 지우고, 1배로 줄여 확인**하는 다듬기를 꼭 거친다
+
+정한 방법을 쓸 수 없으면 다른 방법으로 바꾸지 말고 `결과: 못 돌림` 으로 보고한다.
+
+## 만들 것 (22장)
+
+| 파일 | 크기 | 최대 색 | 내용 |
+|---|---|---|---|
+| `assets/sprites/ui/icon_ticket.png` | 16×16 | 12 | 아이콘 16×16 · 뽑기권 — 붉은 띠를 두른 누런 한지 표, 귀퉁이 접힘. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_clay.png` | 16×16 | 12 | 아이콘 16×16 · 흙 — 손으로 뭉친 붉은 흙덩이, 손자국 한두 개. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_pearl.png` | 16×16 | 12 | 아이콘 16×16 · 진주 — 흰 진주 한 알, 왼쪽 위 반사광 1px, 아래 연한 그림자. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_shard.png` | 16×16 | 12 | 아이콘 16×16 · 요변 파편 — 유약 빛이 도는 깨진 도자기 조각 (보라·금 반사). 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_ember.png` | 16×16 | 12 | 아이콘 16×16 · 불씨 — 숯 위의 작은 불씨, 주황 심지. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_fire.png` | 16×16 | 12 | 아이콘 16×16 · 불 다스리기 — 아궁이 불꽃 세 갈래. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_blade.png` | 16×16 | 12 | 아이콘 16×16 · 강철 칼날 — 비스듬한 짧은 환도 날, 금빛 코등이. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_armor.png` | 16×16 | 12 | 아이콘 16×16 · 두석린갑 — 쇠 비늘 갑옷 앞판 (비늘 3줄). 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_charm.png` | 16×16 | 12 | 아이콘 16×16 · 신속 부적 — 노란 한지에 붉은 경면주사 글씨 (글자 대신 획 모양만). 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_gourd.png` | 16×16 | 12 | 아이콘 16×16 · 약 호리병 — 붉은 끈 맨 호리병. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_whetstone.png` | 16×16 | 12 | 아이콘 16×16 · 숫돌 — 회색 숫돌 위 물기 한 줄. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_scale.png` | 16×16 | 12 | 아이콘 16×16 · 쇠비늘 — 겹친 쇠 비늘 세 장. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_scroll.png` | 16×16 | 12 | 아이콘 16×16 · 비급서 — 실로 묶은 낡은 책 (표지 끈). 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/icon_bell.png` | 16×16 | 12 | 아이콘 16×16 · 신령 방울 — 무당 방울 셋이 달린 손잡이. 1배 크기에서 실루엣만으로 알아볼 것. 외곽선 1px(먹색 #282322), 빛은 왼쪽 위에서 한 방향. 투명 배경 |
+| `assets/sprites/ui/panel_9.png` | 48×48 | 16 | 창(패널) 9조각 그림 — 모서리 8px 은 그대로, 가운데·변은 게임이 늘린다. 옻칠한 검붉은 나무판(#1c1622 계열) + 바깥 청동 테두리 2px + 안쪽 가는 선 1px. 가운데(늘어나는 부분)는 단색 또는 아주 약한 결 하나만 (늘여도 이상하지 않게). 모서리 1~2px 깎기 |
+| `assets/sprites/ui/panel_corner.png` | 14×14 | 10 | 창 모서리 장식 (왼쪽 위 한 장, 게임이 뒤집어 네 모서리에) — 반닫이 장석 같은 금박 쇠 장식, ㄱ자 모양에 작은 구름무늬 하나. 투명 배경 |
+| `assets/sprites/ui/button_9.png` | 24×24 | 12 | 버튼 9조각 (모서리 6px). **밝은 무채색 청동** (게임이 버튼마다 색을 입힌다). 위쪽 1px 하이라이트, 아래 2px 두께감, 모서리 깎기. 가운데는 단색 |
+| `assets/sprites/ui/button_primary_9.png` | 24×24 | 12 | 주 버튼 9조각 (모서리 6px) — 금박 칠 (#e8c35a 계열), 위 하이라이트·아래 두께감. 가운데는 단색 (글자가 그 위에 먹색으로 올라간다) |
+| `assets/sprites/ui/card_9.png` | 24×24 | 12 | 병사 카드 틀 9조각 (모서리 6px) — **밝은 무채색** (게임이 등급 색을 입힌다), 안쪽은 어두운 바탕, 아래쪽 이름 띠 자리가 살짝 더 어둡게. 가운데 단색 |
+| `assets/sprites/ui/title_plate_9.png` | 20×14 | 8 | 창 제목 판 9조각 (모서리 5px) — 작은 현판 모양, 밝은 무채색 테두리 (게임이 색을 입힌다), 안은 어두운 옻칠 |
+| `assets/sprites/ui/chip_9.png` | 16×16 | 8 | 자원 알약 9조각 (모서리 6px) — 안으로 파인 어두운 홈, 청동 테두리 1px |
+| `assets/sprites/ui/merchant.png` | 48×64 | 24 | 진주 상점 상인 (가슴 위 정도, 오른쪽을 봄) — 지게에 보따리를 진 보부상 도자기 인형, 패랭이 모자에 목화 송이, 손에 진주 한 알, 부드럽게 웃는 얼굴. 병사 도자기 인형과 같은 그림체 (얼굴 회색, 흰 광택), 옷은 흙빛·쪽빛. 투명 배경 |
+
+## 고쳐도 되는 범위
+- `assets/sprites/ui/icon_ticket.png` (새 파일)
+- `assets/sprites/ui/icon_clay.png` (새 파일)
+- `assets/sprites/ui/icon_pearl.png` (새 파일)
+- `assets/sprites/ui/icon_shard.png` (새 파일)
+- `assets/sprites/ui/icon_ember.png` (새 파일)
+- `assets/sprites/ui/icon_fire.png` (새 파일)
+- `assets/sprites/ui/icon_blade.png` (새 파일)
+- `assets/sprites/ui/icon_armor.png` (새 파일)
+- `assets/sprites/ui/icon_charm.png` (새 파일)
+- `assets/sprites/ui/icon_gourd.png` (새 파일)
+- `assets/sprites/ui/icon_whetstone.png` (새 파일)
+- `assets/sprites/ui/icon_scale.png` (새 파일)
+- `assets/sprites/ui/icon_scroll.png` (새 파일)
+- `assets/sprites/ui/icon_bell.png` (새 파일)
+- `assets/sprites/ui/panel_9.png` (새 파일)
+- `assets/sprites/ui/panel_corner.png` (새 파일)
+- `assets/sprites/ui/button_9.png` (새 파일)
+- `assets/sprites/ui/button_primary_9.png` (새 파일)
+- `assets/sprites/ui/card_9.png` (새 파일)
+- `assets/sprites/ui/title_plate_9.png` (새 파일)
+- `assets/sprites/ui/chip_9.png` (새 파일)
+- `assets/sprites/ui/merchant.png` (새 파일)
+
+이 목록에 없는 파일은 만들거나 고치지 않는다.
+
+## 보호 검사 결과 (Claude가 미리 확인함)
+- `python3 scripts/protected.py <위 파일들>` → 걸린 파일 없음 (모두 새 파일)
+- 이 검사는 Claude가 했다. Codex는 다시 돌리지 않는다.
+
+## 하면 안 되는 일
+- 범위 밖 파일 수정·삭제 (특히 `src/`, `tests/`, `art/references/`, `art/rubric.md`, 이미 있는 `assets/sprites/`)
+- 게임 코드에 그림을 연결하는 작업 (이미 되어 있다: 파일이 있으면 코드 그림 대신 쓴다)
+- 저장소의 Python 스크립트 실행 (검사는 Claude가 작업 후에 한다)
+- git commit / push
+- 못 했는데 했다고 보고하기
+
+## 끝나면 이 형식으로 보고
+```
+결과: 통과 | 실패 | 못 돌림   ← 셋 중 하나만
+바뀐 파일:
+- 경로 — 무엇을
+직접 확인한 것:
+- 예) 1배·4배로 줄여 보고 실루엣 확인, 팔레트 밖 색 없음, 9조각 가운데 단색
+그리는 데 쓴 방법:
+- 이미지 생성 / 코드 / 둘 다 (무엇을 어떻게, 팔레트 맞추기를 어떻게 했는지)
+못 한 것 / 걱정되는 것:
+- …
+```
+- 저장소의 Python 검사를 못 돌린 것만으로는 `못 돌림`이 아니다. 검사는 Claude가 한다.
+
+## Claude가 받은 뒤 할 일
+1. `git status` — 바뀐 파일이 위 범위뿐인지
+2. `python3 scripts/check_sprites.py --group "UI" --sheet work/2026-11-30-UI그림/sheet-08.png` — 크기·투명 배경·색 수·흐린 가장자리
+3. 게임 화면 스크린샷 (`tests/screens_proto.gd`): 로비·뽑기·상점·클리어 창·전술 강화에서 직접 본다 (9조각이 늘어날 때 깨지지 않는지)
+4. **그림 루프** (`.claude/skills/art-loop/SKILL.md`): 처음 보는 검토자 2명이 `art/rubric.md` 로 "AI 티"·"그림체 어울림" 채점 → 낮으면 다시 지시
+5. `python3 scripts/test.py --stage all`
+6. 사용자에게 보여 주고 "검사는 통과, 미술 판단은 사용자 몫" — 허락을 받은 뒤 커밋
+archer_s3.png
+axe_s3.png
+baekho_s3.png
+cannon_s3.png
+cavalry_s3.png
+cheoyong_s3.png
+dragon_s3.png
+general_s3.png
+haetae_s3.png
+healer_s3.png
+hyeonmu_s3.png
+jujak_s3.png
+shield_s3.png
+slinger_s3.png
+sniper_s3.png
+spear_s3.png
+twin_s3.png
+
+Name     Source                          
+----     ------                          
+node.exe C:\Program Files\nodejs\node.exe
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Get-Content -Encoding UTF8 work/2026-12-01-모션외형/handoff-16.report.md -TotalCount 45; Get-ChildItem work/2026-12-01-모션외형/preview-16 | Select-Object -ExpandProperty Name; Get-ChildItem work/2026-12-01-모션외형/preview-16b -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ exited 1 in 391ms:
+결과: 통과
+
+판정 범위: 요청한 25개 PNG 제작 및 파일 규격 확인. 실제 GIF 연속 재생과 게임 렌더 확인은 아래 미확인 항목 참조.
+
+바뀐 파일:
+- `assets/sprites/fx/combo_tide.png` — 해일 진격, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_tide.png` — 해일 진격 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_blaze.png` — 화염 폭풍, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_blaze.png` — 화염 폭풍 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_quake.png` — 대지 가르기, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_quake.png` — 대지 가르기 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_march.png` — 진군의 함성, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_march.png` — 진군의 함성 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_fortress.png` — 철벽진, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_fortress.png` — 철벽진 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_rite.png` — 큰 굿판, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_rite.png` — 큰 굿판 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_volley.png` — 명궁 일제 사격, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_volley.png` — 명궁 일제 사격 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/combo_guardians.png` — 사신 강림, 128×128 12칸, 1536×128.
+- `assets/sprites/fx/cutin_guardians.png` — 사신 강림 병사 구성 컷신, 560×220, 글자 없음.
+- `assets/sprites/fx/hit_blade.png` — 칼·창·도끼 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_arrow.png` — 화살·돌 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_blunt.png` — 방패·몸통 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_fire.png` — 불 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_water.png` — 물 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/hit_earth.png` — 땅 피격, 64×64 6칸, 384×64.
+- `assets/sprites/fx/star_aura_3.png` — ★3 반복 기운, 96×96 8칸, 768×96.
+- `assets/sprites/fx/star_aura_4.png` — ★4 반복 기운, 96×96 8칸, 768×96.
+- `assets/sprites/fx/star_aura_5.png` — ★5 반복 기운, 96×96 8칸, 768×96.
+- `work/2026-12-01-모션외형/sheet-16.png` — 25장 비교 시트.
+- `work/2026-12-01-모션외형/preview-16/` — GIF 17개, 갤러리 index.html, 전체 프레임, 생성 원본, 프롬프트, 후처리 C# 및 재현용 PowerShell, 검사 결과, 시작·종료 Git 상태.
+- `work/2026-12-01-모션외형/handoff-16.report.md` — 이 보고서.
+
+직접 확인한 것:
+- 비교 시트, PNG 전체 프레임, GIF를 디코딩한 전체 프레임을 이미지로 열어 확인.
+- 합동 8종은 파도 / 불기둥 / 바위 가시 / 깃발과 원형 충격파 / 육각 돔 / 오색 천과 등불 / 화살비와 물보라 / 네 신수와 폭발로 구분.
+- 컷신의 병사 구성은 COMBOS와 대조. 사신 강림은 네 신수를 모두 표현.
+- 25개 모두 지정 크기와 칸 수 일치. FX 17개는 투명 바탕 및 0/255 알파만 사용; 투명 픽셀 RGB도 0. 컷신은 handoff-09 형식의 불투명 직사각형 일러스트.
+- FX는 투명색 포함 6~24색, 컷신은 각 64색(handoff-09 기준). 칸 가장자리 최소 3px 여백.
+- 합동 12칸은 1~3칸 모으기, 4~8칸 중 최대 면적, 9~12칸 소멸. 피격 6칸은 첫 두 칸 이내 최대 면적, 마지막 칸 완전 소멸. 마지막 빈 칸도 프레임 수에 포함.
+- 별 기운의 발밑 기준점은 약 (48,69~70). ★3 얇은 한 겹 / ★4 두 겹과 상승 입자 / ★5 금빛 문양과 기둥. ★3·★4에는 금빛 없음.
+- GIF 17개 총 156프레임을 System.Drawing으로 다시 디코딩해 PNG 픽셀과 비교: 프레임 수 일치, 픽셀 불일치 0. 연속 재생을 직접 보았다는 뜻은 아님. 보행 동작은 이번 작업 대상 아님.
+- 상세 수치: [verification.json](preview-16/verification.json), [asset-checks.json](preview-16/asset-checks.json).
+- 시작과 종료의 기존 추적 파일 Git 상태 동일. 이번 작업은 허용된 새 자산·미리보기·보고서에 한정. 보호 파일, 기존 FX 및 게임 코드는 편집하지 않음.
+all-frames.png
+Art16.cs
+asset-checks.json
+build.ps1
+combo_blaze.gif
+combo_fortress.gif
+combo_guardians.gif
+combo_march.gif
+combo_quake.gif
+combo_rite.gif
+combo_tide.gif
+combo_volley.gif
+decoded-gif-frames.png
+final-status.txt
+generation-manifest-final.json
+generation-manifest.json
+hit_arrow.gif
+hit_blade.gif
+hit_blunt.gif
+hit_earth.gif
+hit_fire.gif
+hit_water.gif
+index.html
+initial-status.txt
+prompts-final.json
+prompts.json
+star_aura_3.gif
+star_aura_4.gif
+star_aura_5.gif
+status-delta.json
+verification.json
+Verify16.cs
+volley-alpha128.png
+volley-arrows-candidate.png
+volley-splashes.png
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$p = '"'work/2026-12-01-모션외형/preview-16b'
+New-Item -ItemType Directory -Force "'$p, "$p/before", "$p/sources" | Out-Null
+git status --porcelain | Set-Content -Encoding UTF8 "$p/initial-status.txt"
+Get-FileHash assets/sprites/fx/cutin_water.png,assets/sprites/fx/cutin_fire.png,assets/sprites/fx/cutin_earth.png | Select-Object Path,Hash | ConvertTo-Json | Set-Content -Encoding UTF8 "$p/reference-hashes-before.json"
+$names = '"'tide','blaze','quake','march','fortress','rite','volley','guardians'
+foreach ("'$n in $names) { Copy-Item "assets/sprites/fx/cutin_$n.png" "$p/before/cutin_$n.png" }
+Add-Type -AssemblyName System.Drawing
+$b = New-Object System.Drawing.Bitmap 1120,960
+$g = [System.Drawing.Graphics]::FromImage($b)
+$g.Clear([System.Drawing.Color]::FromArgb(30,27,32))
+$f = New-Object System.Drawing.Font '"'Arial',12
+for ("'$i=0;$i -lt 8;$i++) {
+ $im=[System.Drawing.Image]::FromFile((Join-Path (Get-Location) "assets/sprites/fx/cutin_$($names[$i]).png"))
+ $x=($i%2)*560; $y=[math]::Floor($i/2)*240
+ $g.DrawString($names[$i],$f,[System.Drawing.Brushes]::White,$x,$y)
+ $g.DrawImageUnscaled($im,$x,($y+20)); $im.Dispose()
+}
+$b.Save((Join-Path (Get-Location) "$p/before-sheet.png"));$g.Dispose();$b.Dispose()
+$files=@(Get-ChildItem assets/sprites/unit/*_s3.png)
+$b=New-Object System.Drawing.Bitmap 1000,640
+$g=[System.Drawing.Graphics]::FromImage($b);$g.Clear([System.Drawing.Color]::FromArgb(50,45,45))
+$g.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+$g.PixelOffsetMode=[System.Drawing.Drawing2D.PixelOffsetMode]::Half
+for($i=0;$i -lt $files.Count;$i++){
+ $im=[System.Drawing.Image]::FromFile($files[$i].FullName)
+ $x=($i%5)*200;$y=[math]::Floor($i/5)*160
+ $g.DrawString($files[$i].BaseName,$f,[System.Drawing.Brushes]::White,$x,$y)
+ $g.DrawImage($im,[System.Drawing.Rectangle]::new($x+35,$y+20,128,128));$im.Dispose()
+}
+$b.Save((Join-Path (Get-Location) "$p/unit-reference.png"));$g.Dispose();$b.Dispose();$f.Dispose()
+' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 1887ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+$p='"'work/2026-12-01-모션외형/preview-16b'
+"'$files=@(Get-ChildItem assets/sprites/unit/*_s3.png)
+$b=New-Object System.Drawing.Bitmap 1000,720
+$g=[System.Drawing.Graphics]::FromImage($b);$g.Clear([System.Drawing.Color]::FromArgb(50,45,45))
+$g.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+$g.PixelOffsetMode=[System.Drawing.Drawing2D.PixelOffsetMode]::Half
+$f=New-Object System.Drawing.Font '"'Arial',12
+for("'$i=0;$i -lt $files.Count;$i++){
+ $im=[System.Drawing.Bitmap]::FromFile($files[$i].FullName)
+ $x=($i%5)*200;$y=[math]::Floor($i/5)*180
+ $g.DrawString($files[$i].BaseName,$f,[System.Drawing.Brushes]::White,$x,$y)
+ $g.DrawImage($im,[System.Drawing.Rectangle]::new($x+20,$y+20,144,144),[System.Drawing.Rectangle]::new(0,0,$im.Height,$im.Height),[System.Drawing.GraphicsUnit]::Pixel)
+ Write-Output "$($files[$i].Name): $($im.Width)x$($im.Height)"
+ $im.Dispose()
+}
+$b.Save((Join-Path (Get-Location) "$p/unit-reference.png"));$g.Dispose();$b.Dispose();$f.Dispose()' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 1654ms:
+archer_s3.png: 768x64
+axe_s3.png: 768x64
+baekho_s3.png: 768x64
+cannon_s3.png: 768x64
+cavalry_s3.png: 768x64
+cheoyong_s3.png: 768x64
+dragon_s3.png: 768x64
+general_s3.png: 768x64
+haetae_s3.png: 768x64
+healer_s3.png: 768x64
+hyeonmu_s3.png: 768x64
+jujak_s3.png: 768x64
+shield_s3.png: 768x64
+slinger_s3.png: 768x64
+sniper_s3.png: 768x64
+spear_s3.png: 768x64
+twin_s3.png: 768x64
+
+codex
+기준 그림은 회색 도자기 얼굴과 단순한 명암 덩어리가 중심이고, 기존 16번은 얼굴과 갑옷의 세부 묘사가 많았습니다. 병사 배치와 공격 방향은 유지하면서 얼굴을 단순화하고, 신수도 병사 시트의 둥근 도자기 형태에 맞추겠습니다.
+
+codex
+해일·화염 폭풍·대지 가르기 초안에서 사람 얼굴을 없애고 병사 배치를 유지한 것을 확인했습니다. 나머지 컷신도 같은 방식으로 만든 뒤, 560×220에서 기준 팔레트에 맞춰 색을 제한하고 외톨이 점을 정리하겠습니다.
+
+codex
+진군은 깃발·지휘 동작·기마병 구도를, 철벽진은 방패병·두 신수·육각 돔 구도를 유지했습니다. 굿판과 사신 강림에서는 인물과 신수의 얼굴이 다시 사실적으로 그려지지 않는지도 확인하고 있습니다.
+
+codex
+8종 초안이 나왔습니다. 철벽진의 해치가 얼굴 없는 사람 가면처럼 표현된 부분이 있어, 뿔과 돌출된 주둥이가 보이는 도자기 짐승 형태로 한 번 더 고치겠습니다. 이후 최종 크기에서 얼굴과 무기, 효과의 구분을 확인하겠습니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-2ab22566-21ab-4f48-b7db-e4fe86de732d.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/tide.png'
+Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-e7fd1dd2-1595-40e7-95ad-220fefdb1e18.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/blaze.png'
+Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-50ca60c0-b9f6-4675-b2f1-69916caa5d76.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/quake.png'
+Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-3995f758-1c55-4186-a703-c983d0eb1ce2.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/march.png'
+Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-c92891fe-e44f-42d2-911e-a63b7c68d0de.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/fortress.png'
+Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-2023ec9b-f14d-48d5-84e0-00583cc19620.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/rite.png'
+Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-d9465619-0038-4dfb-ac71-0c0a9f0e361b.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/volley.png'
+Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-ee378fa2-05c5-4902-ad7f-66e70e677f3e.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/guardians.png'" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 472ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+foreach($n in @('"'water','fire','earth')){
+"'$b=[System.Drawing.Bitmap]::FromFile((Join-Path (Get-Location) "assets/sprites/fx/cutin_$n.png"))
+$d=@{}
+for($y=0;$y -lt $b.Height;$y++){for($x=0;$x -lt $b.Width;$x++){$c=$b.GetPixel($x,$y).ToArgb();if($d.ContainsKey($c)){$d[$c]++}else{$d[$c]=1}}}
+Write-Output "$n $($d.Count) colors"
+$d.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { '"'{0:X6} {1}' -f ("'$_.Key -band 0xffffff),$_.Value }
+$b.Dispose()
+}' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 1843ms:
+water 20 colors
+1C1622 27091
+6B9878 24634
+B0B8C0 16066
+6F6C66 13208
+DFE6EE 13008
+120E16 6846
+A6C5A3 5002
+282322 4137
+F2E6C8 2572
+B8463A 2548
+2A2236 1683
+5A4630 1468
+7A5A44 1381
+B98A5E 1284
+7A2A24 790
+E8C35A 697
+8A6A48 368
+E8DCB8 225
+A8862E 171
+FFF1C4 21
+fire 20 colors
+1C1622 40809
+7A2A24 22437
+282322 9734
+6F6C66 9092
+B8463A 8190
+FF9A3C 7968
+E8C35A 5685
+B0B8C0 5484
+B98A5E 3194
+F2E6C8 2163
+5A4630 2146
+8A6A48 1496
+DFE6EE 1279
+2A2236 1038
+E8DCB8 930
+120E16 599
+7A5A44 498
+DA7850 300
+FFF1C4 87
+A8862E 71
+earth 16 colors
+5A4630 37493
+282322 20822
+1C1622 16325
+E8C35A 11800
+A8862E 5490
+2A2236 5239
+B98A5E 5238
+6F6C66 5232
+FFF1C4 4426
+7A5A44 3173
+8A6A48 2965
+F2E6C8 2328
+120E16 1153
+E8DCB8 709
+DFE6EE 428
+B0B8C0 379
+
+apply patch
+patch: completed
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\work\2026-12-01-모션외형\preview-16b\Art16b.cs
+diff --git a/work/2026-12-01-모션외형/preview-16b/Art16b.cs b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..de82bc8ca04940ea9f645dc9f57b8b9f3b06a84c
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+@@ -0,0 +1,60 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Collections.Generic;
++
++public static class Art16b {
++ public static string[] Names={"tide","blaze","quake","march","fortress","rite","volley","guardians"};
++ public static string[] Refs={"water","fire","earth","fire","earth","water","water","fire"};
++ static int Dist(Color a,Color b) {int r=a.R-b.R,g=a.G-b.G,bb=a.B-b.B;return 3*r*r+4*g*g+2*bb*bb;}
++ static List<Color> Palette(string path){using(var b=new Bitmap(path)){var p=new HashSet<int>();for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++)p.Add(b.GetPixel(x,y).ToArgb());return p.OrderBy(v=>v).Select(v=>Color.FromArgb(v)).ToList();}}
++ static int Nearest(Color c,List<Color> p){int best=0,d=int.MaxValue;for(int i=0;i<p.Count;i++){int t=Dist(c,p[i]);if(t<d){d=t;best=i;}}return best;}
++ static int Isolated(int[] a,int x,int y){int n=0;for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if((x!=xx||y!=yy)&&a[y*560+x]==a[yy*560+xx])n++;return n;}
++ public static void Build(string root){
++  string dir=Path.Combine(root,"work/2026-12-01-모션외형/preview-16b");var records=new List<string>();
++  for(int k=0;k<Names.Length;k++){
++   var p=Palette(Path.Combine(root,"assets/sprites/fx/cutin_"+Refs[k]+".png"));
++   if(Names[k]=="rite"){p.Add(Color.FromArgb(46,83,108));p.Add(Color.FromArgb(81,142,166));}
++   if(Names[k]=="guardians"){p.Add(Color.FromArgb(81,112,121));p.Add(Color.FromArgb(145,171,174));}
++   int[] a=new int[560*220];
++   using(var src=new Bitmap(Path.Combine(dir,"sources/"+Names[k]+".png"))){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){
++     var c=src.GetPixel(Math.Min(src.Width-1,(int)((x+.5)*src.Width/560)),Math.Min(src.Height-1,(int)((y+.5)*src.Height/220)));
++     a[y*560+x]=Nearest(c,p);
++    }
++   }
++   int removed=0;
++   for(int pass=0;pass<20;pass++){
++    var next=(int[])a.Clone();int changes=0;
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++)if(Isolated(a,x,y)==0){
++     var votes=new Dictionary<int,int>();
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if(x!=xx||y!=yy){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     int chosen=votes.OrderByDescending(v=>v.Value).ThenBy(v=>Dist(p[a[y*560+x]],p[v.Key])).First().Key;
++     next[y*560+x]=chosen;changes++;
++    }
++    a=next;removed+=changes;if(changes==0)break;
++   }
++   int lonely=0;using(var dst=new Bitmap(560,220,PixelFormat.Format32bppArgb)){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){dst.SetPixel(x,y,p[a[y*560+x]]);if(Isolated(a,x,y)==0)lonely++;}
++    dst.Save(Path.Combine(root,"assets/sprites/fx/cutin_"+Names[k]+".png"),ImageFormat.Png);
++   }
++   records.Add("{\"name\":\""+Names[k]+"\",\"width\":560,\"height\":220,\"colors\":"+a.Distinct().Count()+",\"transparent_pixels\":0,\"partial_alpha_pixels\":0,\"isolated_8_neighbor_pixels\":"+lonely+",\"cleanup_replacements\":"+removed+",\"palette\":["+string.Join(",",p.Select(c=>"\"#"+(c.ToArgb()&0xffffff).ToString("X6")+"\""))+ "]}");
++  }
++  File.WriteAllText(Path.Combine(dir,"processing.json"),"["+string.Join(",\n",records)+"]");
++  Sheet(root,dir);
++ }
++ public static void Sheet(string root,string dir){
++  using(var b=new Bitmap(1704,2012))using(var g=Graphics.FromImage(b))using(var f=new Font("Arial",12)){
++   g.Clear(Color.FromArgb(28,22,34));
++   g.DrawString("REFERENCE / 09",f,Brushes.White,8,8);g.DrawString("BEFORE / 16",f,Brushes.White,576,8);g.DrawString("AFTER / 16b - 560 x 220, native size",f,Brushes.White,1144,8);
++   for(int i=0;i<Names.Length;i++){
++    int y=40+i*246;g.DrawString(Names[i]+" / "+Refs[i],f,Brushes.White,8,y);
++    string[] paths={Path.Combine(root,"assets/sprites/fx/cutin_"+Refs[i]+".png"),Path.Combine(dir,"before/cutin_"+Names[i]+".png"),Path.Combine(root,"assets/sprites/fx/cutin_"+Names[i]+".png")};
++    for(int j=0;j<3;j++)using(var im=new Bitmap(paths[j]))g.DrawImageUnscaled(im,8+j*568,y+20);
++   }
++   b.Save(Path.Combine(root,"work/2026-12-01-모션외형/sheet-16b.png"),ImageFormat.Png);
++  }
++ }
++}
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Add-Type -AssemblyName System.Drawing; Add-Type -Path 'work/2026-12-01-모션외형/preview-16b/Art16b.cs' -ReferencedAssemblies System.Drawing,System.Core; [Art16b]::Build((Get-Location).Path); Get-Content 'work/2026-12-01-모션외형/preview-16b/processing.json'" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 3997ms:
+[{"name":"tide","width":560,"height":220,"colors":13,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":5636,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6B9878","#6F6C66","#7A2A24","#7A5A44","#8A6A48","#A6C5A3","#A8862E","#B0B8C0","#B8463A","#B98A5E","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FFF1C4"]},
+{"name":"blaze","width":560,"height":220,"colors":20,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":5859,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6F6C66","#7A2A24","#7A5A44","#8A6A48","#A8862E","#B0B8C0","#B8463A","#B98A5E","#DA7850","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FF9A3C","#FFF1C4"]},
+{"name":"quake","width":560,"height":220,"colors":16,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":5852,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6F6C66","#7A5A44","#8A6A48","#A8862E","#B0B8C0","#B98A5E","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FFF1C4"]},
+{"name":"march","width":560,"height":220,"colors":19,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":4401,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6F6C66","#7A2A24","#7A5A44","#8A6A48","#A8862E","#B0B8C0","#B8463A","#B98A5E","#DA7850","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FF9A3C","#FFF1C4"]},
+{"name":"fortress","width":560,"height":220,"colors":15,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":6014,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6F6C66","#7A5A44","#8A6A48","#A8862E","#B0B8C0","#B98A5E","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FFF1C4"]},
+{"name":"rite","width":560,"height":220,"colors":22,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":6887,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6B9878","#6F6C66","#7A2A24","#7A5A44","#8A6A48","#A6C5A3","#A8862E","#B0B8C0","#B8463A","#B98A5E","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FFF1C4","#2E536C","#518EA6"]},
+{"name":"volley","width":560,"height":220,"colors":14,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":6559,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6B9878","#6F6C66","#7A2A24","#7A5A44","#8A6A48","#A6C5A3","#A8862E","#B0B8C0","#B8463A","#B98A5E","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FFF1C4"]},
+{"name":"guardians","width":560,"height":220,"colors":21,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"cleanup_replacements":5207,"palette":["#120E16","#1C1622","#282322","#2A2236","#5A4630","#6F6C66","#7A2A24","#7A5A44","#8A6A48","#A8862E","#B0B8C0","#B8463A","#B98A5E","#DA7850","#DFE6EE","#E8C35A","#E8DCB8","#F2E6C8","#FF9A3C","#FFF1C4","#517079","#91ABAE"]}]
+
+codex
+1배로 확인하니 일부 유약과 물보라에 색 변환으로 생긴 작은 얼룩이 남았습니다. 비슷한 밝은 색을 줄이고 생성 원본의 미세한 질감을 정리해, 명암이 더 큰 색 덩어리로 보이도록 다듬고 있습니다.
+
+apply patch
+patch: completed
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\work\2026-12-01-모션외형\preview-16b\Art16b.cs
+diff --git a/work/2026-12-01-모션외형/preview-16b/Art16b.cs b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c952f85258db4f9d70300a36a204e930278c8c9
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+@@ -0,0 +1,77 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Collections.Generic;
++
++public static class Art16b {
++ public static string[] Names={"tide","blaze","quake","march","fortress","rite","volley","guardians"};
++ public static string[] Refs={"water","fire","earth","fire","earth","water","water","fire"};
++ static int Dist(Color a,Color b) {int r=a.R-b.R,g=a.G-b.G,bb=a.B-b.B;return 3*r*r+4*g*g+2*bb*bb;}
++ static List<Color> Palette(string path){using(var b=new Bitmap(path)){var p=new HashSet<int>();for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++)p.Add(b.GetPixel(x,y).ToArgb());return p.OrderBy(v=>v).Select(v=>Color.FromArgb(v)).ToList();}}
++ static int Nearest(Color c,List<Color> p){int best=0,d=int.MaxValue;for(int i=0;i<p.Count;i++){int t=Dist(c,p[i]);if(t<d){d=t;best=i;}}return best;}
++ static int Isolated(int[] a,int x,int y){int n=0;for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if((x!=xx||y!=yy)&&a[y*560+x]==a[yy*560+xx])n++;return n;}
++ public static void Build(string root){
++  string dir=Path.Combine(root,"work/2026-12-01-모션외형/preview-16b");var records=new List<string>();
++  for(int k=0;k<Names.Length;k++){
++   // Curated subset of reference colors: avoid nearly identical creams creating speckle.
++   string common="1C1622 282322 5A4630 6F6C66 B0B8C0 DFE6EE F2E6C8";
++   string colors=Refs[k]=="water"?common+" 3F6355 6B9878 A6C5A3 7A2A24 B8463A B98A5E E8C35A":Refs[k]=="fire"?common+" 7A2A24 B8463A DA7850 FF9A3C E8C35A B98A5E":common+" 7A5A44 8A6A48 A8862E B98A5E E8C35A";
++   var p=colors.Split(' ').Select(v=>Color.FromArgb(255,Color.FromArgb(Convert.ToInt32(v,16)))).ToList();
++   if(Names[k]=="rite"){p.Add(Color.FromArgb(46,83,108));p.Add(Color.FromArgb(81,142,166));}
++   if(Names[k]=="guardians"){p.Add(Color.FromArgb(81,112,121));p.Add(Color.FromArgb(145,171,174));}
++   int[] a=new int[560*220];
++   using(var src=new Bitmap(Path.Combine(dir,"sources/"+Names[k]+".png"))){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){
++     int sx=Math.Min(src.Width-1,(int)((x+.5)*src.Width/560)),sy=Math.Min(src.Height-1,(int)((y+.5)*src.Height/220));
++     // Small source-space median removes generated texture while keeping hard edges.
++     var rr=new List<int>();var gg=new List<int>();var bb=new List<int>();
++     for(int yy=Math.Max(0,sy-3);yy<=Math.Min(src.Height-1,sy+3);yy++)for(int xx=Math.Max(0,sx-3);xx<=Math.Min(src.Width-1,sx+3);xx++){var q=src.GetPixel(xx,yy);rr.Add(q.R);gg.Add(q.G);bb.Add(q.B);}
++     rr.Sort();gg.Sort();bb.Sort();var c=Color.FromArgb(rr[rr.Count/2],gg[gg.Count/2],bb[bb.Count/2]);
++     a[y*560+x]=Nearest(c,p);
++    }
++   }
++   int removed=0;
++   // Remove tiny color speckles, preserving continuous one-pixel weapon and arrow lines.
++   for(int pass=0;pass<3;pass++){
++    var next=(int[])a.Clone();
++    for(int y=1;y<219;y++)for(int x=1;x<559;x++){
++     var votes=new Dictionary<int,int>();
++     for(int yy=y-1;yy<=y+1;yy++)for(int xx=x-1;xx<=x+1;xx++){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     var winner=votes.OrderByDescending(v=>v.Value).First();
++     if(votes[a[y*560+x]]<=2&&winner.Value>=5){next[y*560+x]=winner.Key;removed++;}
++    }a=next;
++   }
++   for(int pass=0;pass<20;pass++){
++    var next=(int[])a.Clone();int changes=0;
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++)if(Isolated(a,x,y)==0){
++     var votes=new Dictionary<int,int>();
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if(x!=xx||y!=yy){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     int chosen=votes.OrderByDescending(v=>v.Value).ThenBy(v=>Dist(p[a[y*560+x]],p[v.Key])).First().Key;
++     next[y*560+x]=chosen;changes++;
++    }
++    a=next;removed+=changes;if(changes==0)break;
++   }
++   int lonely=0;using(var dst=new Bitmap(560,220,PixelFormat.Format32bppArgb)){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){dst.SetPixel(x,y,p[a[y*560+x]]);if(Isolated(a,x,y)==0)lonely++;}
++    dst.Save(Path.Combine(root,"assets/sprites/fx/cutin_"+Names[k]+".png"),ImageFormat.Png);
++   }
++   records.Add("{\"name\":\""+Names[k]+"\",\"width\":560,\"height\":220,\"colors\":"+a.Distinct().Count()+",\"transparent_pixels\":0,\"partial_alpha_pixels\":0,\"isolated_8_neighbor_pixels\":"+lonely+",\"cleanup_replacements\":"+removed+",\"palette\":["+string.Join(",",p.Select(c=>"\"#"+(c.ToArgb()&0xffffff).ToString("X6")+"\""))+ "]}");
++  }
++  File.WriteAllText(Path.Combine(dir,"processing.json"),"["+string.Join(",\n",records)+"]");
++  Sheet(root,dir);
++ }
++ public static void Sheet(string root,string dir){
++  using(var b=new Bitmap(1704,2012))using(var g=Graphics.FromImage(b))using(var f=new Font("Arial",12)){
++   g.Clear(Color.FromArgb(28,22,34));
++   g.DrawString("REFERENCE / 09",f,Brushes.White,8,8);g.DrawString("BEFORE / 16",f,Brushes.White,576,8);g.DrawString("AFTER / 16b - 560 x 220, native size",f,Brushes.White,1144,8);
++   for(int i=0;i<Names.Length;i++){
++    int y=40+i*246;g.DrawString(Names[i]+" / "+Refs[i],f,Brushes.White,8,y);
++    string[] paths={Path.Combine(root,"assets/sprites/fx/cutin_"+Refs[i]+".png"),Path.Combine(dir,"before/cutin_"+Names[i]+".png"),Path.Combine(root,"assets/sprites/fx/cutin_"+Names[i]+".png")};
++    for(int j=0;j<3;j++)using(var im=new Bitmap(paths[j]))g.DrawImageUnscaled(im,8+j*568,y+20);
++   }
++   b.Save(Path.Combine(root,"work/2026-12-01-모션외형/sheet-16b.png"),ImageFormat.Png);
++  }
++ }
++}
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Add-Type -AssemblyName System.Drawing; Add-Type -Path 'work/2026-12-01-모션외형/preview-16b/Art16b.cs' -ReferencedAssemblies System.Drawing,System.Core; [Art16b]::Build((Get-Location).Path)" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 25257ms:
+apply patch
+patch: completed
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\work\2026-12-01-모션외형\preview-16b\generation-manifest.json
+diff --git a/work/2026-12-01-모션외형/preview-16b/Art16b.cs b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c952f85258db4f9d70300a36a204e930278c8c9
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+@@ -0,0 +1,77 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Collections.Generic;
++
++public static class Art16b {
++ public static string[] Names={"tide","blaze","quake","march","fortress","rite","volley","guardians"};
++ public static string[] Refs={"water","fire","earth","fire","earth","water","water","fire"};
++ static int Dist(Color a,Color b) {int r=a.R-b.R,g=a.G-b.G,bb=a.B-b.B;return 3*r*r+4*g*g+2*bb*bb;}
++ static List<Color> Palette(string path){using(var b=new Bitmap(path)){var p=new HashSet<int>();for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++)p.Add(b.GetPixel(x,y).ToArgb());return p.OrderBy(v=>v).Select(v=>Color.FromArgb(v)).ToList();}}
++ static int Nearest(Color c,List<Color> p){int best=0,d=int.MaxValue;for(int i=0;i<p.Count;i++){int t=Dist(c,p[i]);if(t<d){d=t;best=i;}}return best;}
++ static int Isolated(int[] a,int x,int y){int n=0;for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if((x!=xx||y!=yy)&&a[y*560+x]==a[yy*560+xx])n++;return n;}
++ public static void Build(string root){
++  string dir=Path.Combine(root,"work/2026-12-01-모션외형/preview-16b");var records=new List<string>();
++  for(int k=0;k<Names.Length;k++){
++   // Curated subset of reference colors: avoid nearly identical creams creating speckle.
++   string common="1C1622 282322 5A4630 6F6C66 B0B8C0 DFE6EE F2E6C8";
++   string colors=Refs[k]=="water"?common+" 3F6355 6B9878 A6C5A3 7A2A24 B8463A B98A5E E8C35A":Refs[k]=="fire"?common+" 7A2A24 B8463A DA7850 FF9A3C E8C35A B98A5E":common+" 7A5A44 8A6A48 A8862E B98A5E E8C35A";
++   var p=colors.Split(' ').Select(v=>Color.FromArgb(255,Color.FromArgb(Convert.ToInt32(v,16)))).ToList();
++   if(Names[k]=="rite"){p.Add(Color.FromArgb(46,83,108));p.Add(Color.FromArgb(81,142,166));}
++   if(Names[k]=="guardians"){p.Add(Color.FromArgb(81,112,121));p.Add(Color.FromArgb(145,171,174));}
++   int[] a=new int[560*220];
++   using(var src=new Bitmap(Path.Combine(dir,"sources/"+Names[k]+".png"))){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){
++     int sx=Math.Min(src.Width-1,(int)((x+.5)*src.Width/560)),sy=Math.Min(src.Height-1,(int)((y+.5)*src.Height/220));
++     // Small source-space median removes generated texture while keeping hard edges.
++     var rr=new List<int>();var gg=new List<int>();var bb=new List<int>();
++     for(int yy=Math.Max(0,sy-3);yy<=Math.Min(src.Height-1,sy+3);yy++)for(int xx=Math.Max(0,sx-3);xx<=Math.Min(src.Width-1,sx+3);xx++){var q=src.GetPixel(xx,yy);rr.Add(q.R);gg.Add(q.G);bb.Add(q.B);}
++     rr.Sort();gg.Sort();bb.Sort();var c=Color.FromArgb(rr[rr.Count/2],gg[gg.Count/2],bb[bb.Count/2]);
++     a[y*560+x]=Nearest(c,p);
++    }
++   }
++   int removed=0;
++   // Remove tiny color speckles, preserving continuous one-pixel weapon and arrow lines.
++   for(int pass=0;pass<3;pass++){
++    var next=(int[])a.Clone();
++    for(int y=1;y<219;y++)for(int x=1;x<559;x++){
++     var votes=new Dictionary<int,int>();
++     for(int yy=y-1;yy<=y+1;yy++)for(int xx=x-1;xx<=x+1;xx++){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     var winner=votes.OrderByDescending(v=>v.Value).First();
++     if(votes[a[y*560+x]]<=2&&winner.Value>=5){next[y*560+x]=winner.Key;removed++;}
++    }a=next;
++   }
++   for(int pass=0;pass<20;pass++){
++    var next=(int[])a.Clone();int changes=0;
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++)if(Isolated(a,x,y)==0){
++     var votes=new Dictionary<int,int>();
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if(x!=xx||y!=yy){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     int chosen=votes.OrderByDescending(v=>v.Value).ThenBy(v=>Dist(p[a[y*560+x]],p[v.Key])).First().Key;
++     next[y*560+x]=chosen;changes++;
++    }
++    a=next;removed+=changes;if(changes==0)break;
++   }
++   int lonely=0;using(var dst=new Bitmap(560,220,PixelFormat.Format32bppArgb)){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){dst.SetPixel(x,y,p[a[y*560+x]]);if(Isolated(a,x,y)==0)lonely++;}
++    dst.Save(Path.Combine(root,"assets/sprites/fx/cutin_"+Names[k]+".png"),ImageFormat.Png);
++   }
++   records.Add("{\"name\":\""+Names[k]+"\",\"width\":560,\"height\":220,\"colors\":"+a.Distinct().Count()+",\"transparent_pixels\":0,\"partial_alpha_pixels\":0,\"isolated_8_neighbor_pixels\":"+lonely+",\"cleanup_replacements\":"+removed+",\"palette\":["+string.Join(",",p.Select(c=>"\"#"+(c.ToArgb()&0xffffff).ToString("X6")+"\""))+ "]}");
++  }
++  File.WriteAllText(Path.Combine(dir,"processing.json"),"["+string.Join(",\n",records)+"]");
++  Sheet(root,dir);
++ }
++ public static void Sheet(string root,string dir){
++  using(var b=new Bitmap(1704,2012))using(var g=Graphics.FromImage(b))using(var f=new Font("Arial",12)){
++   g.Clear(Color.FromArgb(28,22,34));
++   g.DrawString("REFERENCE / 09",f,Brushes.White,8,8);g.DrawString("BEFORE / 16",f,Brushes.White,576,8);g.DrawString("AFTER / 16b - 560 x 220, native size",f,Brushes.White,1144,8);
++   for(int i=0;i<Names.Length;i++){
++    int y=40+i*246;g.DrawString(Names[i]+" / "+Refs[i],f,Brushes.White,8,y);
++    string[] paths={Path.Combine(root,"assets/sprites/fx/cutin_"+Refs[i]+".png"),Path.Combine(dir,"before/cutin_"+Names[i]+".png"),Path.Combine(root,"assets/sprites/fx/cutin_"+Names[i]+".png")};
++    for(int j=0;j<3;j++)using(var im=new Bitmap(paths[j]))g.DrawImageUnscaled(im,8+j*568,y+20);
++   }
++   b.Save(Path.Combine(root,"work/2026-12-01-모션외형/sheet-16b.png"),ImageFormat.Png);
++  }
++ }
++}
+diff --git a/work/2026-12-01-모션외형/preview-16b/generation-manifest.json b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6915655064b71048ac4f0425a9a712f29023b55
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+@@ -0,0 +1,57 @@
++{
++  "method": "image_gen built-in; one image per asset; fortress regenerated to correct animal muzzle",
++  "common_prompt": "Use case: style-transfer. Redraw the target cut-in banner for KILNBORN, a Korean glazed ceramic figurine pixel-art game. Input images 1,2,3 are the EXACT required style references (water,fire,earth). Image 4 is the edit target: preserve its overall composition, character positions, weapon directions and action. Image 5 is unit identity reference: match headgear, weapons and squat ceramic toy anatomy; ignore magenta placeholder color.\nOutput one edge-to-edge opaque wide 560:220 banner, no borders, no text, no letters, no logos. Match references 1-3: deliberately simple pixel art with thick dark ink outlines, large flat color clusters, 2-3 hard-edged shade steps, at most 24 colors. NO gradients, blur, painterly texture, noise, dithering or tiny engraving. Human soldiers are smooth glazed ceramic dolls, NOT people: face a simple smooth light gray oval, only two short dark line eyes. NO mouth, teeth, beard, moustache, eyebrows, nose, cheek marks or flesh tone, even when shouting. Express energy through tilted bodies and directional streaks. Rounded chunky limbs, one or two crisp glaze highlights on upper left. Simplify garment detail drastically. No human facial anatomy.",
++  "scenes": [
++    [
++      "tide",
++      "Celadon jade glaze. Left rear archer drawing bow; large central spear soldier lunging right; right foreground round-shield soldier crouching forward. Curling towering wave behind, white foam in large clean clusters. Preserve target layering and diagonal spear. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "blaze",
++      "Copper-red cinnabar glaze. Left foreground slinger raising loaded sling overhead, middle hwacha artillery operator behind wooden wheeled rectangular rocket rack, right rear archer pulling bow rightward. Pillars of fire behind. All THREE faces smooth blank gray with two dash eyes. Keep wheeled hwacha clearly identifiable."
++    ],
++    [
++      "quake",
++      "Black-brown glazed armor. Left foreground axe soldier striking ground with broad axe, center shield soldier with round shield, upper right mounted cavalry on ceramic horse surging forward. Sharp large rock spikes burst from lower edge. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "march",
++      "Copper-red cinnabar glaze. Central general holds large red banner to left and extends right arm pointing right; lower left spearman thrusting right; mounted cavalry at right on ceramic horse. Red shockwave and angular speed streaks. All THREE faces smooth blank gray with two dash eyes. No open mouths even during war cry."
++    ],
++    [
++      "fortress",
++      "Black-brown glaze. Large central round-shield soldier lunging toward right. Left a squat haetae ceramic guardian lion statue with single horn, curled mane and chunky paws matching unit reference; right hyeonmu ceramic tortoise statue with snake coiled above shell. Large amber hexagonal light dome behind them. Soldier face smooth blank gray with two dash eyes. Guardian beasts must be rounded ceramic statues, not realistic snarling animals."
++    ],
++    [
++      "rite",
++      "Celadon jade glaze. Left ritual shaman with tall folded cream hat and raised ritual rattle, large center Cheoyong dancer in dark round hat with red knob and flowing sleeves, right dual-sword warrior sweeping two separate swords. Five-color ribbons (red blue yellow white black) arc around them, jade lanterns floating behind. ALL THREE humanoid faces are smooth gray ceramic ovals with only two short dark line eyes; even Cheoyong has NO painted human mask, eyebrows, facial hair, mouth or nose. Preserve dancer's sweeping pose."
++    ],
++    [
++      "volley",
++      "Celadon jade glaze. Far left rear archer pulling small bow, large center master archer/sniper pulls tall bow aiming up-right, lower right slinger winds up loaded sling. Diagonal rain of long arrows sweeps upper background and a large jade wave curls behind. Match sniper's pointed hat from unit sprite rather than human scholar hat. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "guardians",
++      "Copper-red cinnabar glazed ceramic guardian statues, four beasts converging on one central ivory-red burst: upper left horned Azure Dragon (blue-gray ceramic face and red glazed body), upper right White Tiger (cream ceramic head, simple dark stripes and red glazed armor), lower left Vermilion Bird with spread red wings and small crest, lower right Black Tortoise with snake coiled up from shell. Keep four quadrants and inward motion from target. Use squat rounded toy statue heads/limbs, broad smooth glaze surfaces with 1-2 highlight strokes, NO human bodies or faces, NO realistic animal musculature, NO intricate scales or fur. Clear silhouette for each of four beasts."
++    ]
++  ],
++  "sources": {
++    "tide": "exec-2ab22566-21ab-4f48-b7db-e4fe86de732d.png",
++    "blaze": "exec-e7fd1dd2-1595-40e7-95ad-220fefdb1e18.png",
++    "quake": "exec-50ca60c0-b9f6-4675-b2f1-69916caa5d76.png",
++    "march": "exec-3995f758-1c55-4186-a703-c983d0eb1ce2.png",
++    "fortress": "exec-c92891fe-e44f-42d2-911e-a63b7c68d0de.png",
++    "rite": "exec-2023ec9b-f14d-48d5-84e0-00583cc19620.png",
++    "volley": "exec-d9465619-0038-4dfb-ac71-0c0a9f0e361b.png",
++    "guardians": "exec-ee378fa2-05c5-4902-ad7f-66e70e677f3e.png"
++  },
++  "generated_directory": "C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97",
++  "references": [
++    "assets/sprites/fx/cutin_water.png",
++    "assets/sprites/fx/cutin_fire.png",
++    "assets/sprites/fx/cutin_earth.png",
++    "preview-16b/unit-reference.png"
++  ],
++  "fortress_final_extra": "Animal haetae must have protruding rounded lion muzzle, animal nose, ears, single horn, spiral mane and paws; only the human soldier gets a blank oval face.",
++  "guardians_final_extra": "Animal statues retain species-specific snouts, muzzles, beaks; never human oval masks."
++}
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item -LiteralPath 'C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97/exec-f23a7ae1-7c84-4fe3-95af-08893ed25dd2.png' -Destination 'work/2026-12-01-모션외형/preview-16b/sources/guardians.png'" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 381ms:
+apply patch
+patch: completed
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\work\2026-12-01-모션외형\preview-16b\Art16b.cs
+diff --git a/work/2026-12-01-모션외형/preview-16b/Art16b.cs b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c1f0d18333ee131914f035e8ce8253500f37fba
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+@@ -0,0 +1,96 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Collections.Generic;
++
++public static class Art16b {
++ public static string[] Names={"tide","blaze","quake","march","fortress","rite","volley","guardians"};
++ public static string[] Refs={"water","fire","earth","fire","earth","water","water","fire"};
++ static int Dist(Color a,Color b) {int r=a.R-b.R,g=a.G-b.G,bb=a.B-b.B;return 3*r*r+4*g*g+2*bb*bb;}
++ static List<Color> Palette(string path){using(var b=new Bitmap(path)){var p=new HashSet<int>();for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++)p.Add(b.GetPixel(x,y).ToArgb());return p.OrderBy(v=>v).Select(v=>Color.FromArgb(v)).ToList();}}
++ static int Nearest(Color c,List<Color> p){int best=0,d=int.MaxValue;for(int i=0;i<p.Count;i++){int t=Dist(c,p[i]);if(t<d){d=t;best=i;}}return best;}
++ static int Isolated(int[] a,int x,int y){int n=0;for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if((x!=xx||y!=yy)&&a[y*560+x]==a[yy*560+xx])n++;return n;}
++ public static void Build(string root){
++  string dir=Path.Combine(root,"work/2026-12-01-모션외형/preview-16b");var records=new List<string>();
++  for(int k=0;k<Names.Length;k++){
++   // Curated subset of reference colors: avoid nearly identical creams creating speckle.
++   string common="1C1622 282322 5A4630 6F6C66 B0B8C0 DFE6EE F2E6C8";
++   string colors=Refs[k]=="water"?common+" 3F6355 6B9878 A6C5A3 7A2A24 B8463A B98A5E E8C35A":Refs[k]=="fire"?common+" 7A2A24 B8463A DA7850 FF9A3C E8C35A B98A5E":common+" 7A5A44 8A6A48 A8862E B98A5E E8C35A";
++   var p=colors.Split(' ').Select(v=>Color.FromArgb(255,Color.FromArgb(Convert.ToInt32(v,16)))).ToList();
++   if(Names[k]=="rite"){p.Add(Color.FromArgb(46,83,108));p.Add(Color.FromArgb(81,142,166));}
++   if(Names[k]=="guardians"){p.Add(Color.FromArgb(81,112,121));p.Add(Color.FromArgb(145,171,174));}
++   int[] a=new int[560*220];
++   using(var src=new Bitmap(Path.Combine(dir,"sources/"+Names[k]+".png"))){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){
++     int sx=Math.Min(src.Width-1,(int)((x+.5)*src.Width/560)),sy=Math.Min(src.Height-1,(int)((y+.5)*src.Height/220));
++     // Small source-space median removes generated texture while keeping hard edges.
++     var rr=new List<int>();var gg=new List<int>();var bb=new List<int>();
++     for(int yy=Math.Max(0,sy-3);yy<=Math.Min(src.Height-1,sy+3);yy++)for(int xx=Math.Max(0,sx-3);xx<=Math.Min(src.Width-1,sx+3);xx++){var q=src.GetPixel(xx,yy);rr.Add(q.R);gg.Add(q.G);bb.Add(q.B);}
++     rr.Sort();gg.Sort();bb.Sort();var c=Color.FromArgb(rr[rr.Count/2],gg[gg.Count/2],bb[bb.Count/2]);
++     a[y*560+x]=Nearest(c,p);
++    }
++   }
++   int removed=0;
++   // Connected tiny color islands are texture artifacts. Keep dark eyes against gray clay.
++   for(int pass=0;pass<2;pass++){
++    var seen=new bool[a.Length];var next=(int[])a.Clone();
++    for(int start=0;start<a.Length;start++)if(!seen[start]){
++     var component=new List<int>();var queue=new Queue<int>();queue.Enqueue(start);seen[start]=true;var border=new Dictionary<int,int>();
++     while(queue.Count>0){int at=queue.Dequeue();component.Add(at);int x=at%560,y=at/560;
++      for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++){
++       int ni=yy*560+xx;if(a[ni]==a[start]){if(!seen[ni]){seen[ni]=true;queue.Enqueue(ni);}}
++       else {if(!border.ContainsKey(a[ni]))border[a[ni]]=0;border[a[ni]]++;}
++      }
++     }
++     if(component.Count<=8&&border.Count>0){
++      int target=border.OrderByDescending(v=>v.Value).First().Key;
++      var center=p[a[start]];var neighbor=p[target];
++      bool eye=center.R<65&&center.G<65&&neighbor.R>=105&&Math.Abs(neighbor.R-neighbor.G)<20&&Math.Abs(neighbor.G-neighbor.B)<20;
++      if(!eye){foreach(int at in component)next[at]=target;removed+=component.Count;}
++     }
++    }a=next;
++   }
++   // Remove tiny color speckles, preserving continuous one-pixel weapon and arrow lines.
++   for(int pass=0;pass<3;pass++){
++    var next=(int[])a.Clone();
++    for(int y=1;y<219;y++)for(int x=1;x<559;x++){
++     var votes=new Dictionary<int,int>();
++     for(int yy=y-1;yy<=y+1;yy++)for(int xx=x-1;xx<=x+1;xx++){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     var winner=votes.OrderByDescending(v=>v.Value).First();
++     if(votes[a[y*560+x]]<=2&&winner.Value>=5){next[y*560+x]=winner.Key;removed++;}
++    }a=next;
++   }
++   for(int pass=0;pass<20;pass++){
++    var next=(int[])a.Clone();int changes=0;
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++)if(Isolated(a,x,y)==0){
++     var votes=new Dictionary<int,int>();
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if(x!=xx||y!=yy){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     int chosen=votes.OrderByDescending(v=>v.Value).ThenBy(v=>Dist(p[a[y*560+x]],p[v.Key])).First().Key;
++     next[y*560+x]=chosen;changes++;
++    }
++    a=next;removed+=changes;if(changes==0)break;
++   }
++   int lonely=0;using(var dst=new Bitmap(560,220,PixelFormat.Format32bppArgb)){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){dst.SetPixel(x,y,p[a[y*560+x]]);if(Isolated(a,x,y)==0)lonely++;}
++    dst.Save(Path.Combine(root,"assets/sprites/fx/cutin_"+Names[k]+".png"),ImageFormat.Png);
++   }
++   records.Add("{\"name\":\""+Names[k]+"\",\"width\":560,\"height\":220,\"colors\":"+a.Distinct().Count()+",\"transparent_pixels\":0,\"partial_alpha_pixels\":0,\"isolated_8_neighbor_pixels\":"+lonely+",\"cleanup_replacements\":"+removed+",\"palette\":["+string.Join(",",p.Select(c=>"\"#"+(c.ToArgb()&0xffffff).ToString("X6")+"\""))+ "]}");
++  }
++  File.WriteAllText(Path.Combine(dir,"processing.json"),"["+string.Join(",\n",records)+"]");
++  Sheet(root,dir);
++ }
++ public static void Sheet(string root,string dir){
++  using(var b=new Bitmap(1704,2012))using(var g=Graphics.FromImage(b))using(var f=new Font("Arial",12)){
++   g.Clear(Color.FromArgb(28,22,34));
++   g.DrawString("REFERENCE / 09",f,Brushes.White,8,8);g.DrawString("BEFORE / 16",f,Brushes.White,576,8);g.DrawString("AFTER / 16b - 560 x 220, native size",f,Brushes.White,1144,8);
++   for(int i=0;i<Names.Length;i++){
++    int y=40+i*246;g.DrawString(Names[i]+" / "+Refs[i],f,Brushes.White,8,y);
++    string[] paths={Path.Combine(root,"assets/sprites/fx/cutin_"+Refs[i]+".png"),Path.Combine(dir,"before/cutin_"+Names[i]+".png"),Path.Combine(root,"assets/sprites/fx/cutin_"+Names[i]+".png")};
++    for(int j=0;j<3;j++)using(var im=new Bitmap(paths[j]))g.DrawImageUnscaled(im,8+j*568,y+20);
++   }
++   b.Save(Path.Combine(root,"work/2026-12-01-모션외형/sheet-16b.png"),ImageFormat.Png);
++  }
++ }
++}
+diff --git a/work/2026-12-01-모션외형/preview-16b/generation-manifest.json b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6915655064b71048ac4f0425a9a712f29023b55
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+@@ -0,0 +1,57 @@
++{
++  "method": "image_gen built-in; one image per asset; fortress regenerated to correct animal muzzle",
++  "common_prompt": "Use case: style-transfer. Redraw the target cut-in banner for KILNBORN, a Korean glazed ceramic figurine pixel-art game. Input images 1,2,3 are the EXACT required style references (water,fire,earth). Image 4 is the edit target: preserve its overall composition, character positions, weapon directions and action. Image 5 is unit identity reference: match headgear, weapons and squat ceramic toy anatomy; ignore magenta placeholder color.\nOutput one edge-to-edge opaque wide 560:220 banner, no borders, no text, no letters, no logos. Match references 1-3: deliberately simple pixel art with thick dark ink outlines, large flat color clusters, 2-3 hard-edged shade steps, at most 24 colors. NO gradients, blur, painterly texture, noise, dithering or tiny engraving. Human soldiers are smooth glazed ceramic dolls, NOT people: face a simple smooth light gray oval, only two short dark line eyes. NO mouth, teeth, beard, moustache, eyebrows, nose, cheek marks or flesh tone, even when shouting. Express energy through tilted bodies and directional streaks. Rounded chunky limbs, one or two crisp glaze highlights on upper left. Simplify garment detail drastically. No human facial anatomy.",
++  "scenes": [
++    [
++      "tide",
++      "Celadon jade glaze. Left rear archer drawing bow; large central spear soldier lunging right; right foreground round-shield soldier crouching forward. Curling towering wave behind, white foam in large clean clusters. Preserve target layering and diagonal spear. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "blaze",
++      "Copper-red cinnabar glaze. Left foreground slinger raising loaded sling overhead, middle hwacha artillery operator behind wooden wheeled rectangular rocket rack, right rear archer pulling bow rightward. Pillars of fire behind. All THREE faces smooth blank gray with two dash eyes. Keep wheeled hwacha clearly identifiable."
++    ],
++    [
++      "quake",
++      "Black-brown glazed armor. Left foreground axe soldier striking ground with broad axe, center shield soldier with round shield, upper right mounted cavalry on ceramic horse surging forward. Sharp large rock spikes burst from lower edge. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "march",
++      "Copper-red cinnabar glaze. Central general holds large red banner to left and extends right arm pointing right; lower left spearman thrusting right; mounted cavalry at right on ceramic horse. Red shockwave and angular speed streaks. All THREE faces smooth blank gray with two dash eyes. No open mouths even during war cry."
++    ],
++    [
++      "fortress",
++      "Black-brown glaze. Large central round-shield soldier lunging toward right. Left a squat haetae ceramic guardian lion statue with single horn, curled mane and chunky paws matching unit reference; right hyeonmu ceramic tortoise statue with snake coiled above shell. Large amber hexagonal light dome behind them. Soldier face smooth blank gray with two dash eyes. Guardian beasts must be rounded ceramic statues, not realistic snarling animals."
++    ],
++    [
++      "rite",
++      "Celadon jade glaze. Left ritual shaman with tall folded cream hat and raised ritual rattle, large center Cheoyong dancer in dark round hat with red knob and flowing sleeves, right dual-sword warrior sweeping two separate swords. Five-color ribbons (red blue yellow white black) arc around them, jade lanterns floating behind. ALL THREE humanoid faces are smooth gray ceramic ovals with only two short dark line eyes; even Cheoyong has NO painted human mask, eyebrows, facial hair, mouth or nose. Preserve dancer's sweeping pose."
++    ],
++    [
++      "volley",
++      "Celadon jade glaze. Far left rear archer pulling small bow, large center master archer/sniper pulls tall bow aiming up-right, lower right slinger winds up loaded sling. Diagonal rain of long arrows sweeps upper background and a large jade wave curls behind. Match sniper's pointed hat from unit sprite rather than human scholar hat. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "guardians",
++      "Copper-red cinnabar glazed ceramic guardian statues, four beasts converging on one central ivory-red burst: upper left horned Azure Dragon (blue-gray ceramic face and red glazed body), upper right White Tiger (cream ceramic head, simple dark stripes and red glazed armor), lower left Vermilion Bird with spread red wings and small crest, lower right Black Tortoise with snake coiled up from shell. Keep four quadrants and inward motion from target. Use squat rounded toy statue heads/limbs, broad smooth glaze surfaces with 1-2 highlight strokes, NO human bodies or faces, NO realistic animal musculature, NO intricate scales or fur. Clear silhouette for each of four beasts."
++    ]
++  ],
++  "sources": {
++    "tide": "exec-2ab22566-21ab-4f48-b7db-e4fe86de732d.png",
++    "blaze": "exec-e7fd1dd2-1595-40e7-95ad-220fefdb1e18.png",
++    "quake": "exec-50ca60c0-b9f6-4675-b2f1-69916caa5d76.png",
++    "march": "exec-3995f758-1c55-4186-a703-c983d0eb1ce2.png",
++    "fortress": "exec-c92891fe-e44f-42d2-911e-a63b7c68d0de.png",
++    "rite": "exec-2023ec9b-f14d-48d5-84e0-00583cc19620.png",
++    "volley": "exec-d9465619-0038-4dfb-ac71-0c0a9f0e361b.png",
++    "guardians": "exec-ee378fa2-05c5-4902-ad7f-66e70e677f3e.png"
++  },
++  "generated_directory": "C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97",
++  "references": [
++    "assets/sprites/fx/cutin_water.png",
++    "assets/sprites/fx/cutin_fire.png",
++    "assets/sprites/fx/cutin_earth.png",
++    "preview-16b/unit-reference.png"
++  ],
++  "fortress_final_extra": "Animal haetae must have protruding rounded lion muzzle, animal nose, ears, single horn, spiral mane and paws; only the human soldier gets a blank oval face.",
++  "guardians_final_extra": "Animal statues retain species-specific snouts, muzzles, beaks; never human oval masks."
++}
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Add-Type -AssemblyName System.Drawing; Add-Type -Path 'work/2026-12-01-모션외형/preview-16b/Art16b.cs' -ReferencedAssemblies System.Drawing,System.Core; [Art16b]::Build((Get-Location).Path)" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+codex
+사신 강림의 현무 등껍질과 뱀도 요청하신 진사색 유약으로 맞췄습니다. 이제 저장된 PNG를 다시 읽어 크기·실제 색 수·알파값을 측정하고, 기준/16번/16b를 나란히 놓은 비교 시트를 확인하겠습니다.
+
+ succeeded in 24403ms:
+apply patch
+patch: completed
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\work\2026-12-01-모션외형\preview-16b\Verify16b.cs
+diff --git a/work/2026-12-01-모션외형/preview-16b/Art16b.cs b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c1f0d18333ee131914f035e8ce8253500f37fba
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+@@ -0,0 +1,96 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Collections.Generic;
++
++public static class Art16b {
++ public static string[] Names={"tide","blaze","quake","march","fortress","rite","volley","guardians"};
++ public static string[] Refs={"water","fire","earth","fire","earth","water","water","fire"};
++ static int Dist(Color a,Color b) {int r=a.R-b.R,g=a.G-b.G,bb=a.B-b.B;return 3*r*r+4*g*g+2*bb*bb;}
++ static List<Color> Palette(string path){using(var b=new Bitmap(path)){var p=new HashSet<int>();for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++)p.Add(b.GetPixel(x,y).ToArgb());return p.OrderBy(v=>v).Select(v=>Color.FromArgb(v)).ToList();}}
++ static int Nearest(Color c,List<Color> p){int best=0,d=int.MaxValue;for(int i=0;i<p.Count;i++){int t=Dist(c,p[i]);if(t<d){d=t;best=i;}}return best;}
++ static int Isolated(int[] a,int x,int y){int n=0;for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if((x!=xx||y!=yy)&&a[y*560+x]==a[yy*560+xx])n++;return n;}
++ public static void Build(string root){
++  string dir=Path.Combine(root,"work/2026-12-01-모션외형/preview-16b");var records=new List<string>();
++  for(int k=0;k<Names.Length;k++){
++   // Curated subset of reference colors: avoid nearly identical creams creating speckle.
++   string common="1C1622 282322 5A4630 6F6C66 B0B8C0 DFE6EE F2E6C8";
++   string colors=Refs[k]=="water"?common+" 3F6355 6B9878 A6C5A3 7A2A24 B8463A B98A5E E8C35A":Refs[k]=="fire"?common+" 7A2A24 B8463A DA7850 FF9A3C E8C35A B98A5E":common+" 7A5A44 8A6A48 A8862E B98A5E E8C35A";
++   var p=colors.Split(' ').Select(v=>Color.FromArgb(255,Color.FromArgb(Convert.ToInt32(v,16)))).ToList();
++   if(Names[k]=="rite"){p.Add(Color.FromArgb(46,83,108));p.Add(Color.FromArgb(81,142,166));}
++   if(Names[k]=="guardians"){p.Add(Color.FromArgb(81,112,121));p.Add(Color.FromArgb(145,171,174));}
++   int[] a=new int[560*220];
++   using(var src=new Bitmap(Path.Combine(dir,"sources/"+Names[k]+".png"))){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){
++     int sx=Math.Min(src.Width-1,(int)((x+.5)*src.Width/560)),sy=Math.Min(src.Height-1,(int)((y+.5)*src.Height/220));
++     // Small source-space median removes generated texture while keeping hard edges.
++     var rr=new List<int>();var gg=new List<int>();var bb=new List<int>();
++     for(int yy=Math.Max(0,sy-3);yy<=Math.Min(src.Height-1,sy+3);yy++)for(int xx=Math.Max(0,sx-3);xx<=Math.Min(src.Width-1,sx+3);xx++){var q=src.GetPixel(xx,yy);rr.Add(q.R);gg.Add(q.G);bb.Add(q.B);}
++     rr.Sort();gg.Sort();bb.Sort();var c=Color.FromArgb(rr[rr.Count/2],gg[gg.Count/2],bb[bb.Count/2]);
++     a[y*560+x]=Nearest(c,p);
++    }
++   }
++   int removed=0;
++   // Connected tiny color islands are texture artifacts. Keep dark eyes against gray clay.
++   for(int pass=0;pass<2;pass++){
++    var seen=new bool[a.Length];var next=(int[])a.Clone();
++    for(int start=0;start<a.Length;start++)if(!seen[start]){
++     var component=new List<int>();var queue=new Queue<int>();queue.Enqueue(start);seen[start]=true;var border=new Dictionary<int,int>();
++     while(queue.Count>0){int at=queue.Dequeue();component.Add(at);int x=at%560,y=at/560;
++      for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++){
++       int ni=yy*560+xx;if(a[ni]==a[start]){if(!seen[ni]){seen[ni]=true;queue.Enqueue(ni);}}
++       else {if(!border.ContainsKey(a[ni]))border[a[ni]]=0;border[a[ni]]++;}
++      }
++     }
++     if(component.Count<=8&&border.Count>0){
++      int target=border.OrderByDescending(v=>v.Value).First().Key;
++      var center=p[a[start]];var neighbor=p[target];
++      bool eye=center.R<65&&center.G<65&&neighbor.R>=105&&Math.Abs(neighbor.R-neighbor.G)<20&&Math.Abs(neighbor.G-neighbor.B)<20;
++      if(!eye){foreach(int at in component)next[at]=target;removed+=component.Count;}
++     }
++    }a=next;
++   }
++   // Remove tiny color speckles, preserving continuous one-pixel weapon and arrow lines.
++   for(int pass=0;pass<3;pass++){
++    var next=(int[])a.Clone();
++    for(int y=1;y<219;y++)for(int x=1;x<559;x++){
++     var votes=new Dictionary<int,int>();
++     for(int yy=y-1;yy<=y+1;yy++)for(int xx=x-1;xx<=x+1;xx++){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     var winner=votes.OrderByDescending(v=>v.Value).First();
++     if(votes[a[y*560+x]]<=2&&winner.Value>=5){next[y*560+x]=winner.Key;removed++;}
++    }a=next;
++   }
++   for(int pass=0;pass<20;pass++){
++    var next=(int[])a.Clone();int changes=0;
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++)if(Isolated(a,x,y)==0){
++     var votes=new Dictionary<int,int>();
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if(x!=xx||y!=yy){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     int chosen=votes.OrderByDescending(v=>v.Value).ThenBy(v=>Dist(p[a[y*560+x]],p[v.Key])).First().Key;
++     next[y*560+x]=chosen;changes++;
++    }
++    a=next;removed+=changes;if(changes==0)break;
++   }
++   int lonely=0;using(var dst=new Bitmap(560,220,PixelFormat.Format32bppArgb)){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){dst.SetPixel(x,y,p[a[y*560+x]]);if(Isolated(a,x,y)==0)lonely++;}
++    dst.Save(Path.Combine(root,"assets/sprites/fx/cutin_"+Names[k]+".png"),ImageFormat.Png);
++   }
++   records.Add("{\"name\":\""+Names[k]+"\",\"width\":560,\"height\":220,\"colors\":"+a.Distinct().Count()+",\"transparent_pixels\":0,\"partial_alpha_pixels\":0,\"isolated_8_neighbor_pixels\":"+lonely+",\"cleanup_replacements\":"+removed+",\"palette\":["+string.Join(",",p.Select(c=>"\"#"+(c.ToArgb()&0xffffff).ToString("X6")+"\""))+ "]}");
++  }
++  File.WriteAllText(Path.Combine(dir,"processing.json"),"["+string.Join(",\n",records)+"]");
++  Sheet(root,dir);
++ }
++ public static void Sheet(string root,string dir){
++  using(var b=new Bitmap(1704,2012))using(var g=Graphics.FromImage(b))using(var f=new Font("Arial",12)){
++   g.Clear(Color.FromArgb(28,22,34));
++   g.DrawString("REFERENCE / 09",f,Brushes.White,8,8);g.DrawString("BEFORE / 16",f,Brushes.White,576,8);g.DrawString("AFTER / 16b - 560 x 220, native size",f,Brushes.White,1144,8);
++   for(int i=0;i<Names.Length;i++){
++    int y=40+i*246;g.DrawString(Names[i]+" / "+Refs[i],f,Brushes.White,8,y);
++    string[] paths={Path.Combine(root,"assets/sprites/fx/cutin_"+Refs[i]+".png"),Path.Combine(dir,"before/cutin_"+Names[i]+".png"),Path.Combine(root,"assets/sprites/fx/cutin_"+Names[i]+".png")};
++    for(int j=0;j<3;j++)using(var im=new Bitmap(paths[j]))g.DrawImageUnscaled(im,8+j*568,y+20);
++   }
++   b.Save(Path.Combine(root,"work/2026-12-01-모션외형/sheet-16b.png"),ImageFormat.Png);
++  }
++ }
++}
+diff --git a/work/2026-12-01-모션외형/preview-16b/Verify16b.cs b/work/2026-12-01-모션외형/preview-16b/Verify16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ce21c68823e9809ffb3ac10c7871f431c9c98e4
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Verify16b.cs
+@@ -0,0 +1,29 @@
++using System;
++using System.IO;
++using System.Drawing;
++using System.Linq;
++using System.Collections.Generic;
++using System.Security.Cryptography;
++public static class Verify16b {
++ public static void Run(string root){
++  var rows=new List<string>();
++  foreach(string n in new[]{"tide","blaze","quake","march","fortress","rite","volley","guardians"}){
++   string path=Path.Combine(root,"assets/sprites/fx/cutin_"+n+".png");
++   using(var b=new Bitmap(path)){
++    var colors=new HashSet<int>();int transparent=0,partial=0,isolated=0;
++    for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++){
++     var c=b.GetPixel(x,y);colors.Add(c.ToArgb());if(c.A==0)transparent++;else if(c.A!=255)partial++;
++     bool match=false;
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(b.Height-1,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(b.Width-1,x+1);xx++)if((x!=xx||y!=yy)&&b.GetPixel(xx,yy).ToArgb()==c.ToArgb())match=true;
++     if(!match)isolated++;
++    }
++    if(b.Width!=560||b.Height!=220||colors.Count>24||transparent!=0||partial!=0||isolated!=0)throw new Exception("File constraints failed: "+n);
++    string hash;using(var sha=SHA256.Create())using(var f=File.OpenRead(path)){hash=BitConverter.ToString(sha.ComputeHash(f)).Replace("-","");}
++    rows.Add("{\"name\":\""+n+"\",\"width\":"+b.Width+",\"height\":"+b.Height+",\"colors\":"+colors.Count+",\"transparent_pixels\":"+transparent+",\"partial_alpha_pixels\":"+partial+",\"isolated_8_neighbor_pixels\":"+isolated+",\"sha256\":\""+hash+"\"}");
++   }
++  }
++  string json="["+string.Join(",\n",rows)+"]";
++  File.WriteAllText(Path.Combine(root,"work/2026-12-01-모션외형/preview-16b/verification.json"),json);
++  Console.WriteLine(json);
++ }
++}
+diff --git a/work/2026-12-01-모션외형/preview-16b/generation-manifest.json b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6915655064b71048ac4f0425a9a712f29023b55
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+@@ -0,0 +1,57 @@
++{
++  "method": "image_gen built-in; one image per asset; fortress regenerated to correct animal muzzle",
++  "common_prompt": "Use case: style-transfer. Redraw the target cut-in banner for KILNBORN, a Korean glazed ceramic figurine pixel-art game. Input images 1,2,3 are the EXACT required style references (water,fire,earth). Image 4 is the edit target: preserve its overall composition, character positions, weapon directions and action. Image 5 is unit identity reference: match headgear, weapons and squat ceramic toy anatomy; ignore magenta placeholder color.\nOutput one edge-to-edge opaque wide 560:220 banner, no borders, no text, no letters, no logos. Match references 1-3: deliberately simple pixel art with thick dark ink outlines, large flat color clusters, 2-3 hard-edged shade steps, at most 24 colors. NO gradients, blur, painterly texture, noise, dithering or tiny engraving. Human soldiers are smooth glazed ceramic dolls, NOT people: face a simple smooth light gray oval, only two short dark line eyes. NO mouth, teeth, beard, moustache, eyebrows, nose, cheek marks or flesh tone, even when shouting. Express energy through tilted bodies and directional streaks. Rounded chunky limbs, one or two crisp glaze highlights on upper left. Simplify garment detail drastically. No human facial anatomy.",
++  "scenes": [
++    [
++      "tide",
++      "Celadon jade glaze. Left rear archer drawing bow; large central spear soldier lunging right; right foreground round-shield soldier crouching forward. Curling towering wave behind, white foam in large clean clusters. Preserve target layering and diagonal spear. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "blaze",
++      "Copper-red cinnabar glaze. Left foreground slinger raising loaded sling overhead, middle hwacha artillery operator behind wooden wheeled rectangular rocket rack, right rear archer pulling bow rightward. Pillars of fire behind. All THREE faces smooth blank gray with two dash eyes. Keep wheeled hwacha clearly identifiable."
++    ],
++    [
++      "quake",
++      "Black-brown glazed armor. Left foreground axe soldier striking ground with broad axe, center shield soldier with round shield, upper right mounted cavalry on ceramic horse surging forward. Sharp large rock spikes burst from lower edge. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "march",
++      "Copper-red cinnabar glaze. Central general holds large red banner to left and extends right arm pointing right; lower left spearman thrusting right; mounted cavalry at right on ceramic horse. Red shockwave and angular speed streaks. All THREE faces smooth blank gray with two dash eyes. No open mouths even during war cry."
++    ],
++    [
++      "fortress",
++      "Black-brown glaze. Large central round-shield soldier lunging toward right. Left a squat haetae ceramic guardian lion statue with single horn, curled mane and chunky paws matching unit reference; right hyeonmu ceramic tortoise statue with snake coiled above shell. Large amber hexagonal light dome behind them. Soldier face smooth blank gray with two dash eyes. Guardian beasts must be rounded ceramic statues, not realistic snarling animals."
++    ],
++    [
++      "rite",
++      "Celadon jade glaze. Left ritual shaman with tall folded cream hat and raised ritual rattle, large center Cheoyong dancer in dark round hat with red knob and flowing sleeves, right dual-sword warrior sweeping two separate swords. Five-color ribbons (red blue yellow white black) arc around them, jade lanterns floating behind. ALL THREE humanoid faces are smooth gray ceramic ovals with only two short dark line eyes; even Cheoyong has NO painted human mask, eyebrows, facial hair, mouth or nose. Preserve dancer's sweeping pose."
++    ],
++    [
++      "volley",
++      "Celadon jade glaze. Far left rear archer pulling small bow, large center master archer/sniper pulls tall bow aiming up-right, lower right slinger winds up loaded sling. Diagonal rain of long arrows sweeps upper background and a large jade wave curls behind. Match sniper's pointed hat from unit sprite rather than human scholar hat. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "guardians",
++      "Copper-red cinnabar glazed ceramic guardian statues, four beasts converging on one central ivory-red burst: upper left horned Azure Dragon (blue-gray ceramic face and red glazed body), upper right White Tiger (cream ceramic head, simple dark stripes and red glazed armor), lower left Vermilion Bird with spread red wings and small crest, lower right Black Tortoise with snake coiled up from shell. Keep four quadrants and inward motion from target. Use squat rounded toy statue heads/limbs, broad smooth glaze surfaces with 1-2 highlight strokes, NO human bodies or faces, NO realistic animal musculature, NO intricate scales or fur. Clear silhouette for each of four beasts."
++    ]
++  ],
++  "sources": {
++    "tide": "exec-2ab22566-21ab-4f48-b7db-e4fe86de732d.png",
++    "blaze": "exec-e7fd1dd2-1595-40e7-95ad-220fefdb1e18.png",
++    "quake": "exec-50ca60c0-b9f6-4675-b2f1-69916caa5d76.png",
++    "march": "exec-3995f758-1c55-4186-a703-c983d0eb1ce2.png",
++    "fortress": "exec-c92891fe-e44f-42d2-911e-a63b7c68d0de.png",
++    "rite": "exec-2023ec9b-f14d-48d5-84e0-00583cc19620.png",
++    "volley": "exec-d9465619-0038-4dfb-ac71-0c0a9f0e361b.png",
++    "guardians": "exec-ee378fa2-05c5-4902-ad7f-66e70e677f3e.png"
++  },
++  "generated_directory": "C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97",
++  "references": [
++    "assets/sprites/fx/cutin_water.png",
++    "assets/sprites/fx/cutin_fire.png",
++    "assets/sprites/fx/cutin_earth.png",
++    "preview-16b/unit-reference.png"
++  ],
++  "fortress_final_extra": "Animal haetae must have protruding rounded lion muzzle, animal nose, ears, single horn, spiral mane and paws; only the human soldier gets a blank oval face.",
++  "guardians_final_extra": "Animal statues retain species-specific snouts, muzzles, beaks; never human oval masks."
++}
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Add-Type -AssemblyName System.Drawing; Add-Type -Path 'work/2026-12-01-모션외형/preview-16b/Verify16b.cs' -ReferencedAssemblies System.Drawing,System.Core; [Verify16b]::Run((Get-Location).Path)" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 2947ms:
+[{"name":"tide","width":560,"height":220,"colors":10,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"E1D1B619C8EB5DA8F398988508E7606CD7BB6878AB320F49A8791807791BAE00"},
+{"name":"blaze","width":560,"height":220,"colors":12,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"B977F589756436238CD103ED7FCA55100AEF22D93E2BB48AC50460F203E86051"},
+{"name":"quake","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"258F7B842C51333A01D788F41114AF641274E11CC627762F43314AB7DC6B6C8B"},
+{"name":"march","width":560,"height":220,"colors":10,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"9D66147D9BFEBDAAEE43EBF1E83BE47CF5A76C4A34785DCD0069007972B37C2E"},
+{"name":"fortress","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"3731A886A1FE4E80C621EFF7145AE7615CF3FEA11E5D57D7B53060553A208F8F"},
+{"name":"rite","width":560,"height":220,"colors":15,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"40C0AC3A72368AB65724609CE2FBA625F8A0D246636B921E282B9EF75EDEB636"},
+{"name":"volley","width":560,"height":220,"colors":8,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"AAF002214160D59F16C2EB99AD99C0212528B3DD9CBDF6B1A20A44BE0C0642AE"},
+{"name":"guardians","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"D4FBEC0E8F4ADBAB45E3CE5C31BBDA1CFCE29CFCCC56F81AB5BA9C8700E00414"}]
+
+context compacted
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'work/2026-12-01-모션외형/preview-16b/generation-manifest.json' -Raw; Get-Content -LiteralPath 'work/2026-12-01-모션외형/preview-16b/reference-hashes-before.json' -Raw; git status --porcelain; git diff --check" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 552ms:
+{
+  "method": "image_gen built-in; one image per asset; fortress regenerated to correct animal muzzle",
+  "common_prompt": "Use case: style-transfer. Redraw the target cut-in banner for KILNBORN, a Korean glazed ceramic figurine pixel-art game. Input images 1,2,3 are the EXACT required style references (water,fire,earth). Image 4 is the edit target: preserve its overall composition, character positions, weapon directions and action. Image 5 is unit identity reference: match headgear, weapons and squat ceramic toy anatomy; ignore magenta placeholder color.\nOutput one edge-to-edge opaque wide 560:220 banner, no borders, no text, no letters, no logos. Match references 1-3: deliberately simple pixel art with thick dark ink outlines, large flat color clusters, 2-3 hard-edged shade steps, at most 24 colors. NO gradients, blur, painterly texture, noise, dithering or tiny engraving. Human soldiers are smooth glazed ceramic dolls, NOT people: face a simple smooth light gray oval, only two short dark line eyes. NO mouth, teeth, beard, moustache, eyebrows, nose, cheek marks or flesh tone, even when shouting. Express energy through tilted bodies and directional streaks. Rounded chunky limbs, one or two crisp glaze highlights on upper left. Simplify garment detail drastically. No human facial anatomy.",
+  "scenes": [
+    [
+      "tide",
+      "Celadon jade glaze. Left rear archer drawing bow; large central spear soldier lunging right; right foreground round-shield soldier crouching forward. Curling towering wave behind, white foam in large clean clusters. Preserve target layering and diagonal spear. All THREE faces smooth blank gray with two dash eyes."
+    ],
+    [
+      "blaze",
+      "Copper-red cinnabar glaze. Left foreground slinger raising loaded sling overhead, middle hwacha artillery operator behind wooden wheeled rectangular rocket rack, right rear archer pulling bow rightward. Pillars of fire behind. All THREE faces smooth blank gray with two dash eyes. Keep wheeled hwacha clearly identifiable."
+    ],
+    [
+      "quake",
+      "Black-brown glazed armor. Left foreground axe soldier striking ground with broad axe, center shield soldier with round shield, upper right mounted cavalry on ceramic horse surging forward. Sharp large rock spikes burst from lower edge. All THREE faces smooth blank gray with two dash eyes."
+    ],
+    [
+      "march",
+      "Copper-red cinnabar glaze. Central general holds large red banner to left and extends right arm pointing right; lower left spearman thrusting right; mounted cavalry at right on ceramic horse. Red shockwave and angular speed streaks. All THREE faces smooth blank gray with two dash eyes. No open mouths even during war cry."
+    ],
+    [
+      "fortress",
+      "Black-brown glaze. Large central round-shield soldier lunging toward right. Left a squat haetae ceramic guardian lion statue with single horn, curled mane and chunky paws matching unit reference; right hyeonmu ceramic tortoise statue with snake coiled above shell. Large amber hexagonal light dome behind them. Soldier face smooth blank gray with two dash eyes. Guardian beasts must be rounded ceramic statues, not realistic snarling animals."
+    ],
+    [
+      "rite",
+      "Celadon jade glaze. Left ritual shaman with tall folded cream hat and raised ritual rattle, large center Cheoyong dancer in dark round hat with red knob and flowing sleeves, right dual-sword warrior sweeping two separate swords. Five-color ribbons (red blue yellow white black) arc around them, jade lanterns floating behind. ALL THREE humanoid faces are smooth gray ceramic ovals with only two short dark line eyes; even Cheoyong has NO painted human mask, eyebrows, facial hair, mouth or nose. Preserve dancer's sweeping pose."
+    ],
+    [
+      "volley",
+      "Celadon jade glaze. Far left rear archer pulling small bow, large center master archer/sniper pulls tall bow aiming up-right, lower right slinger winds up loaded sling. Diagonal rain of long arrows sweeps upper background and a large jade wave curls behind. Match sniper's pointed hat from unit sprite rather than human scholar hat. All THREE faces smooth blank gray with two dash eyes."
+    ],
+    [
+      "guardians",
+      "Copper-red cinnabar glazed ceramic guardian statues, four beasts converging on one central ivory-red burst: upper left horned Azure Dragon (blue-gray ceramic face and red glazed body), upper right White Tiger (cream ceramic head, simple dark stripes and red glazed armor), lower left Vermilion Bird with spread red wings and small crest, lower right Black Tortoise with snake coiled up from shell. Keep four quadrants and inward motion from target. Use squat rounded toy statue heads/limbs, broad smooth glaze surfaces with 1-2 highlight strokes, NO human bodies or faces, NO realistic animal musculature, NO intricate scales or fur. Clear silhouette for each of four beasts."
+    ]
+  ],
+  "sources": {
+    "tide": "exec-2ab22566-21ab-4f48-b7db-e4fe86de732d.png",
+    "blaze": "exec-e7fd1dd2-1595-40e7-95ad-220fefdb1e18.png",
+    "quake": "exec-50ca60c0-b9f6-4675-b2f1-69916caa5d76.png",
+    "march": "exec-3995f758-1c55-4186-a703-c983d0eb1ce2.png",
+    "fortress": "exec-c92891fe-e44f-42d2-911e-a63b7c68d0de.png",
+    "rite": "exec-2023ec9b-f14d-48d5-84e0-00583cc19620.png",
+    "volley": "exec-d9465619-0038-4dfb-ac71-0c0a9f0e361b.png",
+    "guardians": "exec-ee378fa2-05c5-4902-ad7f-66e70e677f3e.png"
+  },
+  "generated_directory": "C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97",
+  "references": [
+    "assets/sprites/fx/cutin_water.png",
+    "assets/sprites/fx/cutin_fire.png",
+    "assets/sprites/fx/cutin_earth.png",
+    "preview-16b/unit-reference.png"
+  ],
+  "fortress_final_extra": "Animal haetae must have protruding rounded lion muzzle, animal nose, ears, single horn, spiral mane and paws; only the human soldier gets a blank oval face.",
+  "guardians_final_extra": "Animal statues retain species-specific snouts, muzzles, beaks; never human oval masks."
+}
+
+[
+    {
+        "Path":  "C:\\Users\\pc\\AppData\\Local\\Temp\\claude\\88e192392aed1043\\2b06f93e-c052-419e-a008-6039605e33ac\\scratchpad\\wt-cc\\assets\\sprites\\fx\\cutin_water.png",
+        "Hash":  "CECA6538892FFF85BF0DAE6258EDB52BB88A5EC43206691C8008407BA5EDCB4E"
+    },
+    {
+        "Path":  "C:\\Users\\pc\\AppData\\Local\\Temp\\claude\\88e192392aed1043\\2b06f93e-c052-419e-a008-6039605e33ac\\scratchpad\\wt-cc\\assets\\sprites\\fx\\cutin_fire.png",
+        "Hash":  "E5C6533CAD4969BE1283EEE2861A5FCD6C22AE0846C60ADD21BAA0DC9311EFB9"
+    },
+    {
+        "Path":  "C:\\Users\\pc\\AppData\\Local\\Temp\\claude\\88e192392aed1043\\2b06f93e-c052-419e-a008-6039605e33ac\\scratchpad\\wt-cc\\assets\\sprites\\fx\\cutin_earth.png",
+        "Hash":  "3D700CFDE2F6B074662E1E2E5046F142F4F8671E439D533E45FB4A9CE831BDAE"
+    }
+]
+
+ M assets/sprites/fx/cutin_blaze.png
+ M assets/sprites/fx/cutin_fortress.png
+ M assets/sprites/fx/cutin_guardians.png
+ M assets/sprites/fx/cutin_march.png
+ M assets/sprites/fx/cutin_quake.png
+ M assets/sprites/fx/cutin_rite.png
+ M assets/sprites/fx/cutin_tide.png
+ M assets/sprites/fx/cutin_volley.png
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/preview-16b/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/sheet-16b.png"
+
+codex
+8장을 원본 크기로 열어 확인했습니다. 사람형 병사는 회색 도자기 얼굴과 짧은 눈으로 바뀌었고, 각 기술의 구도도 구분됩니다. 저장된 파일은 모두 560×220, 색 8~15개, 투명·반투명 픽셀 0개입니다. 비교 시트와 확인 결과를 보고서에 정리하고 있습니다.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$preview = '"'work/2026-12-01-모션외형/preview-16b'
+"'$manifestPath = Join-Path $preview '"'generation-manifest.json'
+"'$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+$manifest.method = '"'image_gen built-in; 10 generation calls total; one image per asset; fortress regenerated for animal muzzle; guardians regenerated for cinnabar tortoise and snake'
+"'$manifest.sources.guardians = '"'exec-f23a7ae1-7c84-4fe3-95af-08893ed25dd2.png'
+"'$manifest.guardians_final_extra = '"'Animal statues retain species-specific snouts, muzzles, beaks; never human oval masks. Final revision gives tortoise shell and snake copper-red cinnabar glaze, preserving the four-quadrant composition.'
+"'$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
+$beforeHashes = Get-Content -LiteralPath (Join-Path $preview '"'reference-hashes-before.json') -Raw | ConvertFrom-Json
+"'$checks = foreach ($entry in $beforeHashes) { $actual = (Get-FileHash -LiteralPath $entry.Path -Algorithm SHA256).Hash; if ($actual -ne $entry.Hash) { throw '"'Reference changed' }; [pscustomobject]@{Path="'$entry.Path;Hash=$actual;Unchanged=$true} }
+$checks | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $preview '"'reference-hashes-after.json') -Encoding UTF8
+"'$checks | Format-Table -AutoSize
+Get-Content -LiteralPath (Join-Path $preview '"'verification.json') -Raw
+Get-Item -LiteralPath (Join-Path "'$preview '"'initial-status.txt') | Select-Object Name,Length" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ exited 1 in 685ms:
+
+Path                                                                                                                   
+----                                                                                                                   
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\assets\...
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\assets\...
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\assets\...
+
+
+[{"name":"tide","width":560,"height":220,"colors":10,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"E1D1B619C8EB5DA8F398988508E7606CD7BB6878AB320F49A8791807791BAE00"},
+{"name":"blaze","width":560,"height":220,"colors":12,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"B977F589756436238CD103ED7FCA55100AEF22D93E2BB48AC50460F203E86051"},
+{"name":"quake","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"258F7B842C51333A01D788F41114AF641274E11CC627762F43314AB7DC6B6C8B"},
+{"name":"march","width":560,"height":220,"colors":10,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"9D66147D9BFEBDAAEE43EBF1E83BE47CF5A76C4A34785DCD0069007972B37C2E"},
+{"name":"fortress","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"3731A886A1FE4E80C621EFF7145AE7615CF3FEA11E5D57D7B53060553A208F8F"},
+{"name":"rite","width":560,"height":220,"colors":15,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"40C0AC3A72368AB65724609CE2FBA625F8A0D246636B921E282B9EF75EDEB636"},
+{"name":"volley","width":560,"height":220,"colors":8,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"AAF002214160D59F16C2EB99AD99C0212528B3DD9CBDF6B1A20A44BE0C0642AE"},
+{"name":"guardians","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"D4FBEC0E8F4ADBAB45E3CE5C31BBDA1CFCE29CFCCC56F81AB5BA9C8700E00414"}]
+Get-Item : 'work\2026-12-01-모션외형\preview-16b\initial-status.txt' 경로는 존재하지 않으므로 찾을 수 없습니다.
+위치 줄:14 문자:1
++ Get-Item -LiteralPath (Join-Path $preview 'initial-status.txt') | Sel ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (work\2026-12-01...tial-status.txt:String) [Get-Item], ItemNotFoundExcep 
+   tion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+
+apply patch
+patch: completed
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\work\2026-12-01-모션외형\handoff-16b.report.md
+diff --git a/work/2026-12-01-모션외형/handoff-16b.report.md b/work/2026-12-01-모션외형/handoff-16b.report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f156b1fd027a61a1ec1703d296a31dfc8549fa48
+--- /dev/null
++++ b/work/2026-12-01-모션외형/handoff-16b.report.md
+@@ -0,0 +1,65 @@
++결과: 통과
++
++지시서: 16b / 지시서 날짜: 2026-12-01. 파일 규격 검사와 산출물 확인 기준의 통과이며, 미술 승인이나 게임 내 연출 검증을 뜻하지 않는다.
++
++## 바뀐 파일
++
++- `assets/sprites/fx/cutin_tide.png` — 청자 창병·방패병·궁수와 물마루, 회색 도자기 얼굴.
++- `assets/sprites/fx/cutin_blaze.png` — 진사 투석병·화차·궁수와 불기둥.
++- `assets/sprites/fx/cutin_quake.png` — 흑유 도끼병·방패병·기마병과 바위 가시.
++- `assets/sprites/fx/cutin_march.png` — 진사 장수의 깃발·지휘 동작, 창병·기마병.
++- `assets/sprites/fx/cutin_fortress.png` — 흑유 방패병·해치·현무와 육각 빛 돔.
++- `assets/sprites/fx/cutin_rite.png` — 청자 무당·처용·쌍검무사, 오방색 천·등불.
++- `assets/sprites/fx/cutin_volley.png` — 청자 궁수·신궁·투석병과 화살비.
++- `assets/sprites/fx/cutin_guardians.png` — 진사 신수 네 마리가 중앙 폭발로 모이는 구도. 청룡의 청회색 얼굴과 백호의 밝은 얼굴은 식별색으로 남겼고, 현무 등껍질·뱀도 진사색으로 맞췄다.
++- [sheet-16b.png](sheet-16b.png) — 8행 × 3열. 각 행은 기준 그림 / 16번 / 16b 순서. 그림을 각각 560×220 원본 크기로 배치.
++- [preview-16b/](preview-16b/) — 이전 8장 사본, 생성 원본, 병사 참고 시트, 생성 기록, C# 후처리·측정 코드, 측정 JSON, 기준 그림 해시와 작업 상태 기록.
++- `handoff-16b.report.md` — 이 보고서.
++
++## 직접 확인한 것
++
++후처리된 최종 PNG 8장을 다시 읽어서 측정했다. 모든 파일의 완전 투명 픽셀과 반투명 픽셀은 각각 0개이며, 알파는 전부 255다.
++
++| 파일 | 크기 | 실제 색 수 | 반투명 픽셀 | 외톨이 픽셀* |
++|---|---|---:|---:|---:|
++| tide | 560×220 | 10 | 0 | 0 |
++| blaze | 560×220 | 12 | 0 | 0 |
++| quake | 560×220 | 11 | 0 | 0 |
++| march | 560×220 | 10 | 0 | 0 |
++| fortress | 560×220 | 11 | 0 | 0 |
++| rite | 560×220 | 15 | 0 | 0 |
++| volley | 560×220 | 8 | 0 | 0 |
++| guardians | 560×220 | 11 | 0 | 0 |
++
++\* 8방향 이웃에 같은 색이 하나도 없는 픽셀. 이 측정값이 미술 품질을 뜻하지는 않는다.
++
++- 최종 파일 8장을 각각 1배 크기로 직접 열고, 비교 시트도 열어 확인했다.
++- 사람형 병사의 얼굴에서 입·이·수염·코를 없애고 회색 면과 짧은 어두운 눈으로 단순화했다. 몸은 둥근 도자기 덩어리와 제한된 유약 하이라이트로 표현했다.
++- 해치·현무·청룡·백호·주작은 동물의 주둥이·부리·뿔·등껍질 등으로 구분되는 석상 형태다. 동물의 입과 코는 종 식별 형태로 남아 있다.
++- 최종 그림에는 글자·로고가 없다. 비교 시트의 이름 표시는 게임용 그림 밖에만 있다.
++- 기준 그림 `cutin_water/fire/earth.png` 3장의 작업 전후 SHA-256이 모두 같음을 확인했다.
++- `git diff --check` 통과. 추적된 파일 변경은 허용된 컷신 8장이다. 게임 코드·보호 파일은 수정하지 않았다.
++- 수치 원본: [verification.json](preview-16b/verification.json). 후처리 기록: [processing.json](preview-16b/processing.json).
++
++## 그리는 데 쓴 방법
++
++1. 기본 이미지 생성 도구로 각 장을 별도 생성했다. 기준 그림 3장, 해당 16번 그림, 17종 병사의 3단계 시트에서 만든 참고 시트를 함께 넣었다. 기존 인물 배치·무기 방향·기술별 구도를 유지하도록 지시했다.
++2. 사람 얼굴을 회색 도자기 면과 눈 두 줄로 제한하고, 굵은 외곽선·큰 색 덩어리·적은 명암 단계로 다시 그렸다. 해치의 동물 주둥이와 사신 강림 현무의 진사 유약을 수정하기 위해 두 장은 추가 생성했다. 총 생성 호출은 10회다.
++3. PowerShell에서 C# `System.Drawing`으로 후처리했다. 원본의 국소 중앙값으로 미세 질감을 줄이고, 560×220으로 표본화한 뒤 기준 그림 중심의 제한 팔레트에 매핑했다. 디더링은 쓰지 않았다. 작은 색 조각과 외톨이 점을 정리하되 회색 얼굴 위의 어두운 눈은 보존하도록 처리했다.
++4. 별도 C# 측정 코드로 저장된 PNG의 크기·실제 색 수·알파·외톨이 점을 재검사했다. 저장소 Python 스크립트는 실행하지 않았다.
++
++생성 상세: [generation-manifest.json](preview-16b/generation-manifest.json). 후처리 코드: [Art16b.cs](preview-16b/Art16b.cs). 측정 코드: [Verify16b.cs](preview-16b/Verify16b.cs).
++
++## 작업 메모
++
++- 2026-12-01 지시서의 사용자 목표: "합동 공격을 보니까 전부다 똑같은 모습으로 공격하더라. 너무 이상해. 스킬 이펙트나 모션이 완전 새롭고 진짜 궁극기 쓰는 듯한 쾌감이 들어야 한다고."
++  → 이번 16b 범위에서는 컷신 8장의 구도를 살려 도자기 픽셀 그림체로 교체했다. 모션·게임 규칙 코드는 변경 범위가 아니다.
++- 2026-12-01 지시: "이 목록에 없는 파일은 만들거나 고치지 않는다 (특히 cutin_water/fire/earth.png 기준 그림은 고치지 않는다)."
++  → 별도 NOTES.md를 만들지 않고 허용된 이 보고서에 작업 메모를 남겼다.
++- 작업 시작 때 `git status --porcelain` 결과는 빈 출력이었다(기존 변경 없음). 빈 출력 사본은 [initial-status.txt](preview-16b/initial-status.txt), 종료 상태는 [final-status.txt](preview-16b/final-status.txt)에 보관했다.
++
++## 못 한 것 / 걱정되는 것
++
++- Godot 실행 및 실제 게임 안 컷신 렌더는 확인하지 않았다. 원본 크기 PNG와 비교 시트까지만 직접 확인했다.
++- 지시대로 저장소 Python 검사·테스트·보호 검사, git commit/push는 실행하지 않았다. Claude의 후속 검사와 게임 내 확인이 남아 있다.
++- 기준 그림과의 그림체 적합도, 궁극기의 쾌감, 미술 승인은 사용자가 판단한다. **검사는 통과, 재미·미술 판단은 사용자 몫.**
+diff --git a/work/2026-12-01-모션외형/preview-16b/Art16b.cs b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c1f0d18333ee131914f035e8ce8253500f37fba
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Art16b.cs
+@@ -0,0 +1,96 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Collections.Generic;
++
++public static class Art16b {
++ public static string[] Names={"tide","blaze","quake","march","fortress","rite","volley","guardians"};
++ public static string[] Refs={"water","fire","earth","fire","earth","water","water","fire"};
++ static int Dist(Color a,Color b) {int r=a.R-b.R,g=a.G-b.G,bb=a.B-b.B;return 3*r*r+4*g*g+2*bb*bb;}
++ static List<Color> Palette(string path){using(var b=new Bitmap(path)){var p=new HashSet<int>();for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++)p.Add(b.GetPixel(x,y).ToArgb());return p.OrderBy(v=>v).Select(v=>Color.FromArgb(v)).ToList();}}
++ static int Nearest(Color c,List<Color> p){int best=0,d=int.MaxValue;for(int i=0;i<p.Count;i++){int t=Dist(c,p[i]);if(t<d){d=t;best=i;}}return best;}
++ static int Isolated(int[] a,int x,int y){int n=0;for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if((x!=xx||y!=yy)&&a[y*560+x]==a[yy*560+xx])n++;return n;}
++ public static void Build(string root){
++  string dir=Path.Combine(root,"work/2026-12-01-모션외형/preview-16b");var records=new List<string>();
++  for(int k=0;k<Names.Length;k++){
++   // Curated subset of reference colors: avoid nearly identical creams creating speckle.
++   string common="1C1622 282322 5A4630 6F6C66 B0B8C0 DFE6EE F2E6C8";
++   string colors=Refs[k]=="water"?common+" 3F6355 6B9878 A6C5A3 7A2A24 B8463A B98A5E E8C35A":Refs[k]=="fire"?common+" 7A2A24 B8463A DA7850 FF9A3C E8C35A B98A5E":common+" 7A5A44 8A6A48 A8862E B98A5E E8C35A";
++   var p=colors.Split(' ').Select(v=>Color.FromArgb(255,Color.FromArgb(Convert.ToInt32(v,16)))).ToList();
++   if(Names[k]=="rite"){p.Add(Color.FromArgb(46,83,108));p.Add(Color.FromArgb(81,142,166));}
++   if(Names[k]=="guardians"){p.Add(Color.FromArgb(81,112,121));p.Add(Color.FromArgb(145,171,174));}
++   int[] a=new int[560*220];
++   using(var src=new Bitmap(Path.Combine(dir,"sources/"+Names[k]+".png"))){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){
++     int sx=Math.Min(src.Width-1,(int)((x+.5)*src.Width/560)),sy=Math.Min(src.Height-1,(int)((y+.5)*src.Height/220));
++     // Small source-space median removes generated texture while keeping hard edges.
++     var rr=new List<int>();var gg=new List<int>();var bb=new List<int>();
++     for(int yy=Math.Max(0,sy-3);yy<=Math.Min(src.Height-1,sy+3);yy++)for(int xx=Math.Max(0,sx-3);xx<=Math.Min(src.Width-1,sx+3);xx++){var q=src.GetPixel(xx,yy);rr.Add(q.R);gg.Add(q.G);bb.Add(q.B);}
++     rr.Sort();gg.Sort();bb.Sort();var c=Color.FromArgb(rr[rr.Count/2],gg[gg.Count/2],bb[bb.Count/2]);
++     a[y*560+x]=Nearest(c,p);
++    }
++   }
++   int removed=0;
++   // Connected tiny color islands are texture artifacts. Keep dark eyes against gray clay.
++   for(int pass=0;pass<2;pass++){
++    var seen=new bool[a.Length];var next=(int[])a.Clone();
++    for(int start=0;start<a.Length;start++)if(!seen[start]){
++     var component=new List<int>();var queue=new Queue<int>();queue.Enqueue(start);seen[start]=true;var border=new Dictionary<int,int>();
++     while(queue.Count>0){int at=queue.Dequeue();component.Add(at);int x=at%560,y=at/560;
++      for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++){
++       int ni=yy*560+xx;if(a[ni]==a[start]){if(!seen[ni]){seen[ni]=true;queue.Enqueue(ni);}}
++       else {if(!border.ContainsKey(a[ni]))border[a[ni]]=0;border[a[ni]]++;}
++      }
++     }
++     if(component.Count<=8&&border.Count>0){
++      int target=border.OrderByDescending(v=>v.Value).First().Key;
++      var center=p[a[start]];var neighbor=p[target];
++      bool eye=center.R<65&&center.G<65&&neighbor.R>=105&&Math.Abs(neighbor.R-neighbor.G)<20&&Math.Abs(neighbor.G-neighbor.B)<20;
++      if(!eye){foreach(int at in component)next[at]=target;removed+=component.Count;}
++     }
++    }a=next;
++   }
++   // Remove tiny color speckles, preserving continuous one-pixel weapon and arrow lines.
++   for(int pass=0;pass<3;pass++){
++    var next=(int[])a.Clone();
++    for(int y=1;y<219;y++)for(int x=1;x<559;x++){
++     var votes=new Dictionary<int,int>();
++     for(int yy=y-1;yy<=y+1;yy++)for(int xx=x-1;xx<=x+1;xx++){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     var winner=votes.OrderByDescending(v=>v.Value).First();
++     if(votes[a[y*560+x]]<=2&&winner.Value>=5){next[y*560+x]=winner.Key;removed++;}
++    }a=next;
++   }
++   for(int pass=0;pass<20;pass++){
++    var next=(int[])a.Clone();int changes=0;
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++)if(Isolated(a,x,y)==0){
++     var votes=new Dictionary<int,int>();
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(219,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(559,x+1);xx++)if(x!=xx||y!=yy){int v=a[yy*560+xx];if(!votes.ContainsKey(v))votes[v]=0;votes[v]++;}
++     int chosen=votes.OrderByDescending(v=>v.Value).ThenBy(v=>Dist(p[a[y*560+x]],p[v.Key])).First().Key;
++     next[y*560+x]=chosen;changes++;
++    }
++    a=next;removed+=changes;if(changes==0)break;
++   }
++   int lonely=0;using(var dst=new Bitmap(560,220,PixelFormat.Format32bppArgb)){
++    for(int y=0;y<220;y++)for(int x=0;x<560;x++){dst.SetPixel(x,y,p[a[y*560+x]]);if(Isolated(a,x,y)==0)lonely++;}
++    dst.Save(Path.Combine(root,"assets/sprites/fx/cutin_"+Names[k]+".png"),ImageFormat.Png);
++   }
++   records.Add("{\"name\":\""+Names[k]+"\",\"width\":560,\"height\":220,\"colors\":"+a.Distinct().Count()+",\"transparent_pixels\":0,\"partial_alpha_pixels\":0,\"isolated_8_neighbor_pixels\":"+lonely+",\"cleanup_replacements\":"+removed+",\"palette\":["+string.Join(",",p.Select(c=>"\"#"+(c.ToArgb()&0xffffff).ToString("X6")+"\""))+ "]}");
++  }
++  File.WriteAllText(Path.Combine(dir,"processing.json"),"["+string.Join(",\n",records)+"]");
++  Sheet(root,dir);
++ }
++ public static void Sheet(string root,string dir){
++  using(var b=new Bitmap(1704,2012))using(var g=Graphics.FromImage(b))using(var f=new Font("Arial",12)){
++   g.Clear(Color.FromArgb(28,22,34));
++   g.DrawString("REFERENCE / 09",f,Brushes.White,8,8);g.DrawString("BEFORE / 16",f,Brushes.White,576,8);g.DrawString("AFTER / 16b - 560 x 220, native size",f,Brushes.White,1144,8);
++   for(int i=0;i<Names.Length;i++){
++    int y=40+i*246;g.DrawString(Names[i]+" / "+Refs[i],f,Brushes.White,8,y);
++    string[] paths={Path.Combine(root,"assets/sprites/fx/cutin_"+Refs[i]+".png"),Path.Combine(dir,"before/cutin_"+Names[i]+".png"),Path.Combine(root,"assets/sprites/fx/cutin_"+Names[i]+".png")};
++    for(int j=0;j<3;j++)using(var im=new Bitmap(paths[j]))g.DrawImageUnscaled(im,8+j*568,y+20);
++   }
++   b.Save(Path.Combine(root,"work/2026-12-01-모션외형/sheet-16b.png"),ImageFormat.Png);
++  }
++ }
++}
+diff --git a/work/2026-12-01-모션외형/preview-16b/Verify16b.cs b/work/2026-12-01-모션외형/preview-16b/Verify16b.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ce21c68823e9809ffb3ac10c7871f431c9c98e4
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/Verify16b.cs
+@@ -0,0 +1,29 @@
++using System;
++using System.IO;
++using System.Drawing;
++using System.Linq;
++using System.Collections.Generic;
++using System.Security.Cryptography;
++public static class Verify16b {
++ public static void Run(string root){
++  var rows=new List<string>();
++  foreach(string n in new[]{"tide","blaze","quake","march","fortress","rite","volley","guardians"}){
++   string path=Path.Combine(root,"assets/sprites/fx/cutin_"+n+".png");
++   using(var b=new Bitmap(path)){
++    var colors=new HashSet<int>();int transparent=0,partial=0,isolated=0;
++    for(int y=0;y<b.Height;y++)for(int x=0;x<b.Width;x++){
++     var c=b.GetPixel(x,y);colors.Add(c.ToArgb());if(c.A==0)transparent++;else if(c.A!=255)partial++;
++     bool match=false;
++     for(int yy=Math.Max(0,y-1);yy<=Math.Min(b.Height-1,y+1);yy++)for(int xx=Math.Max(0,x-1);xx<=Math.Min(b.Width-1,x+1);xx++)if((x!=xx||y!=yy)&&b.GetPixel(xx,yy).ToArgb()==c.ToArgb())match=true;
++     if(!match)isolated++;
++    }
++    if(b.Width!=560||b.Height!=220||colors.Count>24||transparent!=0||partial!=0||isolated!=0)throw new Exception("File constraints failed: "+n);
++    string hash;using(var sha=SHA256.Create())using(var f=File.OpenRead(path)){hash=BitConverter.ToString(sha.ComputeHash(f)).Replace("-","");}
++    rows.Add("{\"name\":\""+n+"\",\"width\":"+b.Width+",\"height\":"+b.Height+",\"colors\":"+colors.Count+",\"transparent_pixels\":"+transparent+",\"partial_alpha_pixels\":"+partial+",\"isolated_8_neighbor_pixels\":"+isolated+",\"sha256\":\""+hash+"\"}");
++   }
++  }
++  string json="["+string.Join(",\n",rows)+"]";
++  File.WriteAllText(Path.Combine(root,"work/2026-12-01-모션외형/preview-16b/verification.json"),json);
++  Console.WriteLine(json);
++ }
++}
+diff --git a/work/2026-12-01-모션외형/preview-16b/generation-manifest.json b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6915655064b71048ac4f0425a9a712f29023b55
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-16b/generation-manifest.json
+@@ -0,0 +1,57 @@
++{
++  "method": "image_gen built-in; one image per asset; fortress regenerated to correct animal muzzle",
++  "common_prompt": "Use case: style-transfer. Redraw the target cut-in banner for KILNBORN, a Korean glazed ceramic figurine pixel-art game. Input images 1,2,3 are the EXACT required style references (water,fire,earth). Image 4 is the edit target: preserve its overall composition, character positions, weapon directions and action. Image 5 is unit identity reference: match headgear, weapons and squat ceramic toy anatomy; ignore magenta placeholder color.\nOutput one edge-to-edge opaque wide 560:220 banner, no borders, no text, no letters, no logos. Match references 1-3: deliberately simple pixel art with thick dark ink outlines, large flat color clusters, 2-3 hard-edged shade steps, at most 24 colors. NO gradients, blur, painterly texture, noise, dithering or tiny engraving. Human soldiers are smooth glazed ceramic dolls, NOT people: face a simple smooth light gray oval, only two short dark line eyes. NO mouth, teeth, beard, moustache, eyebrows, nose, cheek marks or flesh tone, even when shouting. Express energy through tilted bodies and directional streaks. Rounded chunky limbs, one or two crisp glaze highlights on upper left. Simplify garment detail drastically. No human facial anatomy.",
++  "scenes": [
++    [
++      "tide",
++      "Celadon jade glaze. Left rear archer drawing bow; large central spear soldier lunging right; right foreground round-shield soldier crouching forward. Curling towering wave behind, white foam in large clean clusters. Preserve target layering and diagonal spear. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "blaze",
++      "Copper-red cinnabar glaze. Left foreground slinger raising loaded sling overhead, middle hwacha artillery operator behind wooden wheeled rectangular rocket rack, right rear archer pulling bow rightward. Pillars of fire behind. All THREE faces smooth blank gray with two dash eyes. Keep wheeled hwacha clearly identifiable."
++    ],
++    [
++      "quake",
++      "Black-brown glazed armor. Left foreground axe soldier striking ground with broad axe, center shield soldier with round shield, upper right mounted cavalry on ceramic horse surging forward. Sharp large rock spikes burst from lower edge. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "march",
++      "Copper-red cinnabar glaze. Central general holds large red banner to left and extends right arm pointing right; lower left spearman thrusting right; mounted cavalry at right on ceramic horse. Red shockwave and angular speed streaks. All THREE faces smooth blank gray with two dash eyes. No open mouths even during war cry."
++    ],
++    [
++      "fortress",
++      "Black-brown glaze. Large central round-shield soldier lunging toward right. Left a squat haetae ceramic guardian lion statue with single horn, curled mane and chunky paws matching unit reference; right hyeonmu ceramic tortoise statue with snake coiled above shell. Large amber hexagonal light dome behind them. Soldier face smooth blank gray with two dash eyes. Guardian beasts must be rounded ceramic statues, not realistic snarling animals."
++    ],
++    [
++      "rite",
++      "Celadon jade glaze. Left ritual shaman with tall folded cream hat and raised ritual rattle, large center Cheoyong dancer in dark round hat with red knob and flowing sleeves, right dual-sword warrior sweeping two separate swords. Five-color ribbons (red blue yellow white black) arc around them, jade lanterns floating behind. ALL THREE humanoid faces are smooth gray ceramic ovals with only two short dark line eyes; even Cheoyong has NO painted human mask, eyebrows, facial hair, mouth or nose. Preserve dancer's sweeping pose."
++    ],
++    [
++      "volley",
++      "Celadon jade glaze. Far left rear archer pulling small bow, large center master archer/sniper pulls tall bow aiming up-right, lower right slinger winds up loaded sling. Diagonal rain of long arrows sweeps upper background and a large jade wave curls behind. Match sniper's pointed hat from unit sprite rather than human scholar hat. All THREE faces smooth blank gray with two dash eyes."
++    ],
++    [
++      "guardians",
++      "Copper-red cinnabar glazed ceramic guardian statues, four beasts converging on one central ivory-red burst: upper left horned Azure Dragon (blue-gray ceramic face and red glazed body), upper right White Tiger (cream ceramic head, simple dark stripes and red glazed armor), lower left Vermilion Bird with spread red wings and small crest, lower right Black Tortoise with snake coiled up from shell. Keep four quadrants and inward motion from target. Use squat rounded toy statue heads/limbs, broad smooth glaze surfaces with 1-2 highlight strokes, NO human bodies or faces, NO realistic animal musculature, NO intricate scales or fur. Clear silhouette for each of four beasts."
++    ]
++  ],
++  "sources": {
++    "tide": "exec-2ab22566-21ab-4f48-b7db-e4fe86de732d.png",
++    "blaze": "exec-e7fd1dd2-1595-40e7-95ad-220fefdb1e18.png",
++    "quake": "exec-50ca60c0-b9f6-4675-b2f1-69916caa5d76.png",
++    "march": "exec-3995f758-1c55-4186-a703-c983d0eb1ce2.png",
++    "fortress": "exec-c92891fe-e44f-42d2-911e-a63b7c68d0de.png",
++    "rite": "exec-2023ec9b-f14d-48d5-84e0-00583cc19620.png",
++    "volley": "exec-d9465619-0038-4dfb-ac71-0c0a9f0e361b.png",
++    "guardians": "exec-ee378fa2-05c5-4902-ad7f-66e70e677f3e.png"
++  },
++  "generated_directory": "C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97",
++  "references": [
++    "assets/sprites/fx/cutin_water.png",
++    "assets/sprites/fx/cutin_fire.png",
++    "assets/sprites/fx/cutin_earth.png",
++    "preview-16b/unit-reference.png"
++  ],
++  "fortress_final_extra": "Animal haetae must have protruding rounded lion muzzle, animal nose, ears, single horn, spiral mane and paws; only the human soldier gets a blank oval face.",
++  "guardians_final_extra": "Animal statues retain species-specific snouts, muzzles, beaks; never human oval masks."
++}
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[System.IO.File]::WriteAllText((Join-Path (Get-Location) 'work/2026-12-01-모션외형/preview-16b/initial-status.txt'), '')
+git -c core.quotePath=false status --porcelain | Set-Content -LiteralPath 'work/2026-12-01-모션외형/preview-16b/final-status.txt' -Encoding UTF8
+git diff --check
+Get-Content -LiteralPath 'work/2026-12-01-모션외형/preview-16b/final-status.txt'" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 622ms:
+ M assets/sprites/fx/cutin_blaze.png
+ M assets/sprites/fx/cutin_fortress.png
+ M assets/sprites/fx/cutin_guardians.png
+ M assets/sprites/fx/cutin_march.png
+ M assets/sprites/fx/cutin_quake.png
+ M assets/sprites/fx/cutin_rite.png
+ M assets/sprites/fx/cutin_tide.png
+ M assets/sprites/fx/cutin_volley.png
+?? work/2026-12-01-모션외형/handoff-16b.report.md
+?? work/2026-12-01-모션외형/preview-16b/
+?? work/2026-12-01-모션외형/sheet-16b.png
+
+codex
+결과: 통과
+
+바뀐 파일: 컷신 8장, [비교 시트](work/2026-12-01-모션외형/sheet-16b.png), [작업 보고서](work/2026-12-01-모션외형/handoff-16b.report.md).
+
+직접 확인한 것: 모두 560×220, 색 8~15개, 투명·반투명 픽셀 0개. 도자기 얼굴을 1배로 확인했고 기준 그림 3장은 변경하지 않았습니다.
+
+그리는 데 쓴 방법: 기준 그림을 넣어 이미지 생성 후 C#으로 색 제한과 잡티 정리.
+
+못 한 것 / 걱정되는 것: 게임 내 렌더는 미확인입니다. **검사는 통과, 재미·미술 판단은 사용자 몫.**
+tokens used
+96,602
+결과: 통과
+
+바뀐 파일: 컷신 8장, [비교 시트](work/2026-12-01-모션외형/sheet-16b.png), [작업 보고서](work/2026-12-01-모션외형/handoff-16b.report.md).
+
+직접 확인한 것: 모두 560×220, 색 8~15개, 투명·반투명 픽셀 0개. 도자기 얼굴을 1배로 확인했고 기준 그림 3장은 변경하지 않았습니다.
+
+그리는 데 쓴 방법: 기준 그림을 넣어 이미지 생성 후 C#으로 색 제한과 잡티 정리.
+
+못 한 것 / 걱정되는 것: 게임 내 렌더는 미확인입니다. **검사는 통과, 재미·미술 판단은 사용자 몫.**

@@ -1,0 +1,57 @@
+﻿{
+    "method":  "image_gen built-in; 10 generation calls total; one image per asset; fortress regenerated for animal muzzle; guardians regenerated for cinnabar tortoise and snake",
+    "common_prompt":  "Use case: style-transfer. Redraw the target cut-in banner for KILNBORN, a Korean glazed ceramic figurine pixel-art game. Input images 1,2,3 are the EXACT required style references (water,fire,earth). Image 4 is the edit target: preserve its overall composition, character positions, weapon directions and action. Image 5 is unit identity reference: match headgear, weapons and squat ceramic toy anatomy; ignore magenta placeholder color.\nOutput one edge-to-edge opaque wide 560:220 banner, no borders, no text, no letters, no logos. Match references 1-3: deliberately simple pixel art with thick dark ink outlines, large flat color clusters, 2-3 hard-edged shade steps, at most 24 colors. NO gradients, blur, painterly texture, noise, dithering or tiny engraving. Human soldiers are smooth glazed ceramic dolls, NOT people: face a simple smooth light gray oval, only two short dark line eyes. NO mouth, teeth, beard, moustache, eyebrows, nose, cheek marks or flesh tone, even when shouting. Express energy through tilted bodies and directional streaks. Rounded chunky limbs, one or two crisp glaze highlights on upper left. Simplify garment detail drastically. No human facial anatomy.",
+    "scenes":  [
+                   [
+                       "tide",
+                       "Celadon jade glaze. Left rear archer drawing bow; large central spear soldier lunging right; right foreground round-shield soldier crouching forward. Curling towering wave behind, white foam in large clean clusters. Preserve target layering and diagonal spear. All THREE faces smooth blank gray with two dash eyes."
+                   ],
+                   [
+                       "blaze",
+                       "Copper-red cinnabar glaze. Left foreground slinger raising loaded sling overhead, middle hwacha artillery operator behind wooden wheeled rectangular rocket rack, right rear archer pulling bow rightward. Pillars of fire behind. All THREE faces smooth blank gray with two dash eyes. Keep wheeled hwacha clearly identifiable."
+                   ],
+                   [
+                       "quake",
+                       "Black-brown glazed armor. Left foreground axe soldier striking ground with broad axe, center shield soldier with round shield, upper right mounted cavalry on ceramic horse surging forward. Sharp large rock spikes burst from lower edge. All THREE faces smooth blank gray with two dash eyes."
+                   ],
+                   [
+                       "march",
+                       "Copper-red cinnabar glaze. Central general holds large red banner to left and extends right arm pointing right; lower left spearman thrusting right; mounted cavalry at right on ceramic horse. Red shockwave and angular speed streaks. All THREE faces smooth blank gray with two dash eyes. No open mouths even during war cry."
+                   ],
+                   [
+                       "fortress",
+                       "Black-brown glaze. Large central round-shield soldier lunging toward right. Left a squat haetae ceramic guardian lion statue with single horn, curled mane and chunky paws matching unit reference; right hyeonmu ceramic tortoise statue with snake coiled above shell. Large amber hexagonal light dome behind them. Soldier face smooth blank gray with two dash eyes. Guardian beasts must be rounded ceramic statues, not realistic snarling animals."
+                   ],
+                   [
+                       "rite",
+                       "Celadon jade glaze. Left ritual shaman with tall folded cream hat and raised ritual rattle, large center Cheoyong dancer in dark round hat with red knob and flowing sleeves, right dual-sword warrior sweeping two separate swords. Five-color ribbons (red blue yellow white black) arc around them, jade lanterns floating behind. ALL THREE humanoid faces are smooth gray ceramic ovals with only two short dark line eyes; even Cheoyong has NO painted human mask, eyebrows, facial hair, mouth or nose. Preserve dancer\u0027s sweeping pose."
+                   ],
+                   [
+                       "volley",
+                       "Celadon jade glaze. Far left rear archer pulling small bow, large center master archer/sniper pulls tall bow aiming up-right, lower right slinger winds up loaded sling. Diagonal rain of long arrows sweeps upper background and a large jade wave curls behind. Match sniper\u0027s pointed hat from unit sprite rather than human scholar hat. All THREE faces smooth blank gray with two dash eyes."
+                   ],
+                   [
+                       "guardians",
+                       "Copper-red cinnabar glazed ceramic guardian statues, four beasts converging on one central ivory-red burst: upper left horned Azure Dragon (blue-gray ceramic face and red glazed body), upper right White Tiger (cream ceramic head, simple dark stripes and red glazed armor), lower left Vermilion Bird with spread red wings and small crest, lower right Black Tortoise with snake coiled up from shell. Keep four quadrants and inward motion from target. Use squat rounded toy statue heads/limbs, broad smooth glaze surfaces with 1-2 highlight strokes, NO human bodies or faces, NO realistic animal musculature, NO intricate scales or fur. Clear silhouette for each of four beasts."
+                   ]
+               ],
+    "sources":  {
+                    "tide":  "exec-2ab22566-21ab-4f48-b7db-e4fe86de732d.png",
+                    "blaze":  "exec-e7fd1dd2-1595-40e7-95ad-220fefdb1e18.png",
+                    "quake":  "exec-50ca60c0-b9f6-4675-b2f1-69916caa5d76.png",
+                    "march":  "exec-3995f758-1c55-4186-a703-c983d0eb1ce2.png",
+                    "fortress":  "exec-c92891fe-e44f-42d2-911e-a63b7c68d0de.png",
+                    "rite":  "exec-2023ec9b-f14d-48d5-84e0-00583cc19620.png",
+                    "volley":  "exec-d9465619-0038-4dfb-ac71-0c0a9f0e361b.png",
+                    "guardians":  "exec-f23a7ae1-7c84-4fe3-95af-08893ed25dd2.png"
+                },
+    "generated_directory":  "C:/Users/pc/.codex/generated_images/01a226b2-832f-7b01-9c8a-e3c702618b97",
+    "references":  [
+                       "assets/sprites/fx/cutin_water.png",
+                       "assets/sprites/fx/cutin_fire.png",
+                       "assets/sprites/fx/cutin_earth.png",
+                       "preview-16b/unit-reference.png"
+                   ],
+    "fortress_final_extra":  "Animal haetae must have protruding rounded lion muzzle, animal nose, ears, single horn, spiral mane and paws; only the human soldier gets a blank oval face.",
+    "guardians_final_extra":  "Animal statues retain species-specific snouts, muzzles, beaks; never human oval masks. Final revision gives tortoise shell and snake copper-red cinnabar glaze, preserving the four-quadrant composition."
+}

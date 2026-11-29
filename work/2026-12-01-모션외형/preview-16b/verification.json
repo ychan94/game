@@ -1,0 +1,8 @@
+[{"name":"tide","width":560,"height":220,"colors":10,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"E1D1B619C8EB5DA8F398988508E7606CD7BB6878AB320F49A8791807791BAE00"},
+{"name":"blaze","width":560,"height":220,"colors":12,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"B977F589756436238CD103ED7FCA55100AEF22D93E2BB48AC50460F203E86051"},
+{"name":"quake","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"258F7B842C51333A01D788F41114AF641274E11CC627762F43314AB7DC6B6C8B"},
+{"name":"march","width":560,"height":220,"colors":10,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"9D66147D9BFEBDAAEE43EBF1E83BE47CF5A76C4A34785DCD0069007972B37C2E"},
+{"name":"fortress","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"3731A886A1FE4E80C621EFF7145AE7615CF3FEA11E5D57D7B53060553A208F8F"},
+{"name":"rite","width":560,"height":220,"colors":15,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"40C0AC3A72368AB65724609CE2FBA625F8A0D246636B921E282B9EF75EDEB636"},
+{"name":"volley","width":560,"height":220,"colors":8,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"AAF002214160D59F16C2EB99AD99C0212528B3DD9CBDF6B1A20A44BE0C0642AE"},
+{"name":"guardians","width":560,"height":220,"colors":11,"transparent_pixels":0,"partial_alpha_pixels":0,"isolated_8_neighbor_pixels":0,"sha256":"D4FBEC0E8F4ADBAB45E3CE5C31BBDA1CFCE29CFCCC56F81AB5BA9C8700E00414"}]

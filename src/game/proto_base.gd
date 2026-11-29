@@ -1511,6 +1511,19 @@ func draw_sheet_frame(tx: Texture2D, frame: int, base: Vector2, pos: Vector2, sc
 	draw_set_transform(base)
 
 
+## ★3·★4·★5 병사 발밑에 도는 별 기운 (fx/star_aura_N.png, 8칸 반복) — 2026-12-01 지시서 16
+func _draw_star_aura(u, p: Vector2) -> void:
+	if u.star < 3:
+		return
+	var tx := tex("fx/star_aura_%d" % mini(5, u.star))
+	if tx == null:
+		return
+	var fs: float = tx.get_height()
+	var f: int = int((t + u.id * 5) / 6) % maxi(1, int(tx.get_width() / fs))
+	var sz := Vector2(fs, fs) * 0.62
+	draw_texture_rect_region(tx, Rect2(p + Vector2(-sz.x / 2.0, SHEET_FOOT - sz.y * 0.78), sz), Rect2(f * fs, 0, fs, fs), Color(1, 1, 1, 0.9))
+
+
 ## 제 모양 그림이 있나 (있으면 소품을 덧그리지 않는다)
 func has_own_sprite(role: String, element: String) -> bool:
 	return tex(("kiln/soldier_%s_%s" if view_style == "kiln" else "nest/creature_%s_%s") % [role, element]) != null \
@@ -1837,7 +1850,7 @@ func _skill_fx(e: Dictionary) -> void:
 		hitstop = maxi(hitstop, 2 + (star - 4) * 2)
 		burst(p + FIELD_OFFSET + Vector2(0, -12), scol, 16 + star * 4, 3.5, 2.5)
 	if star >= 5:
-		play_fx("star_aura_5", p, 1.2, true)
+		play_fx("star_aura_5", p, 1.2, false)
 		for i in 12:
 			ult_parts.append({"pos": p + Vector2(0, -12), "vel": Vector2.from_angle(i * TAU / 12.0) * 3.5, "t": 0, "life": 22, "size": 6.0, "color": Color(1.0, 0.85, 0.35), "shape": "glow", "grav": 0.0})
 	start_attack_motion(e["unit"], role, (targets[0] - p) if not targets.is_empty() else Vector2.RIGHT)
@@ -1911,7 +1924,7 @@ func hit_impact(e: Dictionary, d: Vector2) -> void:
 	if tag == "skill":
 		power *= 1.0 + 0.15 * (star - 1)
 	var pos: Vector2 = e["pos"] + Vector2(0, -10)
-	if not play_fx("hit_" + kind, pos, 0.8 * power, true, d.x < 0.0):
+	if not play_fx("hit_" + kind, pos, 0.8 * power, false, d.x < 0.0):   # 테두리 있는 픽셀 그림 → 보통 섞기 (더하면 하얗게 뭉개진다)
 		hitfx.append({"pos": pos, "kind": kind, "t": 0, "life": 12 if kind != "blunt" else 14, "power": power, "dir": d if d != Vector2.ZERO else Vector2.RIGHT, "rot": randf_range(-0.5, 0.5)})
 	_element_hit_fx(e["pos"], el if kind in ["fire", "water", "earth"] else "", d, power > 1.2)
 	var sp := pos + FIELD_OFFSET
@@ -2054,7 +2067,7 @@ func _ult_spawn(x: float) -> void:
 				ult_parts.append({"pos": Vector2(x, randf_range(0, 260)), "vel": Vector2(randf_range(1.0, 3.0), -randf_range(0.5, 2.5)), "t": 0, "life": 30,
 					"size": randf_range(5.0, 10.0), "color": [Color(0.4, 0.8, 1.0), Color(1, 1, 1), Color(1.0, 0.4, 0.2), Color(0.3, 0.9, 0.7)][randi() % 4], "shape": "glow", "grav": 0.0})
 	if fx_frames("combo_" + ult["id"]) > 0 and tt % 18 == 0:
-		play_fx("combo_" + ult["id"], Vector2(x, 130), 1.6, true)
+		play_fx("combo_" + ult["id"], Vector2(x, 130), 1.6, false)
 
 
 func _ult_finish() -> void:
@@ -2570,6 +2583,7 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 	var mo := _motion(u, sheet != "")
 	var p: Vector2 = u.pos + mo["off"]
 	var sname := soldier_sprite(u.kind, u.element)
+	_draw_star_aura(u, p)
 	if sheet != "":
 		var gtx := glazed_sheet(sheet, u.element)
 		draw_sheet_frame(gtx, sheet_frame(_mv(u.id), u.id), base, p, 64.0 / gtx.get_height(), 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else tier_tint(u.tier), 0.0, mo["flip"])

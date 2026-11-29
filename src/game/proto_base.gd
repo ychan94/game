@@ -936,7 +936,12 @@ func step_battle() -> void:
 				for u in battle.units:
 					if u.team == "ally" and u.alive and (cr.has(u.kind) if not cr.is_empty() else u.element == e["element"]) and who.size() < 5:
 						who.append(soldier_sprite(u.kind, u.element))
-				cutin = {"element": e["element"], "name": e["name"], "count": e["count"], "who": who, "t": 0, "life": CUTIN_LEN, "combo": e.get("combo", "")}
+				# 실제로 이 기술을 쓴 병사 종류 (컷신 아래 이름 · 사신 강림은 있는 신수만 그린다)
+				var roles_in: Array = []
+				for r2 in (cr if not cr.is_empty() else []):
+					if battle.units.any(func(o): return o.alive and o.team == "ally" and o.kind == r2):
+						roles_in.append(r2)
+				cutin = {"element": e["element"], "name": e["name"], "count": e["count"], "who": who, "t": 0, "life": CUTIN_LEN, "combo": e.get("combo", ""), "roles": roles_in}
 				start_ult(e.get("combo", ""), e["element"])
 				hitstop = maxi(hitstop, CUTIN_LEN)
 				shake = maxf(shake, 4.0)
@@ -1776,7 +1781,26 @@ func _draw_cutin(ci: CanvasItem) -> void:
 	var art := tex("fx/cutin_" + cutin.get("combo", "")) if cutin.get("combo", "") != "" else null
 	if art == null:
 		art = tex("fx/cutin_" + cutin["element"])
-	if art != null:
+	var panels := _cutin_panels()
+	if not panels.is_empty():
+		# 사신 강림: 실제로 싸운 신수만 — 신수 한 마리씩 그린 반쪽 컷신을 나란히 (fx/cutin_guardian_<신수>.png)
+		var slide2: float = (1.0 - pow(1.0 - inn, 3.0))
+		var zoom2: float = 1.0 + 0.06 * cutin["t"] / cutin["life"]
+		ci.draw_set_transform(Vector2(320 + (1.0 - slide2) * 700.0, 196), -0.08, Vector2(zoom2, zoom2))
+		var full := Vector2(560, 220)
+		ci.draw_rect(Rect2(-full / 2.0 - Vector2(4, 4), full + Vector2(8, 8)), Color(1, 0.95, 0.8, a))
+		var pw: float = full.x / panels.size()
+		for i in panels.size():
+			var ptx: Texture2D = panels[i]
+			var psz: Vector2 = ptx.get_size()
+			var sw: float = minf(psz.x, psz.y * pw / full.y)   # 칸 비율에 맞게 가운데를 잘라 쓴다
+			var src := Rect2((psz.x - sw) / 2.0, 0, sw, psz.y)
+			ci.draw_texture_rect_region(ptx, Rect2(-full.x / 2.0 + i * pw, -full.y / 2.0, pw, full.y), src, Color(1, 1, 1, a))
+			if i > 0:
+				var x0: float = -full.x / 2.0 + i * pw
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 - 3, -full.y / 2.0), Vector2(x0 + 9, -full.y / 2.0), Vector2(x0 + 3, full.y / 2.0), Vector2(x0 - 9, full.y / 2.0)]), Color(1, 0.95, 0.8, a))
+		ci.draw_set_transform(Vector2.ZERO)
+	elif art != null:
 		# Codex 일러스트: 기울어진 넓은 칸에 천천히 다가가며 (켄 번스)
 		var slide: float = (1.0 - pow(1.0 - inn, 3.0))
 		var zoom: float = 1.0 + 0.06 * cutin["t"] / cutin["life"]
@@ -1820,9 +1844,28 @@ func _draw_cutin(ci: CanvasItem) -> void:
 		for oo in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2), Vector2(2, 3)]:
 			ci.draw_string(font_bold, tp + oo, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(0, 0, 0, a))
 		ci.draw_string(font_bold, tp, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(col.lightened(0.6).r, col.lightened(0.6).g, col.lightened(0.6).b, a * pop))
-		var sub := "%d명 합동 기술" % cutin["count"]
+		var rn: Array = cutin.get("roles", []).map(func(r3): return PD.ROLE_NAME_KILN.get(r3, r3))
+		var sub: String = (" · ".join(rn) + " 합동 기술") if not rn.is_empty() else "%d명 합동 기술" % cutin["count"]
 		var w2: float = font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		ci.draw_string(font, Vector2(320.0 - w2 / 2.0, 366.0).round(), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a * pop))
+
+
+## 사신 강림 컷신 칸: 실제 싸운 신수가 2~3마리이고 그 신수 그림이 다 있으면 [텍스처..], 아니면 [] (그때는 넷이 다 나오는 그림)
+const GUARDIANS := ["dragon", "baekho", "jujak", "hyeonmu"]
+
+func _cutin_panels() -> Array:
+	if cutin.get("combo", "") != "guardians":
+		return []
+	var present: Array = GUARDIANS.filter(func(g): return cutin.get("roles", []).has(g))
+	if present.size() < 2 or present.size() >= 4:
+		return []
+	var out: Array = []
+	for g in present:
+		var tx := tex("fx/cutin_guardian_" + g)
+		if tx == null:
+			return []
+		out.append(tx)
+	return out
 
 
 ## 스킬 연출: 이름이 떠오르고, 역할마다 다른 빛·입자

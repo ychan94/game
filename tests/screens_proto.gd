@@ -266,10 +266,13 @@ func _all() -> void:
 			for u in k.battle.units:
 				if u.team == "ally" and u.element == "fire" and who.size() < 5:
 					who.append(k.soldier_sprite(u.kind, u.element))
-			k.cutin = {"element": "fire", "name": "화염 파도", "count": who.size(), "who": who, "t": 0, "life": k.CUTIN_LEN}
+			k.cutin = {"element": "fire", "name": "화염 폭풍", "count": 3, "who": who, "t": 0, "life": k.CUTIN_LEN, "combo": "blaze", "roles": ["slinger", "cannon", "archer"]}
 			k.hitstop = k.CUTIN_LEN
 			await _frames(40)
 			await _snap("p06d_kiln_cutin")
+			k.cutin = {"element": "fire", "name": "사신 강림", "count": 2, "who": who, "t": 0, "life": k.CUTIN_LEN, "combo": "guardians", "roles": ["dragon", "jujak"]}
+			await _frames(40)
+			await _snap("p06d2_cutin_guardians")
 		if k.battle.pending == "draft" and not got_draft:
 			# 전술 뽑기 화면 (한 번 찍고 첫 카드)
 			got_draft = true

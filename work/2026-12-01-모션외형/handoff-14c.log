@@ -1,0 +1,1764 @@
+OpenAI Codex v0.172.0
+--------
+workdir: C:\Users\pc\Documents\game
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a225e6-c25c-7e41-b3b6-f06aebaefbf3
+--------
+user
+지시서 work/2026-12-01-모션외형/handoff-14.md 의 후속 작업이다. AGENTS.md, work/2026-12-01-모션외형/sheet-spec.md, handoff-14.md 를 먼저 읽어라.
+
+목표 (사용자 결정 그대로): "B candidates (Recommended)" — 디스크에 있는 14번 그림 25장(다른 실행이 만든 것) 대신, 네가 지난번에 남긴 후보 work/2026-12-01-모션외형/preview-14/candidate-<병사>_s<별>.gif 25개를 최종본으로 쓴다.
+
+할 일:
+1. 후보 GIF 마다 12장면을 4배(256×256)에서 1배(64×64)로 정확히 되돌려(가장 가까운 점, 4×4 칸 안이 한 색인지 확인) 가로 한 줄로 이어 assets/sprites/unit/<병사>_s<별>.png (768×64, RGBA) 로 저장. 25장 모두 덮어쓴다 (사용자가 허락함). 색·모양을 새로 그리거나 고치지 않는다.
+2. 저장한 25장을 다시 읽어 확인: 768×64 · 12칸 · 빈 칸 없음 · 반투명 0 · 발이 아래에서 4px · 유약은 자홍 열쇠색 4개만 · 색 수(열쇠색 제외) 32 이하 · 후보 GIF 와 점 하나까지 같은지.
+3. 서 있기 첫 칸 유약 %·금 % 를 이 방법으로 재서 표로: 불투명 점(알파>0) 가운데 HSV 로, 유약 = 채도≥0.35 이고 색상 0.76~0.96, 금 = 유약이 아니면서 색상 0.08~0.17·채도>0.4·밝기>0.55.
+4. work/2026-12-01-모션외형/sheet-14.png 를 새 25장으로 다시 만든다 (줄 = 병사, 칸 = ★1~★5 서 있기 첫 칸, 4배). work/2026-12-01-모션외형/handoff-14.report.md 를 새 결과로 다시 쓴다 (A 대신 B 를 썼다는 것 적기).
+
+고쳐도 되는 범위: assets/sprites/unit/{healer,cannon,twin,general,sniper}_s1~s5.png, work/2026-12-01-모션외형/sheet-14.png, work/2026-12-01-모션외형/handoff-14.report.md, work/2026-12-01-모션외형/preview-14/ 안. 그 밖은 만들거나 고치지 않는다.
+하면 안 되는 일: 범위 밖 수정, 저장소 Python 스크립트 실행, git commit/push, 못 했는데 했다고 보고하기.
+보호 검사: Claude 가 확인함 — 25장은 Codex 가 새로 만든 커밋 안 된 파일이고 PROTECTED.txt 에 없음.
+
+보고 첫 줄: 결과: 통과 | 실패 | 못 돌림. 그다음 바뀐 파일, 직접 확인한 것(위 2·3 의 숫자), 쓴 방법, 못 한 것.
+
+사용자가 덧붙인 확인 (그대로): "반투명 점 0 / 투명 배경이 제대로 빠졌는지 (GIF 투명색이 검정이나 흰색으로 남지 않았는지) / 12칸·768×64·발 아래 4px / 칸마다 줄인 그림을 다시 4배로 키우면 GIF와 똑같은지"
+→ 특히 GIF 의 투명 색 자리는 PNG 에서 알파 0 이어야 한다. 칸 둘레에 검정·흰색 띠나 배경 덩어리가 남으면 실패다.
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+2026-11-29T06:03:31.118647Z ERROR codex_memories_write::phase2: Phase 2 no changes
+codex
+먼저 지시서와 시트 규격을 읽겠습니다. 후보 GIF의 투명도와 4×4 단색 여부를 확인한 뒤, 허용된 파일만 변환하고 저장 결과를 원본과 대조하겠습니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content AGENTS.md; Get-Content 'work/2026-12-01-모션외형/sheet-spec.md'; Get-Content 'work/2026-12-01-모션외형/handoff-14.md'; Get-Content PROTECTED.txt; git status --porcelain" in C:\Users\pc\Documents\game
+ succeeded in 796ms:
+# AGENTS.md
+
+紐⑤뱺 ?먯씠?꾪듃(Claude, Codex ????洹쒖튃? ???뚯씪 ??怨녹뿉留??대떎. CLAUDE.md ?????뚯씪??遺덈윭?ㅺ린留??쒕떎.
+
+## 媛??癒쇱? 吏??寃?
+
+1. **理쒖떊 吏?쒓? ???뚯씪蹂대떎 ?곗꽑?쒕떎.** ?ъ슜?먭? 吏湲???붿뿉????留먯씠 ???뚯씪怨??ㅻⅤ硫??ъ슜?먯쓽 留먯쓣 ?곕Ⅴ怨? 洹??댁슜???꾨옒 "?묒뾽 硫붾え" 洹쒖튃?濡??곷뒗??
+2. **?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪? ??뼱?곗? ?딅뒗??** 怨좎튂湲??꾩뿉 `python3 scripts/protected.py <?뚯씪...>` 濡??뺤씤?쒕떎. 嫄몃━硫?諛붽? ?댁슜???쒖븞留??섍퀬 ?먮?吏 ?딅뒗?? (`PROTECTED.txt`, 留덉?留?而ㅻ컠???ъ슜?먭? ???뚯씪, ?묒뾽 ?쒖옉 ???대? 而ㅻ컠 ????蹂寃쎌씠 ?덈뜕 ?뚯씪)
+   - **Codex????寃?щ? 吏곸젒 ?뚮━吏 ?딅뒗??** Claude媛 吏?쒖꽌瑜??곌린 ?꾩뿉 ?뚮━怨?寃곌낵瑜?吏?쒖꽌???곷뒗?? Codex??吏?쒖꽌??"怨좎퀜???섎뒗 踰붿쐞" 諛뽮낵 `PROTECTED.txt` ???곹엺 ?뚯씪??嫄대뱶由ъ? ?딅뒗 寃껋쑝濡???洹쒖튃??吏?⑤떎.
+3. **?먮룞 寃???듦낵???щ?쨌誘몄닠 ?뱀씤???꾨땲??** ?뚯뒪?맞룸큸쨌痢≪젙???듦낵?대룄 "寃?щ뒗 ?듦낵, ?щ?쨌誘몄닠 ?먮떒? ?ъ슜??紐??대씪怨?留먰븳?? ?ㅼ뒪濡?"?щ컡??, "?덉걯??, "?꾩꽦"?대씪怨?寃곕줎 ?댁? ?딅뒗??
+
+## ?묒뾽 硫붾え
+
+- ?묒뾽留덈떎 ?대뜑瑜?留뚮뱺?? `work/<YYYY-MM-DD>-<?묒뾽?대쫫>/` (洹몃┝ 猷⑦봽??`work/art-<?묒뾽>/`)
+- 洹??덉쓽 `NOTES.md` ???묒뾽 以??덈줈 ?뺥븳 寃껋쓣 **?좎쭨? ?ъ슜??留?洹몃?濡?* ?곷뒗??
+  ```
+  - 2026-11-26 "蹂댁뒪 泥대젰? 吏湲덈낫??2?좊쭔 ??떠 以?
+    ??src/core/data.gd ECHO_HP 議곗젙
+  ```
+- ?묒뾽 ?쒖옉 ??`git status --porcelain` 寃곌낵瑜?NOTES.md ??遺숈뿬 ?붾떎 (?대? ?덈뜕 ?ъ슜??蹂寃쎌쓣 援щ텇?섎젮怨?.
+- ?묒뾽 硫붾え???곸? 寃껋씠 ?щ윭 ?묒뾽??怨꾩냽 ?곗씪 洹쒖튃?대㈃, ?ъ슜?먯뿉寃?臾쇱뼱蹂??????뚯씪濡???릿??
+
+## ??븷 ?섎늻湲?
+
+- **洹몃┝???꾩슂???묒뾽? Codex?먭쾶 ?섍릿??* ??`.claude/skills/codex-handoff/SKILL.md`
+  - 吏?쒖꽌: 癒쇱? ?쎌쓣 寃?/ 紐⑺몴(?ъ슜??留?洹몃?濡? / 怨좎퀜???섎뒗 踰붿쐞 / ?섎㈃ ???섎뒗 ??
+  - Codex 蹂닿퀬 泥?以? `寃곌낵: ?듦낵` | `寃곌낵: ?ㅽ뙣` | `寃곌낵: 紐??뚮┝`
+  - Claude??諛붾??뚯씪쨌蹂댄샇 ?뚯씪쨌寃??룸젋?붾? **吏곸젒 ?ㅼ떆 ?뺤씤???ㅼ뿉留?* 而ㅻ컠?쒕떎.
+- 肄붾뱶쨌?뚯뒪?맞룹륫?뺤? Claude媛 吏곸젒 ?쒕떎.
+- Codex??而ㅻ컠쨌?몄떆?섏? ?딅뒗??
+- Codex??????μ냼??Python ?ㅽ겕由쏀듃(寃??룻뀒?ㅽ듃쨌痢≪젙)瑜??뚮━吏 ?딅뒗?? Windows??Codex ?곌린 紐⑤뱶?먯꽌??Python???????녿떎. 寃?щ뒗 Claude媛 Codex ?묒뾽 ?꾪썑???쒕떎. Codex媛 寃?щ? 紐??뚮┛ 寃껊쭔?쇰줈??`紐??뚮┝`???꾨땲??
+
+## ?꾨줈?앺듃 援ъ“
+
+吏湲? **KILNBORN** ?섎굹 (2026-11-28 ?ъ슜?먭? ?뺥븳 寃뚯엫 ?대쫫. ?덉쟾 ?대쫫 "媛留덉쓽 蹂묒궗" ??肄붾뱶쨌臾몄꽌 二쇱꽍???⑥븘 ?덉쑝硫?媛숈? 寃뚯엫) (2026-11-30 ?ъ슜?? "寃뚯엫? 媛留?蹂묒궗留??섍퀬 ??愿??寃뚯엫? ?놁씠"). ?쒖옉?섎㈃ `src/game/kiln_scene` 泥??붾㈃?쇰줈 諛붾줈 媛꾨떎.
+吏???쒗뿕??**AFTERSELF (媛??** ??蹂대쪟 (`docs/湲고쉷??md`, `src/core/`). Godot 4.7, ?꾩뿉???대젮?ㅻ낫??2D ?쎌? ?꾪듃(???32횞32).
+
+| ?꾩튂 | ?댁슜 |
+|---|---|
+| `src/proto/` | 媛留덉쓽 蹂묒궗 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `battle.gd` ?꾪닾 쨌 `kiln.gd` 媛留?쨌 `kiln_run.gd` ????梨뺥꽣쨌戮묎린쨌?곸젏쨌?꾩쭅) 쨌 `meta.gd` ?꾩닠 媛뺥솕쨌湲곕줉 |
+| `src/core/` | (蹂대쪟) AFTERSELF 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `world.gd` 諛??섎굹???꾪닾 쨌 `run.gd` ?????먮쫫 쨌 `habits.gd` ?듦? 湲곕줉 쨌 `echo.gd` ?댁젣????쨌 `save.gd` ???ъ씠 ???|
+| `src/game/` | ?붾㈃쨌?낅젰. `kiln_scene` 紐⑤뱺 ?붾㈃ 쨌 `proto_base` 怨듯넻 ?곗텧쨌UI 遺??쨌 `pixel_art.gd` ?꾩떆 ?꾪듃 쨌 `launcher` 諛붾줈 kiln ?쇰줈 쨌 `main` (蹂대쪟) AFTERSELF. 洹쒖튃???쎌뼱??洹몃━湲곕쭔 ?쒕떎 |
+| `assets/` | 寃뚯엫???ㅼ뼱媛??洹몃┝쨌湲瑗?(湲瑗? 蹂몃Ц Pretendard 쨌 ?쒕ぉ ?꾪쁽, 紐⑤몢 OFL. 媛덈Т由щ뒗 ?덈퉬). 洹몃┝? `assets/sprites/` ??紐⑸줉 `art/sprite_list.json`, ?ㅻ챸 `docs/洹몃┝-紐⑸줉.md`. ?뚯씪???덉쑝硫?寃뚯엫???곌퀬, ?놁쑝硫??꾪삎?쇰줈 洹몃┛??|
+| `tests/` | Godot ?뚯뒪??(`test_p0.gd`, `test_p1.gd`, `test_boss.gd`), 遊? ?깅뒫 痢≪젙(`bench.gd`), ?ㅽ겕由곗꺑(`screens.gd`) |
+| `art/` | 洹몃┝ 猷⑦봽??湲곗? 洹몃┝쨌湲곗???(寃뚯엫?????ㅼ뼱媛? |
+
+- 洹쒖튃? `src/proto/`(吏湲? 쨌 `src/core/`(蹂대쪟) ?먮쭔 ?대떎. ?붾㈃ 肄붾뱶?먯꽌 洹쒖튃??諛붽씀吏 ?딅뒗??(?뚯뒪?맞룸큸???붾㈃ ?놁씠 洹쒖튃???뚮━湲??뚮Ц).
+- ?섏튂(諛몃윴????`src/proto/data.gd`(吏湲? ??怨녹뿉?쒕쭔 諛붽씔??
+- **洹몃━湲?痢?(HD-2D)**: ?붾㈃? 1280횞800 ?쇰줈 洹몃━怨??ㅽ뻾 以묒뿉 canvas_items 濡?諛붽퓞), ?쎌? 洹몃┝? ?먮졆?섍쾶, 鍮쎛룹븞媛쒕뒗 遺?쒕읇寃? 痢? `bg` 諛붾떏 ??`back` 洹몃┝?먃룸뮮鍮쎛룹븞媛???湲곕낯(罹먮┃?걔톃I) ??`glow` 鍮?媛???쇳빀) ??`front` ???덇컻쨌諛??됯컧쨌鍮꾨꽕??(`src/game/glow_layer.gd`, `proto_base.gd` ??`draw_layer`). ?꾪닾媛 蹂댁씪 ??湲곕낯痢듭? ?붾㈃ ?꾩껜瑜?移좏븯吏 ?딅뒗??(`draw_screen_bg`).
+- **?댄럺???좊땲硫붿씠??*: `assets/sprites/fx/<?대쫫>.png` (?뺤궗媛곹삎 ?λ㈃??媛濡???以? ???덉쑝硫?`play_fx` 濡??ъ깮, ?놁쑝硫?肄붾뱶 ?④낵.
+- **?듭슱?섏? ?딆? ??* (?ъ슜???붿껌): ?덉쟾 援ш컙? 諛섎뱶??蹂댄넻 ?댁긽 쨌 ?뺣쪧? ?붾㈃???レ옄濡?쨌 ?ㅽ뙣?섎㈃ ?뚰렪/議곌컖 쨌 3媛?紐⑥씠硫??뺤젙 蹂댁긽. ??洹쒖튃??源⑤뒗 蹂寃쎌? ?ъ슜?먯뿉寃?癒쇱? 臾삳뒗??
+- `work/`, `reports/`, `docs/`, `scripts/`, `perf/`, `art/` ?먮뒗 `.gdignore` 媛 ?덉뼱 Godot 媛 ?쎌? ?딅뒗??
+
+## ?ㅽ뻾 ?섍꼍
+
+- ??臾몄꽌??`python3` 紐낅졊? Windows?먯꽌 `python3` ?????섎㈃ `python` ?쇰줈 諛붽퓭 ?ㅽ뻾?쒕떎 (媛숈? 寃?.
+- Godot: `scripts/godot_cmd.py` 媛 李얜뒗??(?섍꼍 蹂??`GODOT` ??PATH ??`godot` ??Windows 湲곕낯 ?꾩튂??`*_console.exe`). 紐?李얠쑝硫??섍꼍 蹂??`GODOT` ???ㅽ뻾 ?뚯씪 寃쎈줈瑜??ｋ뒗?? Windows??李??녿뒗 ?ㅽ뻾???꾪빐 `_console.exe` 瑜??대떎.
+- ?붾㈃ ?뺤씤(?ㅽ겕由곗꺑): `godot --path . --script res://tests/screens_proto.gd -- <????대뜑>` (吏???쒗뿕?먯? `screens.gd`) (?붾㈃???덈뒗 ?섍꼍?먯꽌. ?쒕쾭?먯꽌??Xvfb ?꾩슂). ?붾㈃??諛붽씀硫??ㅽ겕由곗꺑??吏곸젒 ?댁뼱 ?뺤씤?쒕떎.
+- Codex??`codex exec` (Codex CLI)濡?遺瑜몃떎. git ??μ냼 ?대뜑 ?덉뿉?쒕쭔 ?ㅽ뻾?쒕떎.
+  ?곌린 ?묒뾽? `--sandbox workspace-write`, ?쎄린留??섎㈃ `--sandbox read-only` (Codex CLI 0.172 湲곗?. `--full-auto` ???놁쓬).
+
+## ?먮룞 ?뚯뒪??
+
+| ?④퀎 | ??| ?꾩튂 |
+|---|---|---|
+| P0 | 源⑥?硫?寃뚯엫?????섎뒗 寃?(?쒖옉쨌?대룞쨌怨듦꺽쨌二쎌쓬?믩찓?꾨━쨌媛숈? ?쒕뱶 媛숈? 寃곌낵) | `tests/test_p0.gd` |
+| P1 | 寃뚯엫 ?꾨컲. 媛留덉쓽 蹂묒궗(媛留??뺣쪧쨌?뚰렪쨌?⑸룞 湲곗닠쨌戮묎린쨌梨뺥꽣쨌?ㅽ궗쨌吏꾩쁺쨌?곸젏쨌洹좏삎) `tests/test_proto.gd` `tests/test_kiln_run.gd` + AFTERSELF `tests/test_p1.gd` | `tests/test_proto.gd`, `tests/test_kiln_run.gd`, `tests/test_p1.gd` |
+| boss | ?댁젣???섍? ?듦?쨌鍮뚮뱶瑜??곕씪 ?섎뒗吏 + 遺꾩꽍?쒕? ?쎈뒗 遊?`reader`)???щ윭 ?댁젣???섏? ?몄? ??源쇰뒗吏쨌嫄몃┛ ?쒓컙쨌?껋? 泥대젰 | `tests/test_boss.gd` ??`reports/boss/` |
+
+```bash
+python3 scripts/test.py              # 諛붾??뚯씪??留욌뒗 ?④퀎留?
+python3 scripts/test.py --dry-run    # 臾댁뾿???뚮┫吏留?
+python3 scripts/test.py --stage all  # ?꾨?
+```
+
+- ?뚯씪 ???④퀎 ?곌껐? `test_map.json`. ???대뜑쨌?뚯씪??留뚮뱾硫??ш린??洹쒖튃??異붽??쒕떎.
+- 寃뚯엫 洹쒖튃(`src/core/*.gd`)??怨좎튂硫?boss ?④퀎媛 媛숈씠 ?덈떎: Claude媛 怨좎튇 吏곹썑(`.claude/hooks/after_edit.py`) + 而ㅻ컠 ??`.githooks/pre-commit`).
+- ?뚯뒪???⑥닔??`test_` 濡??쒖옉?섍퀬, ?앷퉴吏 媛硫?`return true`. ?뺤씤? `check(議곌굔, "?ㅻ챸")`.
+- 遊뉕낵 ?댁젣???섎뒗 媛숈? ?먮뇤(`echo.gd` ??`Brain`)瑜??곌퀬, ?뚮젅?댁뼱 議곗옉(?대룞쨌議곗?쨌怨듦꺽쨌援щⅤ湲?留??몃떎. 寃뚯엫 ?대? 媛믪쓣 吏곸젒 諛붽씀吏 ?딅뒗??
+- ?뚯뒪?몃? ?듦낵?쒗궎?ㅺ퀬 ?뚯뒪?몃굹 遊?湲곗????먯뒯?섍쾶 怨좎튂吏 ?딅뒗?? 怨좎퀜???섎㈃ ?댁쑀瑜??ъ슜?먯뿉寃?癒쇱? 留먰븳??
+
+## ?깅뒫 寃??
+
+議곌굔(??120留덈━ + ?댁젣???? ?쒕뱶 42, 600?꾨젅?? 怨좎젙 ?낅젰)? `tests/bench.gd` 留????곸닔濡?怨좎젙?쒕떎. ?붾㈃ 洹몃━湲곕뒗 鍮쇨퀬 洹쒖튃 怨꾩궛留??곕떎.
+
+1. `python3 perf/bench.py profile` ???⑥닔(?쒖뒪??蹂??꾨젅???쒓컙, 蹂묐ぉ 李얘린
+2. 怨좎튂湲??? `python3 perf/bench.py baseline` ??寃곌낵 吏臾????
+3. 怨좎튇 ?? `python3 perf/bench.py compare` ??諛붽씀湲??꾧낵 寃곌낵媛 媛숈?吏 (?뚭? ?뚯뒪??. ?ㅻⅤ硫??깅뒫 媛쒖꽑?쇰줈 ?몄젙?섏? ?딅뒗??
+4. `python3 perf/bench.py fps --note "臾댁뾿??諛붽엥??` ??FPS ?됯퇏쨌1% ??먯쓣 媛숈? 議곌굔?먯꽌 ?ъ꽌 `perf/records.csv` ???좎쭨? ?④퍡 ?④릿?? 怨좎튂湲??꽷룻썑 ?????곕떎.
+
+- 寃곌낵媛 ?쇰????щ씪?몄빞 ?섎뒗 蹂寃?寃뚯엫 洹쒖튃 蹂寃??대㈃ ?ъ슜?먯뿉寃?留먰븯怨?baseline ???덈줈 ??ν븳 ?댁쑀瑜?NOTES.md ???곷뒗??
+
+## 洹몃┝ 寃??
+
+- Codex媛 洹몃┝???ｌ쑝硫? `python3 scripts/check_sprites.py [--group ?대쫫] [--sheet 鍮꾧탳?쒗듃.png]` ???ш린쨌?щ챸 諛곌꼍쨌????24媛??댄븯)쨌?먮┛ 媛?μ옄由?
+- 洹몃떎???ㅽ겕由곗꺑?쇰줈 寃뚯엫 ?붾㈃?먯꽌 吏곸젒 蹂몃떎. 洹몃┝泥??먮떒? ?ъ슜??紐?
+
+## 洹몃┝ 猷⑦봽
+
+??`.claude/skills/art-loop/SKILL.md`, ?꾧뎄 `scripts/art_loop.py`, 湲곕낯媛?`art/loop_config.json`
+
+- ?뚯감留덈떎 `work/art-<?묒뾽>/round_NN/` ?ㅻ깄??
+- ? ???덈뒗 寃??≫떚, ?딄릿 ??? ?ㅽ겕由쏀듃濡??곕떎.
+- "AI ??? "?곕━ 洹몃┝泥댁? ?댁슱由щ뒗吏"??泥섏쓬 蹂대뒗 寃?좎옄 2紐낆씠 `art/rubric.md` ? `art/references/` 留?蹂닿퀬 梨꾩젏 ???됯퇏
+- ?뚯감 ?곹븳(湲곕낯 6), 2???곗냽 ?먯닔媛 ???ㅻⅤ硫?硫덉텛怨??ъ슜?먯뿉寃?鍮꾧탳 ?쒗듃瑜?蹂댁뿬 以??
+
+## 而ㅻ컠
+
+- 而ㅻ컠 ?꾩뿉 `python3 scripts/test.py` 媛 ?듦낵?댁빞 ?쒕떎 (pre-commit ?낆씠 ?먮룞?쇰줈 ?뚮┝).
+- 泥섏쓬 諛쏆? ??μ냼?쇰㈃ `git config core.hooksPath .githooks` 瑜???踰??ㅽ뻾?쒕떎.
+- 而ㅻ컠 硫붿떆吏??臾댁뾿????諛붽엥?붿?, ?뚮┛ 寃?ъ? 寃곌낵瑜??곷뒗??
+# ?吏곸엫 ?쒗듃 怨듯넻 洹쒓꺽 (吏?쒖꽌 12~16???④퍡 ?곕Ⅸ??
+
+## ????= ??以?12移?(?쇱そ遺??
+| 移?| ?숈옉 | ?ㅻ챸 |
+|---|---|---|
+| 0?? | ???덇린 | ???щ벏 ?꾩＜ ?묎쾶 (紐명넻 1px ?ㅻⅤ?대┝, ?룹옄?승룹닠 1px) |
+| 2?? | **嫄룰린 6移?* | 吏꾩쭨 嫄몄쓬: ?ㅻ━媛 踰덇컝???욌뮘濡?(?묒큺 ???대젮?됱쓬 ??吏?섍컧 ???ㅼ뼱?щ┝ 횞2). ?붋룸Т湲곕룄 諛섎?濡??붾뱾由? ??諛?吏먯듅? ??諛?嫄몄쓬 ?쒖꽌, ?섎뒗 寃?二쇱옉쨌泥?！)? ?좉갗吏벬룸じ 臾쇨껐, 諛뷀??붿감)??諛뷀닿? 援щⅤ怨?蹂묒궗媛 誘쇰떎 |
+| 8??0 | 怨듦꺽 3移?| 以鍮??ㅻ줈 ?밴?) ???뚮┝(媛??硫由?六쀬쓬, ?숈옉?? ???뚯븘?? 臾닿린留덈떎 ?ㅻⅤ寃? 李?李뚮Ⅴ湲? ?꾨겮=?대젮李띻린, ???쒖쐞 ?밴린怨??볤린, 臾대떦=諛⑹슱 ?붾뱾湲? ?붿감=遺?肉쒓린 |
+| 11 | 留욎쓬 | ?ㅻ줈 ?李?(紐?2px ?ㅻ줈 湲곗슱怨???吏덈걟) |
+
+- 移??ш린: 蹂묒궗쨌?묒? ?꾧묠鍮?**64횞64**, ??寃??⑹튂쨌嫄곗씤쨌???5醫? **96횞96**. 洹몃┝ ?ш린 = (移?횞 12) 횞 移?(?? 768횞64)
+- 諛??꾩튂: 紐⑤뱺 移몄뿉??**?꾨옒?먯꽌 4px ??*??諛쒖씠 ?용뒗??(嫄몄쓣 ???ㅻ┛ 諛쒕쭔 ?꾨줈). 媛濡쒕줈??移?媛?대뜲
+- 移몃쭏??紐명넻 ?꾩튂媛 ?붾뱾由ъ? ?딄쾶 (嫄룰린?먯꽌 紐몄씠 移?諛뽰쑝濡?誘몃걚?ъ?吏 ?딄쾶, ?쒖옄由?嫄몄쓬)
+- 蹂묒궗??**?ㅻⅨ履?*, ?꾧묠鍮꾨뒗 **?쇱そ**??蹂몃떎
+- ?щ챸 諛곌꼍, ?멸낸??癒밴컝??1px, 鍮쏆? ?쇱そ ????諛⑺뼢, ???μ뿉 ??32媛??댄븯 (?좎빟 ?댁뇿???쒖쇅)
+- ?쎌? ?꾪듃: ?먮┝쨌?덊떚?먯씪由ъ뼱???놁쓬. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔 蹂닿퀬??臾댁뾿?몄? ??寃?
+
+## ?좎빟 ?댁뇿??(蹂묒궗留?
+蹂묒궗 紐몄쓽 **?좎빟 遺遺?*(?력룸じ?돠룻닾援ъ쓽 ?좎빟)? ?꾨옒 ?먰솉??4?⑥쑝濡쒕쭔 移좏븳?? 寃뚯엫???좎빟(臾?泥?옄 / 遺?吏꾩궗 / ???묒쑀)??留욎떠 諛붽퓭 移좏븳??
+- 媛???대몢? `#4a0f42` 쨌 ?대몢? `#8a1a7a` 쨌 諛앹쓬 `#c62aa8` 쨌 媛??諛앹쓬(愿묓깮) `#f27ae0`
+- ?좎빟???꾨땶 怨??쇨뎬???뚯깋 ?꾩옄湲? ??臾닿린, ?섎Т, ?? 湲??μ떇, ??? 洹??щ즺 ?됱쑝濡?
+- ?먰솉 怨꾩뿴 ?됱쓣 ?좎빟 留먭퀬 ?ㅻⅨ ???곗? ?딅뒗??(寃뚯엫??諛붽퓭 移좏빐 踰꾨┛??
+
+## 蹂?1~5 ?명삎 (蹂묒궗留덈떎 5?? 蹂꾩씠 ?ㅻ??섎줉 ?뺤떎???щ씪 蹂댁씠寃?
+| 蹂?| ?④퀎 | ?뷀빐吏??寃?|
+|---|---|---|
+| ?? | 媛?援ъ슫 ?명삎 | ?⑥닚??臾닿린, 留⑤㉧由??먮뒗 泥??먭굔, ?좎빟 ?뉕쾶(紐??쇰?留?, 諛쏆묠 ?묎쾶 |
+| ?? | ?⑤젴 | 紐??꾩껜 ?좎빟, ?ш뎄쨌紐⑥옄, 臾닿린 ?먯옟???μ떇, ?덈━??|
+| ?? | ?뺤삁 | ?닿묠쨌媛??媛묒샆 ?? 臾닿린媛 ?ш퀬 ?뺢탳, 留ㅻ벊 ?μ떇쨌??|
+| ?? | 紐낆옣 | 留앺넗쨌源껊컻쨌???μ떇, 媛묒샆 媛?μ옄由?援щ━ ?? 臾닿린???좎빟 臾대뒳 |
+| ?? | ?꾩꽕 | 湲??댁쓬(湲댁툩湲? 湲덈튆 洹좎뿴?좎씠 紐몄뿉 ?먮쫫, ?뺢????ш뎄쨌?꾧킅 怨좊━, 臾닿린 ?앹씠 鍮쏅궓 (湲덉깋? ?? ?먮쭔) |
+- **?좎빟쨌湲?鍮꾩쑉 (2026-12-01 13踰??뺤씤 ???뷀븿):** 寃뚯엫? ?좎빟 遺遺꾩쓣 泥?옄쨌吏꾩궗쨌?묒쑀濡?諛붽퓭 移좏빐 ?좎빟??援щ텇?쒕떎. 洹몃옒??
+  - **?? ???좎빟??紐몄쓽 25% ?댁긽** (?뚯깋 留??숇쭔?쇰줈 ?먯? ?딅뒗?????뗭씠 ?묎컳??蹂댁씤??
+  - **?? ???좎빟 30% ?댁긽, 湲?12% ?댄븯.** 湲덉? 愿쨌?꾧킅 怨좊━쨌?뚮몢由?룰릿痢좉린 媛???졖룸Т湲??앹뿉留? 紐명넻쨌????硫댁? ?좎빟?쇰줈 ?④릿??
+- 媛숈? 蹂묒궗??5?μ? **媛숈? ?쇨뎬쨌媛숈? 泥댄삎쨌媛숈? 臾닿린 醫낅쪟** (而ㅼ?怨??붾젮?댁쭏 肉??ㅻⅨ 蹂묒궗濡?蹂댁씠硫????쒕떎)
+- 蹂꾩씠 ?ㅻ??섎줉 ?ㅻ（?ｌ씠 議곌툑??而ㅼ쭊??(?? 紐??믪씠 ??40px ???? ??52px, 64移???
+
+## 蹂묒궗留덈떎 諛섎뱶??蹂댁뿬????寃?(?대쫫 ?ｊ퀬 "留욌꽕" ??留뚰겮)
+| ??븷 | ?대쫫 | ?쒕늿??蹂댁씪 寃?|
+|---|---|---|
+| spear | 李쎈퀝 | 紐몃낫??湲?李?1.5諛?, ?꾨┰(踰숆굅吏 紐⑥옄), ??諛??욎쑝濡??대? ?먯꽭 |
+| archer | 沅곸닔 | 諛섎떖泥섎읆 ??媛곴턿, ?????붿궡?듦낵 源? ??伊???|
+| shield | 諛⑺뙣蹂?| 紐몄쓣 嫄곗쓽 媛由щ뒗 ???κ렐 諛⑺뙣(?깊뙣) + 吏㏃? 移? ?볤퀬 ??? 紐?|
+| axe | ?꾨겮蹂?| ?묒넀 ???꾨겮(?좎씠 癒몃━留???, 援듭? ?? ?ㅻ?吏?紐?|
+| cavalry | 湲곕쭏蹂?| ?꾩옄湲?留먯뿉 ??湲곕퀝 (留??ы븿 媛濡쒕줈 源), 留?媛덇린, 湲곕퀝 李?|
+| slinger | ?ъ꽍蹂?| 癒몃━ ?꾨줈 ?뚮━??臾대┸留???+ ??, ?덈━ ?뚯＜癒몃땲 |
+| healer | 臾대떦 | ?볦? ?뚮ℓ 臾대났(?됰룞 ?뚮ℓ ??, 諛⑹슱怨?遺梨? 怨좉퉼 |
+| cannon | ?붿감 | 諛뷀??щ┛ ?붿감(?좉린??諛쒖궗?, 援щ찉 ?щ윭 媛? + ?ㅼ뿉??誘몃뒗 蹂묒궗 |
+| twin | ?띻?臾댁궗 | ?묒넀??移????먮（, ??퀬 ?좊졄???먯꽭, 癒몃━??|
+| general | ?μ닔 | ?먯젙媛?媛묒샆, ?ш뎄 ??遺됱? ?곷え(源껎꽭 ??, 吏?섍? |
+| sniper | ?좉턿 | ?ㅻ쭔 ???κ턿, ?먭굔 留앺넗, ?쒖そ ??媛먭퀬 議곗? |
+| haetae | ?댁튂 | ?몃퓭쨌怨깆뒳 媛덇린???ъ옄 媛숈? ?좎닔(??諛?, ?꾩옄湲??앹긽 ?먮굦 |
+| cheoyong | 泥섏슜 | ?ш퀬 ?κ렐 泥섏슜???쇨뎬, ?щえ??苑??μ떇, ?볦? ?뚮ℓ濡?異ㅼ텛???먯꽭 |
+| dragon | 泥?！ | 紐몄씠 湲??숈뼇 ?? ?ъ뒾肉붋룹닔?? 諛쒗넲 ?? 援щ쫫 |
+| baekho | 諛깊샇 | 以꾨Т???몃옉????諛?, ???욌컻 |
+| jujak | 二쇱옉 | 湲?瑗щ━ 源껋씠 ?섏뼱吏?遺덉깉, ?쇱튇 ?좉컻 |
+| hyeonmu | ?꾨Т | ?깅뵳吏 ??嫄곕턿 + 紐몄뿉 媛먭릿 諭 |
+
+## ?꾧묠鍮?(?좎빟 ?놁쓬, ?먮옒 ??
+湲곗〈 洹몃┝(`assets/sprites/enemy/<醫낅쪟>.png`)???붿옄?맞룹깋??吏?ㅺ퀬 ?吏곸엫留??뷀븳?? 癒밸튆 ?⑥깋쨌?뚯껌??+ ?몃? ??(吏꾩궗 鍮④컯 湲덉?).
+# Codex ?묒뾽 吏?쒖꽌 ??蹂묒궗 5醫??ш?쨌?곸썒) 횞 蹂?5 ?吏곸엫 ?쒗듃
+
+- ?좎쭨: 2026-12-01
+- ?묒뾽 ?대뜑: work/2026-12-01-紐⑥뀡?명삎/
+- 吏?쒖꽌 踰덊샇: 14
+
+## 癒쇱? ?쎌쓣 寃?
+1. AGENTS.md
+2. art/references/ ???뺥븳 洹몃┝泥?
+3. **work/2026-12-01-紐⑥뀡?명삎/sheet-spec.md ???吏곸엫 ?쒗듃 怨듯넻 洹쒓꺽 (移??쒖꽌쨌?ш린쨌?좎빟 ?댁뇿?됀룸퀎 ?④퀎쨌蹂묒궗蹂??뱀쭠). 諛섎뱶???대?濡?*
+4. work/2026-12-01-紐⑥뀡?명삎/NOTES.md ???ъ슜??留?
+5. work/2026-11-30-UI洹몃┝/handoff-08.md ??"AI ???놁븷湲? 10媛吏 ???ш린?쒕룄 ?묎컳??吏?⑤떎
+6. 吏湲?洹몃┝: `assets/sprites/kiln/soldier_*.png` (蹂묒궗 32횞32 ????, `assets/sprites/enemy/*.png` (?꾧묠鍮?
+
+## 紐⑺몴 (?ъ슜??留?洹몃?濡?
+> "蹂묒궗???꾧묠鍮꾨뱾??洹몃┝洹몃젮吏??곹깭 洹몃?濡??붾떎媛붾떎 ?吏곸엫?쇰줈 嫄몄뼱?ㅻ뒗 嫄??쒗쁽?대??붾씪怨? 洹몃젃寃??섎㈃ ???? ?뺤떎?섍쾶 嫄룸뒗 紐⑥뀡???깆옣?섎룄濡?嫄룸뒗 紐⑥뀡?ㅼ쓣 ?뺤떎?섍쾶 留뚮뱾?댁꽌 ?ｌ뼱以?"
+> "蹂묒궗?ㅼ씠 ?뺥솗???대뼸寃??앷릿嫄댁? 援щ텇??????媛꾨떎怨??? ?꾨Т?섎룄 醫 ???뷀뀒?쇳븯寃??명삎???묒뾽?댁쨾????寃?媛숈븘. ?대뼡 蹂묒궗?몄?, ?대뼡 ?좊떅?몄? ?대쫫?ｊ퀬 蹂????뺤떎??留욌꽕 ?앷컖???ㅼ젙?꾨줈 ?붿옄?명빐以? ?꾨???洹몃젃寃??곸슜?댁빞 ??寃?媛숈븘."
+> "蹂꾩씠 ?ㅻ??뚮쭏???명삎??媛숈씠 蹂?댁빞 ?? 洹몃옒??蹂?1媛쒕???蹂?5媛쒓퉴吏 ?꾨? ?명삎???ㅻⅤ?꾨줉 ?붿옄?명빐以?"
+
+?댁꽍(李멸퀬??: 吏湲?蹂묒궗??32횞32 ???μ쓣 ?듯넻 ?湲곕ŉ ??릿?? ?댁젣 64횞64 移?12媛쒖쭨由??吏곸엫 ?쒗듃濡?諛붽씔?? 蹂묒궗留덈떎 蹂?1~5 ?ㅼ꽢 ?? ?좎빟 遺遺꾩? ?먰솉 ?댁뇿?됱쑝濡?移좏빐 寃뚯엫??泥?옄쨌吏꾩궗쨌?묒쑀濡?諛붽퓭 移좏븳??(sheet-spec.md).
+
+## 洹몃━??諛⑸쾿 (?ъ슜?먭? ?뺥븳 寃?
+- [x] ?대?吏 ?앹꽦 ??肄붾뱶濡??ㅻ벉湲?(?ш린 留욎텛湲걔룸같寃??щ챸쨌??以꾩씠湲? ???ъ슜?먭? handoff-01 ?먯꽌 ?뺥븿
+- 移몃쭏???곕줈 ?앹꽦?섏? 留먭퀬, **???숈옉??移몃뱾????踰덉뿉** ?앹꽦?섍굅??泥?移몄쓣 湲곗??쇰줈 ?ㅼ쓬 移몄쓣 怨좎퀜 洹몃젮 **媛숈? ?몃Ъ???吏곸씠??寃?*泥섎읆 蹂댁씠寃??쒕떎 (移몃쭏???쇨뎬쨌?력룻겕湲곌? 諛붾뚮㈃ ?ㅽ뙣)
+- ?ㅻ벉湲? ?붾젅?몃줈 ??媛뺤젣 留욎텛湲? ?명넧????吏?곌린, 移?寃쎄퀎 ?섎뒗 ??吏?곌린, 諛??꾩튂 留욎텛湲??꾨옒?먯꽌 4px), 1諛곕줈 以꾩뿬 ?ㅻ（???뺤씤
+- ?吏곸엫 ?뺤씤?⑹쑝濡?移몄쓣 李⑤?濡??섍린??**GIF 誘몃━蹂닿린**瑜??묒뾽 ?대뜑???④릿??(`work/2026-12-01-紐⑥뀡?명삎/preview-<NN>/<?대쫫>.gif`)
+
+?뺥븳 諛⑸쾿???????놁쑝硫??ㅻⅨ 諛⑸쾿?쇰줈 諛붽씀吏 留먭퀬 `寃곌낵: 紐??뚮┝` ?쇰줈 蹂닿퀬?쒕떎.
+
+## 留뚮뱾 寃?(25?? ??蹂묒궗 5醫?횞 蹂?5
+| ?뚯씪 | ?ш린 | ?댁슜 |
+|---|---|---|
+| `assets/sprites/unit/healer_s1.png` | 768횞64 | 臾대떦 ?? |
+| `assets/sprites/unit/healer_s2.png` | 768횞64 | 臾대떦 ?? |
+| `assets/sprites/unit/healer_s3.png` | 768횞64 | 臾대떦 ?? |
+| `assets/sprites/unit/healer_s4.png` | 768횞64 | 臾대떦 ?? |
+| `assets/sprites/unit/healer_s5.png` | 768횞64 | 臾대떦 ?? |
+| `assets/sprites/unit/cannon_s1.png` | 768횞64 | ?붿감 ?? |
+| `assets/sprites/unit/cannon_s2.png` | 768횞64 | ?붿감 ?? |
+| `assets/sprites/unit/cannon_s3.png` | 768횞64 | ?붿감 ?? |
+| `assets/sprites/unit/cannon_s4.png` | 768횞64 | ?붿감 ?? |
+| `assets/sprites/unit/cannon_s5.png` | 768횞64 | ?붿감 ?? |
+| `assets/sprites/unit/twin_s1.png` | 768횞64 | ?띻?臾댁궗 ?? |
+| `assets/sprites/unit/twin_s2.png` | 768횞64 | ?띻?臾댁궗 ?? |
+| `assets/sprites/unit/twin_s3.png` | 768횞64 | ?띻?臾댁궗 ?? |
+| `assets/sprites/unit/twin_s4.png` | 768횞64 | ?띻?臾댁궗 ?? |
+| `assets/sprites/unit/twin_s5.png` | 768횞64 | ?띻?臾댁궗 ?? |
+| `assets/sprites/unit/general_s1.png` | 768횞64 | ?μ닔 ?? |
+| `assets/sprites/unit/general_s2.png` | 768횞64 | ?μ닔 ?? |
+| `assets/sprites/unit/general_s3.png` | 768횞64 | ?μ닔 ?? |
+| `assets/sprites/unit/general_s4.png` | 768횞64 | ?μ닔 ?? |
+| `assets/sprites/unit/general_s5.png` | 768횞64 | ?μ닔 ?? |
+| `assets/sprites/unit/sniper_s1.png` | 768횞64 | ?좉턿 ?? |
+| `assets/sprites/unit/sniper_s2.png` | 768횞64 | ?좉턿 ?? |
+| `assets/sprites/unit/sniper_s3.png` | 768횞64 | ?좉턿 ?? |
+| `assets/sprites/unit/sniper_s4.png` | 768횞64 | ?좉턿 ?? |
+| `assets/sprites/unit/sniper_s5.png` | 768횞64 | ?좉턿 ?? |
+
+- 媛?蹂묒궗??"?쒕늿??蹂댁씪 寃?怨?蹂??④퀎 ?쒕뒗 sheet-spec.md 瑜??곕Ⅸ??
+- **?좎빟쨌湲?鍮꾩쑉 (13踰?寃곌낵瑜?蹂닿퀬 ?뷀븿):** ?? ???좎빟??紐몄쓽 25% ?댁긽, ?? ???좎빟 30% ?댁긽 쨌 湲?12% ?댄븯 (湲덉? 愿쨌?꾧킅쨌?뚮몢由?룰릿痢좉린 ?졖룸Т湲??앹뿉留?. ??洹몃┛ ?????덇린 泥?移몄쓽 ?좎빟 % 쨌 湲?% 瑜??ъ꽌 蹂닿퀬???곷뒗??
+- ??留뚮뱾硫?????鍮꾧탳 ?쒗듃瑜??④릿?? `work/2026-12-01-紐⑥뀡?명삎/sheet-14.png` ??以?= 蹂묒궗, 移?= ??~?? ??'???덇린 泥?移???4諛곕줈 ?ㅼ썙??(?좎빟 ?댁뇿??洹몃?濡?
+
+## 怨좎퀜???섎뒗 踰붿쐞
+- `assets/sprites/unit/healer_s1.png` ~ `healer_s5.png` (???뚯씪)
+- `assets/sprites/unit/cannon_s1.png` ~ `cannon_s5.png` (???뚯씪)
+- `assets/sprites/unit/twin_s1.png` ~ `twin_s5.png` (???뚯씪)
+- `assets/sprites/unit/general_s1.png` ~ `general_s5.png` (???뚯씪)
+- `assets/sprites/unit/sniper_s1.png` ~ `sniper_s5.png` (???뚯씪)
+- `work/2026-12-01-紐⑥뀡?명삎/preview-14/` (GIF 誘몃━蹂닿린), `work/2026-12-01-紐⑥뀡?명삎/sheet-14.png`, `work/2026-12-01-紐⑥뀡?명삎/handoff-14.report.md`
+
+??紐⑸줉???녿뒗 ?뚯씪? 留뚮뱾嫄곕굹 怨좎튂吏 ?딅뒗??
+
+## 蹂댄샇 寃??寃곌낵 (Claude媛 誘몃━ ?뺤씤??
+- `python3 scripts/protected.py <???뚯씪??` ??嫄몃┛ ?뚯씪 ?놁쓬 (紐⑤몢 ???뚯씪)
+
+## Claude媛 諛쏆? ??????
+1. `git status` ??踰붿쐞 諛?蹂寃??뺤씤
+2. `python3 scripts/check_sprites.py` + 移??샕룻겕湲걔룸컻 ?꾩튂 吏곸젒 ??
+3. 寃뚯엫 ?ㅽ겕由곗꺑?쇰줈 嫄룰린쨌怨듦꺽쨌蹂?5?④퀎 ?뺤씤 (?좎빟 3?됱쑝濡?諛붽퓭 移좏빐吏?붿?)
+4. ?ъ슜?먯뿉寃?蹂댁뿬 二쇨퀬 而ㅻ컠
+
+## ?섎㈃ ???섎뒗 ??
+- 踰붿쐞 諛??뚯씪 ?섏젙쨌??젣 (湲곗〈 `assets/sprites/kiln/*`, `assets/sprites/enemy/<醫낅쪟>.png` ??**怨좎튂吏 ?딅뒗??* ??寃뚯엫?????쒗듃媛 ?놁쓣 ???대떎)
+- 寃뚯엫 肄붾뱶 ?섏젙 (Claude媛 ?대? ?쒗듃瑜??쎄쾶 ???먯뿀??
+- ??μ냼 Python ?ㅽ겕由쏀듃 ?ㅽ뻾, git commit / push, 湲곗? 洹몃┝ ?섏젙, 紐??덈뒗???덈떎怨?蹂닿퀬?섍린
+
+## ?앸굹硫????뺤떇?쇰줈 蹂닿퀬
+```
+寃곌낵: ?듦낵 | ?ㅽ뙣 | 紐??뚮┝
+諛붾??뚯씪:
+- 寃쎈줈 ??臾댁뾿??
+吏곸젒 ?뺤씤??寃? (移??샕룻겕湲걔룸컻 ?꾩튂쨌?щ챸 諛곌꼍쨌???샕텴IF 濡?蹂?嫄몄쓬)
+洹몃━??????諛⑸쾿:
+紐???寃?/ 嫄깆젙?섎뒗 寃?
+```
+# ?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪 / ??뼱?곕㈃ ???섎뒗 ?뚯씪 (??以꾩뿉 ?섎굹, glob 媛??
+# Claude쨌Codex???ш린 ?곹엺 ?뚯씪????뼱?곗? ?딅뒗?? 怨좎퀜???섎㈃ 諛붽? ?댁슜???쒖븞留??쒕떎.
+art/references/*
+art/rubric.md
+ M project.godot
+ M reports/boss/history.csv
+ M "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/NOTES.md"
+?? assets/sprites/unit/
+?? "work/2026-11-28-\353\241\234\352\263\240/render-project/"
+?? "work/2026-11-28-\353\241\234\352\263\240/runtime-user/"
+?? "work/2026-11-28-\355\221\234\354\247\200/render-project/"
+?? "work/2026-11-30-UI\352\267\270\353\246\274/final-run2-backup/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/handoff-13.log"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/handoff-14.log"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/handoff-14.report.md"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/handoff-14c.log"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/preview-12/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/preview-13/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/preview-14/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/sheet-14.png"
+
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 'work/2026-12-01-모션외형/handoff-14.md'; Get-Content -Encoding UTF8 'work/2026-12-01-모션외형/NOTES.md'; Get-ChildItem 'work/2026-12-01-모션외형/preview-14' | Select-Object Name,Length; Get-Command node,magick -ErrorAction SilentlyContinue | Select-Object Name,Source" in C:\Users\pc\Documents\game
+ exited 1 in 3582ms:
+# Codex 작업 지시서 — 병사 5종(희귀·영웅) × 별 5 움직임 시트
+
+- 날짜: 2026-12-01
+- 작업 폴더: work/2026-12-01-모션외형/
+- 지시서 번호: 14
+
+## 먼저 읽을 것
+1. AGENTS.md
+2. art/references/ — 정한 그림체
+3. **work/2026-12-01-모션외형/sheet-spec.md — 움직임 시트 공통 규격 (칸 순서·크기·유약 열쇠색·별 단계·병사별 특징). 반드시 이대로**
+4. work/2026-12-01-모션외형/NOTES.md — 사용자 말
+5. work/2026-11-30-UI그림/handoff-08.md 의 "AI 티 없애기" 10가지 — 여기서도 똑같이 지킨다
+6. 지금 그림: `assets/sprites/kiln/soldier_*.png` (병사 32×32 한 장), `assets/sprites/enemy/*.png` (도깨비)
+
+## 목표 (사용자 말 그대로)
+> "병사랑 도깨비들이 그림그려진 상태 그대로 왔다갔다 움직임으로 걸어오는 걸 표현해뒀더라고. 그렇게 하면 안 되. 확실하게 걷는 모션이 등장하도록 걷는 모션들을 확실하게 만들어서 넣어줘."
+> "병사들이 정확히 어떻게 생긴건지 구분이 잘 안 간다고 해. 아무래도 좀 더 디테일하게 외형을 작업해줘야 할 것 같아. 어떤 병사인지, 어떤 유닛인지 이름듣고 볼 때 확실히 맞네 생각이 들정도로 디자인해줘. 전부다 그렇게 적용해야 할 것 같아."
+> "별이 오를때마다 외형도 같이 변해야 해. 그래서 별 1개부터 별 5개까지 전부 외형이 다르도록 디자인해줘."
+
+해석(참고용): 지금 병사는 32×32 한 장을 통통 튀기며 옮긴다. 이제 64×64 칸 12개짜리 움직임 시트로 바꾼다. 병사마다 별 1~5 다섯 장. 유약 부분은 자홍 열쇠색으로 칠해 게임이 청자·진사·흑유로 바꿔 칠한다 (sheet-spec.md).
+
+## 그리는 방법 (사용자가 정한 것)
+- [x] 이미지 생성 후 코드로 다듬기 (크기 맞추기·배경 투명·색 줄이기) — 사용자가 handoff-01 에서 정함
+- 칸마다 따로 생성하지 말고, **한 동작의 칸들을 한 번에** 생성하거나 첫 칸을 기준으로 다음 칸을 고쳐 그려 **같은 인물이 움직이는 것**처럼 보이게 한다 (칸마다 얼굴·옷·크기가 바뀌면 실패)
+- 다듬기: 팔레트로 색 강제 맞추기, 외톨이 점 지우기, 칸 경계 넘는 점 지우기, 발 위치 맞추기(아래에서 4px), 1배로 줄여 실루엣 확인
+- 움직임 확인용으로 칸을 차례로 넘기는 **GIF 미리보기**를 작업 폴더에 남긴다 (`work/2026-12-01-모션외형/preview-<NN>/<이름>.gif`)
+
+정한 방법을 쓸 수 없으면 다른 방법으로 바꾸지 말고 `결과: 못 돌림` 으로 보고한다.
+
+## 만들 것 (25장) — 병사 5종 × 별 5
+| 파일 | 크기 | 내용 |
+|---|---|---|
+| `assets/sprites/unit/healer_s1.png` | 768×64 | 무당 ★1 |
+| `assets/sprites/unit/healer_s2.png` | 768×64 | 무당 ★2 |
+| `assets/sprites/unit/healer_s3.png` | 768×64 | 무당 ★3 |
+| `assets/sprites/unit/healer_s4.png` | 768×64 | 무당 ★4 |
+| `assets/sprites/unit/healer_s5.png` | 768×64 | 무당 ★5 |
+| `assets/sprites/unit/cannon_s1.png` | 768×64 | 화차 ★1 |
+| `assets/sprites/unit/cannon_s2.png` | 768×64 | 화차 ★2 |
+| `assets/sprites/unit/cannon_s3.png` | 768×64 | 화차 ★3 |
+| `assets/sprites/unit/cannon_s4.png` | 768×64 | 화차 ★4 |
+| `assets/sprites/unit/cannon_s5.png` | 768×64 | 화차 ★5 |
+| `assets/sprites/unit/twin_s1.png` | 768×64 | 쌍검무사 ★1 |
+| `assets/sprites/unit/twin_s2.png` | 768×64 | 쌍검무사 ★2 |
+| `assets/sprites/unit/twin_s3.png` | 768×64 | 쌍검무사 ★3 |
+| `assets/sprites/unit/twin_s4.png` | 768×64 | 쌍검무사 ★4 |
+| `assets/sprites/unit/twin_s5.png` | 768×64 | 쌍검무사 ★5 |
+| `assets/sprites/unit/general_s1.png` | 768×64 | 장수 ★1 |
+| `assets/sprites/unit/general_s2.png` | 768×64 | 장수 ★2 |
+| `assets/sprites/unit/general_s3.png` | 768×64 | 장수 ★3 |
+| `assets/sprites/unit/general_s4.png` | 768×64 | 장수 ★4 |
+| `assets/sprites/unit/general_s5.png` | 768×64 | 장수 ★5 |
+| `assets/sprites/unit/sniper_s1.png` | 768×64 | 신궁 ★1 |
+| `assets/sprites/unit/sniper_s2.png` | 768×64 | 신궁 ★2 |
+| `assets/sprites/unit/sniper_s3.png` | 768×64 | 신궁 ★3 |
+| `assets/sprites/unit/sniper_s4.png` | 768×64 | 신궁 ★4 |
+| `assets/sprites/unit/sniper_s5.png` | 768×64 | 신궁 ★5 |
+
+- 각 병사의 "한눈에 보일 것"과 별 단계 표는 sheet-spec.md 를 따른다
+- **유약·금 비율 (13번 결과를 보고 더함):** ★1 도 유약이 몸의 25% 이상, ★5 는 유약 30% 이상 · 금 12% 이하 (금은 관·후광·테두리·긴츠기 선·무기 끝에만). 다 그린 뒤 서 있기 첫 칸의 유약 % · 금 % 를 재서 보고에 적는다
+- 다 만들면 한 장 비교 시트를 남긴다: `work/2026-12-01-모션외형/sheet-14.png` — 줄 = 병사, 칸 = ★1~★5 의 '서 있기 첫 칸'을 4배로 키워서 (유약 열쇠색 그대로)
+
+## 고쳐도 되는 범위
+- `assets/sprites/unit/healer_s1.png` ~ `healer_s5.png` (새 파일)
+- `assets/sprites/unit/cannon_s1.png` ~ `cannon_s5.png` (새 파일)
+- `assets/sprites/unit/twin_s1.png` ~ `twin_s5.png` (새 파일)
+- `assets/sprites/unit/general_s1.png` ~ `general_s5.png` (새 파일)
+- `assets/sprites/unit/sniper_s1.png` ~ `sniper_s5.png` (새 파일)
+- `work/2026-12-01-모션외형/preview-14/` (GIF 미리보기), `work/2026-12-01-모션외형/sheet-14.png`, `work/2026-12-01-모션외형/handoff-14.report.md`
+
+이 목록에 없는 파일은 만들거나 고치지 않는다.
+
+## 보호 검사 결과 (Claude가 미리 확인함)
+- `python3 scripts/protected.py <위 파일들>` → 걸린 파일 없음 (모두 새 파일)
+
+## Claude가 받은 뒤 할 일
+1. `git status` — 범위 밖 변경 확인
+2. `python3 scripts/check_sprites.py` + 칸 수·크기·발 위치 직접 잼
+3. 게임 스크린샷으로 걷기·공격·별 5단계 확인 (유약 3색으로 바꿔 칠해지는지)
+4. 사용자에게 보여 주고 커밋
+
+## 하면 안 되는 일
+- 범위 밖 파일 수정·삭제 (기존 `assets/sprites/kiln/*`, `assets/sprites/enemy/<종류>.png` 는 **고치지 않는다** — 게임이 새 시트가 없을 때 쓴다)
+- 게임 코드 수정 (Claude가 이미 시트를 읽게 해 두었다)
+- 저장소 Python 스크립트 실행, git commit / push, 기준 그림 수정, 못 했는데 했다고 보고하기
+
+## 끝나면 이 형식으로 보고
+```
+결과: 통과 | 실패 | 못 돌림
+바뀐 파일:
+- 경로 — 무엇을
+직접 확인한 것: (칸 수·크기·발 위치·투명 배경·색 수·GIF 로 본 걸음)
+그리는 데 쓴 방법:
+못 한 것 / 걱정되는 것:
+```
+# 모션·외형·궁극기·소리·닉네임 회차 (2026-12-01)
+
+시작 때 git status --porcelain: (비어 있음, 1451bab 위)
+
+사용자 말 그대로:
+1. "병사랑 도깨비들이 그림그려진 상태 그대로 왔다갔다 움직임으로 걸어오는 걸 표현해뒀더라고. 그렇게 하면 안 되. 확실하게 걷는 모션이 등장하도록 걷는 모션들을 확실하게 만들어서 넣어줘."
+2. "병사들이 정확히 어떻게 생긴건지 구분이 잘 안 간다고 해. ... 어떤 병사인지, 어떤 유닛인지 이름듣고 볼 때 확실히 맞네 생각이 들정도로 디자인해줘. 전부다 그렇게 적용해야 할 것 같아."
+3. "별이 오를때마다 외형도 같이 변해야 해. 그래서 별 1개부터 별 5개까지 전부 외형이 다르도록 디자인해줘."
+4. "합동 공격을 보니까 전부다 똑같은 모습으로 공격하더라. ... 스킬 이펙트나 모션이 완전 새롭고 진짜 궁극기 쓰는 듯한 쾌감이 들어야 한다고."
+5. "가마에서 흙 굽고 나올 때 희귀 이상은 전부다 3번 클릭하고 병사들이 두둥하고 나올 수 있도록 ... 흙이 갈라질때 그냥 선만 보이던데, 진짜 흙이 갈라지듯 보이도록"
+6. "병사들의 스킬이 한 눈에 안 들어오는 것 같아. ... 별 등급에 따라서 ... 스킬이 더 강해진 느낌이 들도록 이펙트를 전체 수정해줘. 잘 디자인하고 좋은 에셋으로 만들어줘."
+7. "챕터마다 노래가 달라야 해. 스킬이나 공격이 적중할 때 소리도 있어야 하고 달라야 해."
+8. "도깨비가 공격맞으면 맞는 이펙트도 없이 그냥 없어지는데, 맞은 효과 이펙트가 보이도록 수정해줘."
+9. "게임 시작할 때 닉네임을 만드는게 들어가면 좋겠어. 그래서 마치 군주 같은 개념으로 왼쪽 위에 프로필처럼 보이도록"
+
+정한 것:
+- 그림(1·2·3·4·6의 그림 부분)은 Codex 지시서 12~16 (AGENTS.md: 그림은 Codex). 그리는 방법은 handoff-01 에서 사용자가 정한 "이미지 생성 후 코드로 다듬기"
+- 시트 규격(sheet-spec.md): 한 줄 12칸 = 서 있기 2 · 걷기 6 · 공격 3 · 맞음 1. 병사 64×64, 큰 적 96×96
+- 병사 유약 부분은 자홍(마젠타) 열쇠색으로 칠하고 게임이 청자·진사·흑유로 바꿔 칠한다 → 병사 17종 × 별 5 = 85장 (유약별 3배를 그리지 않아도 됨)
+- 그림이 오기 전에도 게임이 시트를 읽을 준비를 해 둔다 (없으면 지금 그림)
+- 코드로 바로: 5(희귀 이상 3번 두드림·흙 갈라짐), 7(챕터별 음악·맞는 소리), 8(맞는 이펙트), 9(닉네임·군주 프로필), 4·6 의 연출(합동 기술마다 다른 궁극기 연출, 별에 따라 커지는 스킬 연출)
+
+## 이번에 코드로 한 것 (Claude)
+- 시트 읽기: proto_base `unit_sheet` · `enemy_sheet` · `glazed_sheet`(자홍 → 청자·진사·흑유) · `sheet_frame`(맞음>공격>걷기>서 있기) · `draw_sheet_frame`
+  → 시트가 있으면 몸을 통통 튀기지 않고 그림 칸이 걷는다. 없으면 지금 그림. 임시 시험 시트로 확인한 뒤 지웠다
+- 맞는 이펙트: 공격 종류마다(칼자국·꽂힘·충격 고리·불·물·흙) + 쓰러질 때 하얀 번쩍·먹물 조각·넋 (battle.gd hit 사건에 src_kind·tag·star·kill)
+- 스킬: 별마다 이름 글씨 색·크기, 고리 수, ★3 빛기둥, ★4 번쩍·흔들림, ★5 금빛 햇살 + 금 고리
+- 합동 궁극기 8종 연출이 다 다르다: 해일(물마루)·화염 폭풍(불기둥 회오리)·대지 가르기(갈라진 금 + 바위 가시)·진군의 함성(충격 고리 + 창 그림자)·철벽진(빛 돔)·큰 굿판(오방색 천 + 등불)·명궁 일제 사격(화살비)·사신 강림(네 신수 그림자) + 조합마다 다른 소리
+- 가마: 희귀 이상 모두 3번 두드림. 금은 흙덩이 안에서만 갈라지고 틈·밝은 단면·새는 빛, 두드릴 때마다 부스러기. 3번째에 흙 그림이 조각조각 깨져 날아가며 "두둥"
+- 소리: 챕터마다 전투 음악·보스 음악 (battle_1~5, boss_1~5), 맞는 소리 6종·스킬 적중 3종(+★4 이상 웅장), 합동 기술 8종, 흙 갈라짐 3단, 두둥
+- 군주: 처음 '게임 시작' 때 이름 짓기(2~8자, 주사위 이름), 처음 화면 왼쪽 위 프로필(도장·이름·칭호·다음 칭호까지), 로비 왼쪽 위 도장+이름, 랭킹 기록에 이름, 환경설정에서 이름 바꾸기
+  칭호: 넘긴 밤 합으로 마을 촌장 → 고을 수령(6) → 성주(18) → 영주(36) → 대군주(60)
+
+## 13번 확인 뒤 (2026-12-01)
+- 사용자: "A로 해주고 13번 지시서 수정본 바로 작성해줘."
+  → 12번(도깨비 12종) main 에 넣음. 13번은 handoff-13b 로 고치기: 창병·기마병 ★1 유약 25%↑, ★5 여섯 장 유약 30%↑ · 금 12%↓
+  → 이 규칙을 sheet-spec.md 와 handoff-14·15 에도 넣음
+- 미리보기 GIF(preview-12, 18MB)는 codex-check 에만 두고 main 에는 넣지 않음 (저장소 무게)
+
+## 14번 두 판 (2026-11-29, 사용자 PC)
+- 사정: 처음 돌린 14번(옛 지시서)을 멈췄는데 Codex 가 멈추지 않고 끝까지 돌아 25장을 디스크에 남김(A). 새 지시서로 다시 돌린 14번은 덮어쓰지 않고 후보 GIF 25개만 남김(B, preview-14/candidate-*.gif, 4배)
+- 잰 값(사용자가 준 HSV 방법): A 는 화차 ★1 유약 19% · ★5 22% 로 규칙 밖, 나머지 통과. B 는 전부 통과 (Codex 보고)
+- 사용자: "B candidates (Recommended)" — B 후보로 바꾸기
+  → Codex 가 후보 GIF 를 64×64 시트로 되돌려 디스크 25장을 바꿈. A 는 스크래치패드 run14-A/ 에 보관
+
+Name                     Length
+----                     ------
+candidate-cannon_s1.gif  893721
+candidate-cannon_s2.gif  893721
+candidate-cannon_s3.gif  893721
+candidate-cannon_s4.gif  893721
+candidate-cannon_s5.gif  893721
+candidate-general_s1.gif 893721
+candidate-general_s2.gif 893721
+candidate-general_s3.gif 893721
+candidate-general_s4.gif 893721
+candidate-general_s5.gif 893721
+candidate-healer_s1.gif  893721
+candidate-healer_s2.gif  893721
+candidate-healer_s3.gif  893721
+candidate-healer_s4.gif  893721
+candidate-healer_s5.gif  893721
+candidate-sniper_s1.gif  893721
+candidate-sniper_s2.gif  893721
+candidate-sniper_s3.gif  893721
+candidate-sniper_s4.gif  893721
+candidate-sniper_s5.gif  893721
+candidate-twin_s1.gif    893721
+candidate-twin_s2.gif    893721
+candidate-twin_s3.gif    893721
+candidate-twin_s4.gif    893721
+candidate-twin_s5.gif    893721
+cannon_s1-walk.gif       447261
+cannon_s1.gif            893721
+cannon_s2-walk.gif       447261
+cannon_s2.gif            893721
+cannon_s3-walk.gif       447261
+cannon_s3.gif            893721
+cannon_s4-walk.gif       447261
+cannon_s4.gif            893721
+cannon_s5-walk.gif       447261
+cannon_s5.gif            893721
+general_s1-walk.gif      447261
+general_s1.gif           893721
+general_s2-walk.gif      447261
+general_s2.gif           893721
+general_s3-walk.gif      447261
+general_s3.gif           893721
+general_s4-walk.gif      447261
+general_s4.gif           893721
+general_s5-walk.gif      447261
+general_s5.gif           893721
+healer_s1-walk.gif       447261
+healer_s1.gif            893721
+healer_s2-walk.gif       447261
+healer_s2.gif            893721
+healer_s3-walk.gif       447261
+healer_s3.gif            893721
+healer_s4-walk.gif       447261
+healer_s4.gif            893721
+healer_s5-walk.gif       447261
+healer_s5.gif            893721
+sniper_s1-walk.gif       447261
+sniper_s1.gif            893721
+sniper_s2-walk.gif       447261
+sniper_s2.gif            893721
+sniper_s3-walk.gif       447261
+sniper_s3.gif            893721
+sniper_s4-walk.gif       447261
+sniper_s4.gif            893721
+sniper_s5-walk.gif       447261
+sniper_s5.gif            893721
+twin_s1-walk.gif         447261
+twin_s1.gif              893721
+twin_s2-walk.gif         447261
+twin_s2.gif              893721
+twin_s3-walk.gif         447261
+twin_s3.gif              893721
+twin_s4-walk.gif         447261
+twin_s4.gif              893721
+twin_s5-walk.gif         447261
+twin_s5.gif              893721
+node.exe                       
+
+
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+후보 GIF 25개가 모두 있으며, 작업 메모에서도 B 선택을 확인했습니다. GIF의 투명색 인덱스를 직접 확인해 PNG의 알파 0으로 보존하겠습니다. 색과 모양은 바꾸지 않고, 저장 후 300칸 전체를 다시 4배 확대해 대조하겠습니다.
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git -c core.quotepath=false status --porcelain; Get-Content -Encoding UTF8 'work/2026-11-30-UI그림/handoff-08.md' | Select-Object -First 46" in C:\Users\pc\Documents\game
+ succeeded in 771ms:
+ M project.godot
+ M reports/boss/history.csv
+ M work/2026-12-01-모션외형/NOTES.md
+?? assets/sprites/unit/
+?? work/2026-11-28-로고/render-project/
+?? work/2026-11-28-로고/runtime-user/
+?? work/2026-11-28-표지/render-project/
+?? work/2026-11-30-UI그림/final-run2-backup/
+?? work/2026-12-01-모션외형/handoff-13.log
+?? work/2026-12-01-모션외형/handoff-14.log
+?? work/2026-12-01-모션외형/handoff-14.report.md
+?? work/2026-12-01-모션외형/handoff-14c.log
+?? work/2026-12-01-모션외형/preview-12/
+?? work/2026-12-01-모션외형/preview-13/
+?? work/2026-12-01-모션외형/preview-14/
+?? work/2026-12-01-모션외형/sheet-14.png
+# Codex 작업 지시서 — UI 그림 (아이콘 14 · 창·버튼·카드 틀 7 · 상인 1)
+
+- 날짜: 2026-11-30
+- 작업 폴더: work/2026-11-30-UI그림/
+- 지시서 번호: 08
+
+## 먼저 읽을 것
+1. AGENTS.md
+2. art/references/ — 정한 그림체 (가 + 다: 흙·먹색 바탕, 유약 색은 포인트)
+3. `assets/sprites/kiln/soldier_*.png` — 병사 도자기 인형 (상인은 이 인형과 같은 그림체)
+4. `work/2026-11-30-UI그림/ref_lobby.png`, `ref_gacha.png`, `ref_shop.png`, `ref_clear.png`, `ref_tactics.png` — 지금 게임 화면 (코드로 그린 임시 UI). **이 자리에 들어갈 그림**이다
+5. UI 시안: claude.ai 아티팩트 "가마의 병사 UI 개편 시안" — 색과 배치의 방향 (옻칠 바탕 · 청동 테두리 · 금박)
+6. docs/그림-목록.md, art/sprite_list.json 의 "UI" 묶음
+
+## 목표 (사용자 말 그대로)
+> "UI 그림(아이콘, 패널 장식, 상인 그림)도 Codex 지시서로 만들어줘. 좀 더 세련되고 AI가 만든 것 같지 않도록 실제 전문 디자이너가 한 것처럼 자연스럽게 만들어줘."
+
+## AI 티 없애기 — 전문 픽셀 UI 디자이너처럼 (반드시 지킨다)
+사용자가 가장 신경 쓰는 부분이다. 아래는 "AI가 만든 티"가 나는 흔한 원인과 그 반대로 하는 방법이다.
+
+1. **팔레트를 먼저 정하고 그 색만 쓴다.** 아래 팔레트 밖의 색 금지 (표의 최대 색 수 안에서). 비슷한 색 여러 개(색 번짐) 금지
+   - 먹 `#282322` · 옻칠 어둠 `#120e16` `#1c1622` `#2a2236` · 청동 `#5a4630` `#8a6a48` `#a8862e` · 금박 `#e8c35a` `#fff1c4`
+   - 흙 `#b98a5e` `#7a5a44` · 한지 `#e8dcb8` `#f2e6c8` · 쇠 `#6f6c66` `#b0b8c0` `#dfe6ee` · 진사 `#b8463a` `#7a2a24` · 청자 `#6b9878` `#a6c5a3` · 불 `#ff9a3c`
+2. **점은 손으로 찍은 것처럼:** 의미 있는 덩어리(클러스터)로만. 외톨이 점·흩뿌린 잡티·노이즈 결 금지. 모든 점이 "왜 거기 있는지" 설명되어야 한다
+3. **빛은 왼쪽 위 한 방향.** 하이라이트는 1~2px, 그림자는 오른쪽 아래. 형태마다 빛 방향이 다르면 AI 티가 난다
+4. **그라데이션·흐림·광택 번짐 금지.** 단계는 2~3단으로 끊는다. 디더링은 필요한 곳에만 아주 조금
+5. **1배 크기에서 읽혀야 한다.** 16×16 아이콘은 실루엣만 보고도 무엇인지 알아야 한다 — 디테일보다 형태 먼저. 작게 줄여 확인할 것
+6. **외곽선:** 먹색 1px. 안쪽 선은 바깥보다 밝게(선택적 외곽선). 계단(jaggies) 없이 1-2-3 규칙적인 기울기
+7. **한 벌로:** 아이콘 14개는 같은 크기 틀(대략 12~13px 안), 같은 외곽선 굵기, 같은 빛·같은 채도. 하나만 튀면 안 된다
+8. **9조각 그림(panel·button·card·title_plate·chip):** 모서리는 정해진 px 안에서 끝나고, **가운데와 변은 단색**(늘어나도 무늬가 늘어지지 않게). 버튼·카드·제목 판은 **밝은 무채색**으로 — 게임이 상황마다 색을 입힌다
+9. **장식은 절제:** 한국 전통 장석·구름무늬는 모서리에 작게 하나. 테두리 전체를 문양으로 채우지 않는다
+10. 글자·로고를 그림에 넣지 않는다 (게임이 글을 쓴다)
+
+## 정한 그림체 (반드시 따른다)
+- 가 + 다 섞음: 형태는 또렷하게, 바탕은 먹·흙 회색조, 강한 색은 포인트에만
+- 투명 배경 (9조각의 깎은 모서리 바깥도 투명), 흐림(안티에일리어싱) 없음, 표의 색 수 이하
+
+## 그리는 방법 (사용자가 정한 것)
+- [x] 이미지 생성 후 코드로 다듬기 (크기 맞추기·배경 투명·색 줄이기) — 사용자가 handoff-01 에서 정함 (2026-11-27)
+- 단, 위 "AI 티 없애기" 규칙에 맞게 **색을 팔레트로 강제로 맞추고, 외톨이 점을 지우고, 1배로 줄여 확인**하는 다듬기를 꼭 거친다
+
+정한 방법을 쓸 수 없으면 다른 방법으로 바꾸지 말고 `결과: 못 돌림` 으로 보고한다.
+
+## 만들 것 (22장)
+
+| 파일 | 크기 | 최대 색 | 내용 |
+
+apply patch
+patch: completed
+C:\Users\pc\Documents\game\work\2026-12-01-모션외형\preview-14\restore-b.cjs
+diff --git a/work/2026-12-01-모션외형/preview-14/restore-b.cjs b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5bd27727a3413fcac21352faa5a49dd11673fab
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+@@ -0,0 +1,102 @@
++// Exact B GIF -> RGBA PNG restoration. No external packages or Python.
++const fs = require('node:fs');
++const path = require('node:path');
++const zlib = require('node:zlib');
++const crypto = require('node:crypto');
++const root = path.resolve(__dirname, '../../..');
++const task = path.dirname(__dirname);
++const roles = ['healer','cannon','twin','general','sniper'];
++const keys = new Set(['4a0f42','8a1a7a','c62aa8','f27ae0']);
++const assert = (ok, message) => { if (!ok) throw new Error(message); };
++const hash = b => crypto.createHash('sha256').update(b).digest('hex');
++
++function decodeGif(b) {
++  assert(['GIF87a','GIF89a'].includes(b.toString('ascii',0,6)), 'GIF signature');
++  let p=6;
++  const u16=()=>{let n=b.readUInt16LE(p);p+=2;return n;};
++  const w=u16(),h=u16(),packed=b[p++],background=b[p++]; p++;
++  const palette=n=>{let a=b.subarray(p,p+n*3);p+=n*3;return a;};
++  const global=(packed&128)?palette(1<<((packed&7)+1)):null;
++  const blocks=()=>{let parts=[];while(true){let n=b[p++];if(!n)break;parts.push(b.subarray(p,p+n));p+=n;}return Buffer.concat(parts);};
++  let gce=null,frames=[];
++  while(p<b.length) {
++    let tag=b[p++];
++    if(tag===0x3b) break;
++    if(tag===0x21) {
++      const type=b[p++];
++      if(type===0xf9){assert(b[p++]===4,'GCE size');let flags=b[p++],delay=u16(),transparent=b[p++];assert(b[p++]===0,'GCE end');gce={disposal:(flags>>2)&7,transparent:(flags&1)?transparent:null,delay};}
++      else blocks();
++      continue;
++    }
++    assert(tag===0x2c,'GIF image tag');
++    const x=u16(),y=u16(),fw=u16(),fh=u16(),flags=b[p++];
++    const pal=(flags&128)?palette(1<<((flags&7)+1)):global;
++    assert(w===256&&h===256&&x===0&&y===0&&fw===w&&fh===h,'Expected full 256x256 GIF frames');
++    assert(gce&&gce.transparent!==null&&gce.disposal===2,'Expected explicit transparent full frames with disposal 2');
++    const min=b[p++],data=blocks(),clear=1<<min,end=clear+1;
++    let bit=0,size=min+1,next=end+1,dict=[],prev=null,out=[];
++    const reset=()=>{dict=Array.from({length:clear},(_,i)=>[i]);size=min+1;next=end+1;prev=null;};
++    reset(); let ended=false;
++    while(bit+size<=data.length*8){
++      let code=0;for(let k=0;k<size;k++)code|=((data[(bit+k)>>3]>>((bit+k)&7))&1)<<k;bit+=size;
++      if(code===clear){reset();continue;} if(code===end){ended=true;break;}
++      let entry=dict[code];if(!entry&&code===next&&prev)entry=prev.concat(prev[0]);
++      assert(entry,'Invalid LZW code');for(const v of entry)out.push(v);
++      if(prev&&next<4096){dict[next++]=prev.concat(entry[0]);if(next===(1<<size)&&size<12)size++;}prev=entry;
++    }
++    assert(ended&&out.length===w*h,'LZW output length');
++    if(flags&64){let deinterlaced=new Array(out.length),src=0;for(const [start,step] of [[0,8],[4,8],[2,4],[1,2]])for(let yy=start;yy<h;yy+=step)for(let xx=0;xx<w;xx++)deinterlaced[yy*w+xx]=out[src++];out=deinterlaced;}
++    let rgba=Buffer.alloc(w*h*4),transparentPixels=0;
++    out.forEach((index,i)=>{if(index===gce.transparent){transparentPixels++;return;}assert(index*3+2<pal.length,'Palette index');pal.copy(rgba,i*4,index*3,index*3+3);rgba[i*4+3]=255;});
++    frames.push({rgba,transparentPixels,...gce});gce=null;
++  }
++  assert(frames.length===12,'Expected 12 GIF frames');
++  return {w,h,background,frames};
++}
++
++let crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
++function crc(b){let c=0xffffffff;for(const v of b)c=crcTable[(c^v)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
++function chunk(type,data){let t=Buffer.from(type),out=Buffer.alloc(data.length+12);out.writeUInt32BE(data.length);t.copy(out,4);data.copy(out,8);out.writeUInt32BE(crc(Buffer.concat([t,data])),out.length-4);return out;}
++function encodePng(w,h,rgba){let hdr=Buffer.alloc(13);hdr.writeUInt32BE(w);hdr.writeUInt32BE(h,4);hdr[8]=8;hdr[9]=6;let scan=Buffer.alloc((w*4+1)*h);for(let y=0;y<h;y++)rgba.copy(scan,y*(w*4+1)+1,y*w*4,(y+1)*w*4);return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',hdr),chunk('IDAT',zlib.deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);}
++function decodePng(b){
++  assert(b.subarray(0,8).toString('hex')==='89504e470d0a1a0a','PNG signature');let p=8,hdr,idat=[];
++  while(p<b.length){let n=b.readUInt32BE(p),type=b.toString('ascii',p+4,p+8),d=b.subarray(p+8,p+8+n);assert(crc(b.subarray(p+4,p+8+n))===b.readUInt32BE(p+8+n),'PNG CRC');if(type==='IHDR')hdr=d;if(type==='IDAT')idat.push(d);p+=n+12;}
++  const w=hdr.readUInt32BE(0),h=hdr.readUInt32BE(4);assert(hdr[8]===8&&hdr[9]===6&&hdr[12]===0,'PNG RGBA8 noninterlaced');
++  let raw=zlib.inflateSync(Buffer.concat(idat)),rgba=Buffer.alloc(w*h*4),stride=w*4;assert(raw.length===(stride+1)*h,'PNG length');
++  for(let y=0;y<h;y++){let f=raw[y*(stride+1)];assert(f<=4,'PNG filter');for(let x=0;x<stride;x++){let a=x>=4?rgba[y*stride+x-4]:0,b=y?rgba[(y-1)*stride+x]:0,c=y&&x>=4?rgba[(y-1)*stride+x-4]:0,q=a+b-c,pa=Math.abs(q-a),pb=Math.abs(q-b),pc=Math.abs(q-c),predict=f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):pa<=pb&&pa<=pc?a:pb<=pc?b:c;rgba[y*stride+x]=(raw[y*(stride+1)+1+x]+predict)&255;}}
++  return {w,h,rgba};
++}
++function hsv(r,g,b){r/=255;g/=255;b/=255;let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0;if(d){h=max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return[h,max?d/max:0,max];}
++function classify(r,g,b){let[h,s,v]=hsv(r,g,b),glaze=s>=0.35&&h>=0.76&&h<=0.96;return{glaze,gold:!glaze&&h>=0.08&&h<=0.17&&s>0.4&&v>0.55};}
++function reduce(gif){let sheet=Buffer.alloc(768*64*4),unequal=0;for(let f=0;f<12;f++)for(let y=0;y<64;y++)for(let x=0;x<64;x++){let src=(y*4*256+x*4)*4,dst=(y*768+f*64+x)*4;gif.frames[f].rgba.copy(sheet,dst,src,src+4);for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let at=((y*4+dy)*256+x*4+dx)*4;for(let c=0;c<4;c++)if(gif.frames[f].rgba[at+c]!==sheet[dst+c])unequal++;}}assert(unequal===0,'Nonuniform 4x4 block');return sheet;}
++function inspect(name,png,gif){
++  assert(png.w===768&&png.h===64,'PNG dimensions');let colors=new Set(),usedKeys=new Set(),invalidKeys=new Set(),semi=0,empty=0,diff=0,alphaMismatch=0,transparent=0,borderOpaque=0,frames=[],idle={opaque:0,glaze:0,gold:0};
++  for(let f=0;f<12;f++){let count=0,minX=64,minY=64,maxX=-1,maxY=-1;
++    for(let y=0;y<64;y++)for(let x=0;x<64;x++){let at=(y*768+f*64+x)*4,[r,g,b,a]=png.rgba.subarray(at,at+4);if(a!==0&&a!==255)semi++;
++      if(a){count++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);let hex=png.rgba.subarray(at,at+3).toString('hex');if(keys.has(hex))usedKeys.add(hex);else colors.add(hex);let c=classify(r,g,b);if(c.glaze&&!keys.has(hex))invalidKeys.add(hex);if(f===0){idle.opaque++;idle.glaze+=+c.glaze;idle.gold+=+c.gold;}if(x===0||x===63||y===0||y===63)borderOpaque++;}else transparent++;
++      for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let src=((y*4+dy)*256+x*4+dx)*4,source=gif.frames[f].rgba;if(source[src+3]===0&&a!==0)alphaMismatch++;let same=true;for(let c=0;c<4;c++)if(source[src+c]!==png.rgba[at+c])same=false;if(!same)diff++;}
++    }if(!count)empty++;frames.push({frame:f,opaque:count,minX,minY,maxX,maxY,bottomPadding:63-maxY,gifTransparent:gif.frames[f].transparentPixels});
++  }
++  let result={name,width:png.w,height:png.h,frameCount:12,emptyFrames:empty,semiTransparent:semi,transparentPixels:transparent,borderOpaquePixels:borderOpaque,nonKeyColors:colors.size,keyColors:[...usedKeys],invalidKeyColors:[...invalidKeys],upscaledPixelDifferences:diff,transparentToOpaque:alphaMismatch,frames,idle:{...idle,glazePct:idle.glaze/idle.opaque*100,goldPct:idle.gold/idle.opaque*100}};
++  result.pass=empty===0&&semi===0&&colors.size<=32&&invalidKeys.size===0&&diff===0&&alphaMismatch===0&&borderOpaque===0&&frames.every(f=>f.bottomPadding===4);
++  return result;
++}
++function main(){
++  const write=process.argv.includes('--write'),entries=[];
++  for(const role of roles)for(let star=1;star<=5;star++){let name=role+'_s'+star,source=fs.readFileSync(path.join(__dirname,'candidate-'+name+'.gif')),gif=decodeGif(source),rgba=reduce(gif),png=encodePng(768,64,rgba),check=inspect(name,decodePng(png),gif);assert(check.pass,JSON.stringify(check));entries.push({name,source,gif,png,check});}
++  console.log('Preflight: 25 GIFs, 300 frames, 1,228,800 uniform 4x4 blocks; exact conversion checks passed.');
++  if(!write){console.log(JSON.stringify(entries.map(e=>e.check),null,2));return;}
++  let sheet=Buffer.alloc(1280*1280*4),results=[];
++  for(let n=0;n<entries.length;n++){
++    let e=entries[n],file=path.join(root,'assets/sprites/unit',e.name+'.png'),old=fs.readFileSync(file);fs.writeFileSync(file,e.png);
++    let saved=fs.readFileSync(file),png=decodePng(saved),source=fs.readFileSync(path.join(__dirname,'candidate-'+e.name+'.gif')),gif=decodeGif(source),check=inspect(e.name,png,gif);assert(hash(source)===hash(e.source),'GIF changed');assert(check.pass,'Saved PNG verification failed');
++    check.sourceSha256=hash(source);check.previousPngSha256=hash(old);check.pngSha256=hash(saved);check.changed=hash(old)!==hash(saved);results.push(check);
++    let row=Math.floor(n/5),col=n%5;for(let y=0;y<256;y++)for(let x=0;x<256;x++){let src=(Math.floor(y/4)*768+Math.floor(x/4))*4,dst=((row*256+y)*1280+col*256+x)*4;png.rgba.copy(sheet,dst,src,src+4);}
++  }
++  fs.writeFileSync(path.join(task,'sheet-14.png'),encodePng(1280,1280,sheet));
++  let reread=decodePng(fs.readFileSync(path.join(task,'sheet-14.png')));assert(reread.rgba.equals(sheet),'Comparison sheet readback');
++  for(const bg of [0,255]){let review=Buffer.from(sheet);for(let p=0;p<review.length;p+=4){if(!review[p+3])review.fill(bg,p,p+3);review[p+3]=255;}fs.writeFileSync(path.join(__dirname,bg?'B-on-white.png':'B-on-black.png'),encodePng(1280,1280,review));}
++  fs.writeFileSync(path.join(__dirname,'B-verification.json'),JSON.stringify({source:'B candidates (Recommended)',method:'Explicit GIF transparency index; LZW; exact 4x4 inverse; RGBA PNG readback; full 4x upsample comparison',frames:300,uniformBlocks:1228800,comparedUpscaledPixels:19660800,results},null,2)+'\n');
++  console.log(JSON.stringify(results.map(({name,nonKeyColors,idle,pass,changed})=>({name,nonKeyColors,idle,pass,changed})),null,2));
++}
++main();
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git -c core.quotepath=false status --porcelain' in C:\Users\pc\Documents\game
+ succeeded in 432ms:
+ M project.godot
+ M reports/boss/history.csv
+ M work/2026-12-01-모션외형/NOTES.md
+?? assets/sprites/unit/
+?? work/2026-11-28-로고/render-project/
+?? work/2026-11-28-로고/runtime-user/
+?? work/2026-11-28-표지/render-project/
+?? work/2026-11-30-UI그림/final-run2-backup/
+?? work/2026-12-01-모션외형/handoff-13.log
+?? work/2026-12-01-모션외형/handoff-14.log
+?? work/2026-12-01-모션외형/handoff-14.report.md
+?? work/2026-12-01-모션외형/handoff-14c.log
+?? work/2026-12-01-모션외형/preview-12/
+?? work/2026-12-01-모션외형/preview-13/
+?? work/2026-12-01-모션외형/preview-14/
+?? work/2026-12-01-모션외형/sheet-14.png
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node 'work/2026-12-01-모션외형/preview-14/restore-b.cjs' --write" in C:\Users\pc\Documents\game
+ succeeded in 12397ms:
+Preflight: 25 GIFs, 300 frames, 1,228,800 uniform 4x4 blocks; exact conversion checks passed.
+[
+  {
+    "name": "healer_s1",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 675,
+      "glaze": 202,
+      "gold": 29,
+      "glazePct": 29.925925925925927,
+      "goldPct": 4.296296296296296
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "healer_s2",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 801,
+      "glaze": 239,
+      "gold": 36,
+      "glazePct": 29.837702871410738,
+      "goldPct": 4.49438202247191
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "healer_s3",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 1085,
+      "glaze": 233,
+      "gold": 69,
+      "glazePct": 21.474654377880185,
+      "goldPct": 6.3594470046082945
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "healer_s4",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 1218,
+      "glaze": 382,
+      "gold": 112,
+      "glazePct": 31.362889983579638,
+      "goldPct": 9.195402298850574
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "healer_s5",
+    "nonKeyColors": 20,
+    "idle": {
+      "opaque": 1215,
+      "glaze": 402,
+      "gold": 111,
+      "glazePct": 33.086419753086425,
+      "goldPct": 9.135802469135802
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "cannon_s1",
+    "nonKeyColors": 18,
+    "idle": {
+      "opaque": 1499,
+      "glaze": 768,
+      "gold": 17,
+      "glazePct": 51.234156104069385,
+      "goldPct": 1.134089392928619
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "cannon_s2",
+    "nonKeyColors": 18,
+    "idle": {
+      "opaque": 1711,
+      "glaze": 710,
+      "gold": 38,
+      "glazePct": 41.49620105201636,
+      "goldPct": 2.2209234365867916
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "cannon_s3",
+    "nonKeyColors": 18,
+    "idle": {
+      "opaque": 1874,
+      "glaze": 836,
+      "gold": 50,
+      "glazePct": 44.61045891141943,
+      "goldPct": 2.6680896478121667
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "cannon_s4",
+    "nonKeyColors": 18,
+    "idle": {
+      "opaque": 1751,
+      "glaze": 744,
+      "gold": 60,
+      "glazePct": 42.49000571102227,
+      "goldPct": 3.4266133637921183
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "cannon_s5",
+    "nonKeyColors": 20,
+    "idle": {
+      "opaque": 1876,
+      "glaze": 685,
+      "gold": 147,
+      "glazePct": 36.513859275053306,
+      "goldPct": 7.835820895522389
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "twin_s1",
+    "nonKeyColors": 15,
+    "idle": {
+      "opaque": 874,
+      "glaze": 335,
+      "gold": 9,
+      "glazePct": 38.329519450800916,
+      "goldPct": 1.0297482837528604
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "twin_s2",
+    "nonKeyColors": 15,
+    "idle": {
+      "opaque": 1055,
+      "glaze": 475,
+      "gold": 12,
+      "glazePct": 45.023696682464454,
+      "goldPct": 1.1374407582938388
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "twin_s3",
+    "nonKeyColors": 15,
+    "idle": {
+      "opaque": 1282,
+      "glaze": 514,
+      "gold": 15,
+      "glazePct": 40.09360374414976,
+      "goldPct": 1.1700468018720749
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "twin_s4",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 1499,
+      "glaze": 509,
+      "gold": 90,
+      "glazePct": 33.95597064709806,
+      "goldPct": 6.004002668445631
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "twin_s5",
+    "nonKeyColors": 20,
+    "idle": {
+      "opaque": 1405,
+      "glaze": 437,
+      "gold": 88,
+      "glazePct": 31.103202846975087,
+      "goldPct": 6.263345195729538
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "general_s1",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 693,
+      "glaze": 260,
+      "gold": 17,
+      "glazePct": 37.51803751803752,
+      "goldPct": 2.4531024531024532
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "general_s2",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 789,
+      "glaze": 287,
+      "gold": 32,
+      "glazePct": 36.37515842839037,
+      "goldPct": 4.055766793409378
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "general_s3",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 946,
+      "glaze": 310,
+      "gold": 19,
+      "glazePct": 32.76955602536998,
+      "goldPct": 2.00845665961945
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "general_s4",
+    "nonKeyColors": 18,
+    "idle": {
+      "opaque": 1232,
+      "glaze": 484,
+      "gold": 83,
+      "glazePct": 39.285714285714285,
+      "goldPct": 6.737012987012987
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "general_s5",
+    "nonKeyColors": 19,
+    "idle": {
+      "opaque": 1415,
+      "glaze": 549,
+      "gold": 127,
+      "glazePct": 38.79858657243817,
+      "goldPct": 8.975265017667844
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "sniper_s1",
+    "nonKeyColors": 14,
+    "idle": {
+      "opaque": 861,
+      "glaze": 414,
+      "gold": 5,
+      "glazePct": 48.08362369337979,
+      "goldPct": 0.5807200929152149
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "sniper_s2",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 1065,
+      "glaze": 517,
+      "gold": 51,
+      "glazePct": 48.544600938967136,
+      "goldPct": 4.788732394366197
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "sniper_s3",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 1246,
+      "glaze": 513,
+      "gold": 19,
+      "glazePct": 41.17174959871589,
+      "goldPct": 1.5248796147672552
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "sniper_s4",
+    "nonKeyColors": 17,
+    "idle": {
+      "opaque": 1455,
+      "glaze": 621,
+      "gold": 65,
+      "glazePct": 42.68041237113402,
+      "goldPct": 4.4673539518900345
+    },
+    "pass": true,
+    "changed": true
+  },
+  {
+    "name": "sniper_s5",
+    "nonKeyColors": 20,
+    "idle": {
+      "opaque": 1506,
+      "glaze": 476,
+      "gold": 128,
+      "glazePct": 31.606905710491368,
+      "goldPct": 8.49933598937583
+    },
+    "pass": true,
+    "changed": true
+  }
+]
+
+codex
+25개 후보의 300칸 모두 4×4 단색 검사를 통과했습니다. 투명색을 보존한 변환 결과도 규격에 맞아 PNG를 저장하고 있습니다. 다음으로 저장된 파일을 다시 읽어 픽셀 일치와 유약·금 비율을 확인하겠습니다.
+
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+apply patch
+patch: completed
+C:\Users\pc\Documents\game\work\2026-12-01-모션외형\preview-14\verify-b-dotnet.ps1
+diff --git a/work/2026-12-01-모션외형/preview-14/restore-b.cjs b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5bd27727a3413fcac21352faa5a49dd11673fab
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+@@ -0,0 +1,102 @@
++// Exact B GIF -> RGBA PNG restoration. No external packages or Python.
++const fs = require('node:fs');
++const path = require('node:path');
++const zlib = require('node:zlib');
++const crypto = require('node:crypto');
++const root = path.resolve(__dirname, '../../..');
++const task = path.dirname(__dirname);
++const roles = ['healer','cannon','twin','general','sniper'];
++const keys = new Set(['4a0f42','8a1a7a','c62aa8','f27ae0']);
++const assert = (ok, message) => { if (!ok) throw new Error(message); };
++const hash = b => crypto.createHash('sha256').update(b).digest('hex');
++
++function decodeGif(b) {
++  assert(['GIF87a','GIF89a'].includes(b.toString('ascii',0,6)), 'GIF signature');
++  let p=6;
++  const u16=()=>{let n=b.readUInt16LE(p);p+=2;return n;};
++  const w=u16(),h=u16(),packed=b[p++],background=b[p++]; p++;
++  const palette=n=>{let a=b.subarray(p,p+n*3);p+=n*3;return a;};
++  const global=(packed&128)?palette(1<<((packed&7)+1)):null;
++  const blocks=()=>{let parts=[];while(true){let n=b[p++];if(!n)break;parts.push(b.subarray(p,p+n));p+=n;}return Buffer.concat(parts);};
++  let gce=null,frames=[];
++  while(p<b.length) {
++    let tag=b[p++];
++    if(tag===0x3b) break;
++    if(tag===0x21) {
++      const type=b[p++];
++      if(type===0xf9){assert(b[p++]===4,'GCE size');let flags=b[p++],delay=u16(),transparent=b[p++];assert(b[p++]===0,'GCE end');gce={disposal:(flags>>2)&7,transparent:(flags&1)?transparent:null,delay};}
++      else blocks();
++      continue;
++    }
++    assert(tag===0x2c,'GIF image tag');
++    const x=u16(),y=u16(),fw=u16(),fh=u16(),flags=b[p++];
++    const pal=(flags&128)?palette(1<<((flags&7)+1)):global;
++    assert(w===256&&h===256&&x===0&&y===0&&fw===w&&fh===h,'Expected full 256x256 GIF frames');
++    assert(gce&&gce.transparent!==null&&gce.disposal===2,'Expected explicit transparent full frames with disposal 2');
++    const min=b[p++],data=blocks(),clear=1<<min,end=clear+1;
++    let bit=0,size=min+1,next=end+1,dict=[],prev=null,out=[];
++    const reset=()=>{dict=Array.from({length:clear},(_,i)=>[i]);size=min+1;next=end+1;prev=null;};
++    reset(); let ended=false;
++    while(bit+size<=data.length*8){
++      let code=0;for(let k=0;k<size;k++)code|=((data[(bit+k)>>3]>>((bit+k)&7))&1)<<k;bit+=size;
++      if(code===clear){reset();continue;} if(code===end){ended=true;break;}
++      let entry=dict[code];if(!entry&&code===next&&prev)entry=prev.concat(prev[0]);
++      assert(entry,'Invalid LZW code');for(const v of entry)out.push(v);
++      if(prev&&next<4096){dict[next++]=prev.concat(entry[0]);if(next===(1<<size)&&size<12)size++;}prev=entry;
++    }
++    assert(ended&&out.length===w*h,'LZW output length');
++    if(flags&64){let deinterlaced=new Array(out.length),src=0;for(const [start,step] of [[0,8],[4,8],[2,4],[1,2]])for(let yy=start;yy<h;yy+=step)for(let xx=0;xx<w;xx++)deinterlaced[yy*w+xx]=out[src++];out=deinterlaced;}
++    let rgba=Buffer.alloc(w*h*4),transparentPixels=0;
++    out.forEach((index,i)=>{if(index===gce.transparent){transparentPixels++;return;}assert(index*3+2<pal.length,'Palette index');pal.copy(rgba,i*4,index*3,index*3+3);rgba[i*4+3]=255;});
++    frames.push({rgba,transparentPixels,...gce});gce=null;
++  }
++  assert(frames.length===12,'Expected 12 GIF frames');
++  return {w,h,background,frames};
++}
++
++let crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
++function crc(b){let c=0xffffffff;for(const v of b)c=crcTable[(c^v)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
++function chunk(type,data){let t=Buffer.from(type),out=Buffer.alloc(data.length+12);out.writeUInt32BE(data.length);t.copy(out,4);data.copy(out,8);out.writeUInt32BE(crc(Buffer.concat([t,data])),out.length-4);return out;}
++function encodePng(w,h,rgba){let hdr=Buffer.alloc(13);hdr.writeUInt32BE(w);hdr.writeUInt32BE(h,4);hdr[8]=8;hdr[9]=6;let scan=Buffer.alloc((w*4+1)*h);for(let y=0;y<h;y++)rgba.copy(scan,y*(w*4+1)+1,y*w*4,(y+1)*w*4);return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',hdr),chunk('IDAT',zlib.deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);}
++function decodePng(b){
++  assert(b.subarray(0,8).toString('hex')==='89504e470d0a1a0a','PNG signature');let p=8,hdr,idat=[];
++  while(p<b.length){let n=b.readUInt32BE(p),type=b.toString('ascii',p+4,p+8),d=b.subarray(p+8,p+8+n);assert(crc(b.subarray(p+4,p+8+n))===b.readUInt32BE(p+8+n),'PNG CRC');if(type==='IHDR')hdr=d;if(type==='IDAT')idat.push(d);p+=n+12;}
++  const w=hdr.readUInt32BE(0),h=hdr.readUInt32BE(4);assert(hdr[8]===8&&hdr[9]===6&&hdr[12]===0,'PNG RGBA8 noninterlaced');
++  let raw=zlib.inflateSync(Buffer.concat(idat)),rgba=Buffer.alloc(w*h*4),stride=w*4;assert(raw.length===(stride+1)*h,'PNG length');
++  for(let y=0;y<h;y++){let f=raw[y*(stride+1)];assert(f<=4,'PNG filter');for(let x=0;x<stride;x++){let a=x>=4?rgba[y*stride+x-4]:0,b=y?rgba[(y-1)*stride+x]:0,c=y&&x>=4?rgba[(y-1)*stride+x-4]:0,q=a+b-c,pa=Math.abs(q-a),pb=Math.abs(q-b),pc=Math.abs(q-c),predict=f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):pa<=pb&&pa<=pc?a:pb<=pc?b:c;rgba[y*stride+x]=(raw[y*(stride+1)+1+x]+predict)&255;}}
++  return {w,h,rgba};
++}
++function hsv(r,g,b){r/=255;g/=255;b/=255;let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0;if(d){h=max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return[h,max?d/max:0,max];}
++function classify(r,g,b){let[h,s,v]=hsv(r,g,b),glaze=s>=0.35&&h>=0.76&&h<=0.96;return{glaze,gold:!glaze&&h>=0.08&&h<=0.17&&s>0.4&&v>0.55};}
++function reduce(gif){let sheet=Buffer.alloc(768*64*4),unequal=0;for(let f=0;f<12;f++)for(let y=0;y<64;y++)for(let x=0;x<64;x++){let src=(y*4*256+x*4)*4,dst=(y*768+f*64+x)*4;gif.frames[f].rgba.copy(sheet,dst,src,src+4);for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let at=((y*4+dy)*256+x*4+dx)*4;for(let c=0;c<4;c++)if(gif.frames[f].rgba[at+c]!==sheet[dst+c])unequal++;}}assert(unequal===0,'Nonuniform 4x4 block');return sheet;}
++function inspect(name,png,gif){
++  assert(png.w===768&&png.h===64,'PNG dimensions');let colors=new Set(),usedKeys=new Set(),invalidKeys=new Set(),semi=0,empty=0,diff=0,alphaMismatch=0,transparent=0,borderOpaque=0,frames=[],idle={opaque:0,glaze:0,gold:0};
++  for(let f=0;f<12;f++){let count=0,minX=64,minY=64,maxX=-1,maxY=-1;
++    for(let y=0;y<64;y++)for(let x=0;x<64;x++){let at=(y*768+f*64+x)*4,[r,g,b,a]=png.rgba.subarray(at,at+4);if(a!==0&&a!==255)semi++;
++      if(a){count++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);let hex=png.rgba.subarray(at,at+3).toString('hex');if(keys.has(hex))usedKeys.add(hex);else colors.add(hex);let c=classify(r,g,b);if(c.glaze&&!keys.has(hex))invalidKeys.add(hex);if(f===0){idle.opaque++;idle.glaze+=+c.glaze;idle.gold+=+c.gold;}if(x===0||x===63||y===0||y===63)borderOpaque++;}else transparent++;
++      for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let src=((y*4+dy)*256+x*4+dx)*4,source=gif.frames[f].rgba;if(source[src+3]===0&&a!==0)alphaMismatch++;let same=true;for(let c=0;c<4;c++)if(source[src+c]!==png.rgba[at+c])same=false;if(!same)diff++;}
++    }if(!count)empty++;frames.push({frame:f,opaque:count,minX,minY,maxX,maxY,bottomPadding:63-maxY,gifTransparent:gif.frames[f].transparentPixels});
++  }
++  let result={name,width:png.w,height:png.h,frameCount:12,emptyFrames:empty,semiTransparent:semi,transparentPixels:transparent,borderOpaquePixels:borderOpaque,nonKeyColors:colors.size,keyColors:[...usedKeys],invalidKeyColors:[...invalidKeys],upscaledPixelDifferences:diff,transparentToOpaque:alphaMismatch,frames,idle:{...idle,glazePct:idle.glaze/idle.opaque*100,goldPct:idle.gold/idle.opaque*100}};
++  result.pass=empty===0&&semi===0&&colors.size<=32&&invalidKeys.size===0&&diff===0&&alphaMismatch===0&&borderOpaque===0&&frames.every(f=>f.bottomPadding===4);
++  return result;
++}
++function main(){
++  const write=process.argv.includes('--write'),entries=[];
++  for(const role of roles)for(let star=1;star<=5;star++){let name=role+'_s'+star,source=fs.readFileSync(path.join(__dirname,'candidate-'+name+'.gif')),gif=decodeGif(source),rgba=reduce(gif),png=encodePng(768,64,rgba),check=inspect(name,decodePng(png),gif);assert(check.pass,JSON.stringify(check));entries.push({name,source,gif,png,check});}
++  console.log('Preflight: 25 GIFs, 300 frames, 1,228,800 uniform 4x4 blocks; exact conversion checks passed.');
++  if(!write){console.log(JSON.stringify(entries.map(e=>e.check),null,2));return;}
++  let sheet=Buffer.alloc(1280*1280*4),results=[];
++  for(let n=0;n<entries.length;n++){
++    let e=entries[n],file=path.join(root,'assets/sprites/unit',e.name+'.png'),old=fs.readFileSync(file);fs.writeFileSync(file,e.png);
++    let saved=fs.readFileSync(file),png=decodePng(saved),source=fs.readFileSync(path.join(__dirname,'candidate-'+e.name+'.gif')),gif=decodeGif(source),check=inspect(e.name,png,gif);assert(hash(source)===hash(e.source),'GIF changed');assert(check.pass,'Saved PNG verification failed');
++    check.sourceSha256=hash(source);check.previousPngSha256=hash(old);check.pngSha256=hash(saved);check.changed=hash(old)!==hash(saved);results.push(check);
++    let row=Math.floor(n/5),col=n%5;for(let y=0;y<256;y++)for(let x=0;x<256;x++){let src=(Math.floor(y/4)*768+Math.floor(x/4))*4,dst=((row*256+y)*1280+col*256+x)*4;png.rgba.copy(sheet,dst,src,src+4);}
++  }
++  fs.writeFileSync(path.join(task,'sheet-14.png'),encodePng(1280,1280,sheet));
++  let reread=decodePng(fs.readFileSync(path.join(task,'sheet-14.png')));assert(reread.rgba.equals(sheet),'Comparison sheet readback');
++  for(const bg of [0,255]){let review=Buffer.from(sheet);for(let p=0;p<review.length;p+=4){if(!review[p+3])review.fill(bg,p,p+3);review[p+3]=255;}fs.writeFileSync(path.join(__dirname,bg?'B-on-white.png':'B-on-black.png'),encodePng(1280,1280,review));}
++  fs.writeFileSync(path.join(__dirname,'B-verification.json'),JSON.stringify({source:'B candidates (Recommended)',method:'Explicit GIF transparency index; LZW; exact 4x4 inverse; RGBA PNG readback; full 4x upsample comparison',frames:300,uniformBlocks:1228800,comparedUpscaledPixels:19660800,results},null,2)+'\n');
++  console.log(JSON.stringify(results.map(({name,nonKeyColors,idle,pass,changed})=>({name,nonKeyColors,idle,pass,changed})),null,2));
++}
++main();
+diff --git a/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1 b/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..f27bf4fb23ab2b39b8fe6917d714d6a961c51efb
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1
+@@ -0,0 +1,59 @@
++$ErrorActionPreference = 'Stop'
++Add-Type -AssemblyName System.Drawing
++Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
++using System;
++using System.IO;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Runtime.InteropServices;
++using System.Collections.Generic;
++public class VerifyB {
++  static byte[] Pixels(Bitmap bitmap) {
++    var data=bitmap.LockBits(new Rectangle(0,0,bitmap.Width,bitmap.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
++    try { var result=new byte[bitmap.Width*bitmap.Height*4];for(int y=0;y<bitmap.Height;y++)Marshal.Copy(IntPtr.Add(data.Scan0,y*data.Stride),result,y*bitmap.Width*4,bitmap.Width*4);return result; }
++    finally { bitmap.UnlockBits(data); }
++  }
++  public static string Run(string root,string task) {
++    var lines=new List<string>();lines.Add("name,frames,rgba_differences,transparent_to_opaque,semi_transparent,cannon_left23_bottom_min,cannon_left23_bottom_max");
++    long total=0,transparent=0;
++    foreach(string role in new[]{"healer","cannon","twin","general","sniper"}) {
++      using(var contact=new Bitmap(1536,640,PixelFormat.Format32bppArgb)) {
++        for(int star=1;star<=5;star++) {
++          string name=role+"_s"+star;long diff=0,alpha=0,semi=0;int feetMin=64,feetMax=-1;
++          using(var png=new Bitmap(Path.Combine(root,"assets/sprites/unit",name+".png")))
++          using(var gif=(Bitmap)Image.FromFile(Path.Combine(task,"preview-14","candidate-"+name+".gif"))) {
++            if(png.Width!=768||png.Height!=64||gif.Width!=256||gif.Height!=256||gif.GetFrameCount(FrameDimension.Time)!=12)throw new Exception("dimensions/frames "+name);
++            var output=Pixels(png);
++            for(int f=0;f<12;f++) {
++              gif.SelectActiveFrame(FrameDimension.Time,f);var source=Pixels(gif);int foot=-1;
++              for(int y=0;y<256;y++)for(int x=0;x<256;x++) {
++                int s=(y*256+x)*4,d=((y/4)*768+f*64+x/4)*4;
++                if(source[s+3]==0){transparent++;if(output[d+3]!=0)alpha++;}
++                bool same=source[s+3]==output[d+3];
++                if(source[s+3]>0)for(int c=0;c<3;c++)if(source[s+c]!=output[d+c])same=false;
++                if(!same)diff++;total++;
++              }
++              for(int y=0;y<64;y++)for(int x=0;x<64;x++) {
++                int d=(y*768+f*64+x)*4;byte a=output[d+3];if(a!=0&&a!=255)semi++;
++                if(x<24&&a>0)foot=Math.Max(foot,y);
++                int bg=((x/4+y/4)%2==0)?235:205;
++                var c=a==0?Color.FromArgb(bg,bg,bg):Color.FromArgb(a,output[d+2],output[d+1],output[d]);
++                for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++)contact.SetPixel(f*128+x*2+xx,(star-1)*128+y*2+yy,c);
++              }
++              feetMin=Math.Min(feetMin,foot);feetMax=Math.Max(feetMax,foot);
++            }
++            if(diff!=0||alpha!=0||semi!=0)throw new Exception("pixel verification "+name);
++            lines.Add(name+",12,"+diff+","+alpha+","+semi+","+(role=="cannon"?feetMin.ToString():"NA")+","+(role=="cannon"?feetMax.ToString():"NA"));
++          }
++        }
++        contact.Save(Path.Combine(task,"preview-14","B-all-frames-"+role+".png"),ImageFormat.Png);
++      }
++    }
++    File.WriteAllLines(Path.Combine(task,"preview-14","B-dotnet-verification.csv"),lines);
++    return "Independent System.Drawing decode: 25 GIFs / 25 PNGs / 300 frames / "+total+" enlarged pixels; RGBA-visible mismatches=0; GIF transparent to PNG opaque=0; transparent source pixels="+transparent+"; semi-transparent PNG pixels=0.";
++  }
++}
++'@
++$taskDir = Split-Path -Parent $PSScriptRoot
++$repoDir = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
++[VerifyB]::Run($repoDir,$taskDir)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1'" in C:\Users\pc\Documents\game
+ exited 1 in 360ms:
+& : 이 시스템에서 스크립트를 실행할 수 없으므로 C:\Users\pc\Documents\game\work\2026-12-01-모션외형\preview-14\verify-b-dotnet.ps1 파일을 로드할 수 없
+습니다. 자세한 내용은 about_Execution_Policies(https://go.microsoft.com/fwlink/?LinkID=135170)를 참조하십시오.
+위치 줄:2 문자:3
++ & 'work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1'
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : 보안 오류: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$verificationText = Get-Content -Raw -Encoding UTF8 '"'work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1'
+"'$verificationSource = [regex]::Match($verificationText, "(?s)@'"'\\r?\\n(.*?)\\r?\\n'@\").Groups[1].Value
+Add-Type -AssemblyName System.Drawing
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition "'$verificationSource
+[VerifyB]::Run('"'C:\\Users\\pc\\Documents\\game','C:\\Users\\pc\\Documents\\game\\work\\2026-12-01-모션외형')" in C:\Users\pc\Documents\game
+ succeeded in 2825ms:
+Independent System.Drawing decode: 25 GIFs / 25 PNGs / 300 frames / 19660800 enlarged pixels; RGBA-visible mismatches=0; GIF transparent to PNG opaque=0; transparent source pixels=13709216; semi-transparent PNG pixels=0.
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+저장한 25장은 후보 GIF와 픽셀 단위로 일치하며, 반투명 점과 투명 배경이 불투명하게 남은 점은 모두 0개입니다.
+
+다만 화차 후보 자체에서 규격 차이를 발견했습니다. 바퀴 아래 여백은 4px이지만, 병사 발 아래는 5~7px입니다. “색·모양을 고치지 않는다”는 지시대로 그대로 보존하고, 보고서에는 정확한 복원은 통과했지만 발 위치 조건은 미달이라고 적겠습니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+foreach ($star in 1..5) {
+ $bmp = [System.Drawing.Bitmap]::FromFile((Join-Path (Get-Location) "assets/sprites/unit/cannon_s$star.png"))
+ $result = foreach ($frame in 0..11) {
+  $bottom = -1
+  foreach ($y in 0..63) { foreach ($x in 0..28) { if ($bmp.GetPixel($frame*64+$x,$y).A -gt 0) { $bottom = [Math]::Max($bottom,$y) } } }
+  $at59 = foreach ($x in 0..63) { if ($bmp.GetPixel($frame*64+$x,59).A -gt 0) { $x } }
+  "${frame}: leftBody=$bottom; groundX=$($at59 -join '"',')\"
+ }
+ \"cannon_s"'$star : $($result -join '"' | ')\"
+ "'$bmp.Dispose()
+}' in C:\Users\pc\Documents\game
+ succeeded in 910ms:
+cannon_s1 : 0: leftBody=57; groundX=39,40,41,42,43 | 1: leftBody=57; groundX=39,40,41,42,43 | 2: leftBody=57; groundX=40,41,42,43,44 | 3: leftBody=57; groundX=40,41,42,43,44 | 4: leftBody=57; groundX=39,40,41,42,43,44 | 5: leftBody=57; groundX=41,42,43,44,45,46 | 6: leftBody=57; groundX=39,40,41,42,43,44 | 7: leftBody=57; groundX=39,40,41,42,43,44 | 8: leftBody=57; groundX=42,43,44,45,46 | 9: leftBody=57; groundX=42,43,44,45,46 | 10: leftBody=57; groundX=41,42,43,44,45 | 11: leftBody=57; groundX=43,44,45,46,47
+cannon_s2 : 0: leftBody=57; groundX=41,42 | 1: leftBody=57; groundX=41,42 | 2: leftBody=57; groundX=40,41,42,43,44,45 | 3: leftBody=57; groundX=40,41,42,43,44 | 4: leftBody=57; groundX=39,40,41,42,43,44 | 5: leftBody=57; groundX=41,42,43,44,45 | 6: leftBody=57; groundX=39,40,41,42,43,44 | 7: leftBody=57; groundX=39,40,41,42,43,44 | 8: leftBody=57; groundX=41,42,43,44,45 | 9: leftBody=57; groundX=40,41,42,43,44,45 | 10: leftBody=57; groundX=41,42,45 | 11: leftBody=57; groundX=43,44,45,46,47
+cannon_s3 : 0: leftBody=57; groundX=40,41,42,43 | 1: leftBody=57; groundX=40,41,42,43 | 2: leftBody=57; groundX=41,42,43,44 | 3: leftBody=57; groundX=40,41,42,43,44 | 4: leftBody=57; groundX=40,41,42,43,44 | 5: leftBody=57; groundX=41,42,43,44,45 | 6: leftBody=57; groundX=40,41,42,43,44 | 7: leftBody=57; groundX=39,40,41,42,43 | 8: leftBody=57; groundX=41,42,43,44,45 | 9: leftBody=57; groundX=41,42,43,44 | 10: leftBody=57; groundX=41,42,43,44,45 | 11: leftBody=57; groundX=42,43,44,45,46
+cannon_s4 : 0: leftBody=57; groundX=42,43,44 | 1: leftBody=57; groundX=42,43,44 | 2: leftBody=57; groundX=43,44,45 | 3: leftBody=57; groundX=43,44,45 | 4: leftBody=57; groundX=44 | 5: leftBody=57; groundX=42,43,44,45 | 6: leftBody=57; groundX=42,43,44,45 | 7: leftBody=57; groundX=42,43,44,45 | 8: leftBody=58; groundX=42,43,44,45 | 9: leftBody=58; groundX=41,42,43,44 | 10: leftBody=58; groundX=42,43,44 | 11: leftBody=58; groundX=43,44,45
+cannon_s5 : 0: leftBody=57; groundX=41,42,43,44,45 | 1: leftBody=57; groundX=41,42,43,44,45 | 2: leftBody=57; groundX=40,41,42,43,44,45 | 3: leftBody=57; groundX=40,41,42,43,44,45,46 | 4: leftBody=57; groundX=40,41,42,43,44,45,46 | 5: leftBody=57; groundX=41,42,43,44,45,46,47 | 6: leftBody=57; groundX=40,41,42,43,44,45,46 | 7: leftBody=57; groundX=40,41,42,43,44,45,46 | 8: leftBody=57; groundX=41,42,43,44,45,46 | 9: leftBody=57; groundX=40,41,42,43,44,45 | 10: leftBody=57; groundX=41,42,43,44,45,46 | 11: leftBody=57; groundX=42,43,44,45,46,47
+
+apply patch
+patch: completed
+C:\Users\pc\Documents\game\work\2026-12-01-모션외형\preview-14\verify-b-dotnet.ps1
+diff --git a/work/2026-12-01-모션외형/preview-14/restore-b.cjs b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5bd27727a3413fcac21352faa5a49dd11673fab
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+@@ -0,0 +1,102 @@
++// Exact B GIF -> RGBA PNG restoration. No external packages or Python.
++const fs = require('node:fs');
++const path = require('node:path');
++const zlib = require('node:zlib');
++const crypto = require('node:crypto');
++const root = path.resolve(__dirname, '../../..');
++const task = path.dirname(__dirname);
++const roles = ['healer','cannon','twin','general','sniper'];
++const keys = new Set(['4a0f42','8a1a7a','c62aa8','f27ae0']);
++const assert = (ok, message) => { if (!ok) throw new Error(message); };
++const hash = b => crypto.createHash('sha256').update(b).digest('hex');
++
++function decodeGif(b) {
++  assert(['GIF87a','GIF89a'].includes(b.toString('ascii',0,6)), 'GIF signature');
++  let p=6;
++  const u16=()=>{let n=b.readUInt16LE(p);p+=2;return n;};
++  const w=u16(),h=u16(),packed=b[p++],background=b[p++]; p++;
++  const palette=n=>{let a=b.subarray(p,p+n*3);p+=n*3;return a;};
++  const global=(packed&128)?palette(1<<((packed&7)+1)):null;
++  const blocks=()=>{let parts=[];while(true){let n=b[p++];if(!n)break;parts.push(b.subarray(p,p+n));p+=n;}return Buffer.concat(parts);};
++  let gce=null,frames=[];
++  while(p<b.length) {
++    let tag=b[p++];
++    if(tag===0x3b) break;
++    if(tag===0x21) {
++      const type=b[p++];
++      if(type===0xf9){assert(b[p++]===4,'GCE size');let flags=b[p++],delay=u16(),transparent=b[p++];assert(b[p++]===0,'GCE end');gce={disposal:(flags>>2)&7,transparent:(flags&1)?transparent:null,delay};}
++      else blocks();
++      continue;
++    }
++    assert(tag===0x2c,'GIF image tag');
++    const x=u16(),y=u16(),fw=u16(),fh=u16(),flags=b[p++];
++    const pal=(flags&128)?palette(1<<((flags&7)+1)):global;
++    assert(w===256&&h===256&&x===0&&y===0&&fw===w&&fh===h,'Expected full 256x256 GIF frames');
++    assert(gce&&gce.transparent!==null&&gce.disposal===2,'Expected explicit transparent full frames with disposal 2');
++    const min=b[p++],data=blocks(),clear=1<<min,end=clear+1;
++    let bit=0,size=min+1,next=end+1,dict=[],prev=null,out=[];
++    const reset=()=>{dict=Array.from({length:clear},(_,i)=>[i]);size=min+1;next=end+1;prev=null;};
++    reset(); let ended=false;
++    while(bit+size<=data.length*8){
++      let code=0;for(let k=0;k<size;k++)code|=((data[(bit+k)>>3]>>((bit+k)&7))&1)<<k;bit+=size;
++      if(code===clear){reset();continue;} if(code===end){ended=true;break;}
++      let entry=dict[code];if(!entry&&code===next&&prev)entry=prev.concat(prev[0]);
++      assert(entry,'Invalid LZW code');for(const v of entry)out.push(v);
++      if(prev&&next<4096){dict[next++]=prev.concat(entry[0]);if(next===(1<<size)&&size<12)size++;}prev=entry;
++    }
++    assert(ended&&out.length===w*h,'LZW output length');
++    if(flags&64){let deinterlaced=new Array(out.length),src=0;for(const [start,step] of [[0,8],[4,8],[2,4],[1,2]])for(let yy=start;yy<h;yy+=step)for(let xx=0;xx<w;xx++)deinterlaced[yy*w+xx]=out[src++];out=deinterlaced;}
++    let rgba=Buffer.alloc(w*h*4),transparentPixels=0;
++    out.forEach((index,i)=>{if(index===gce.transparent){transparentPixels++;return;}assert(index*3+2<pal.length,'Palette index');pal.copy(rgba,i*4,index*3,index*3+3);rgba[i*4+3]=255;});
++    frames.push({rgba,transparentPixels,...gce});gce=null;
++  }
++  assert(frames.length===12,'Expected 12 GIF frames');
++  return {w,h,background,frames};
++}
++
++let crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
++function crc(b){let c=0xffffffff;for(const v of b)c=crcTable[(c^v)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
++function chunk(type,data){let t=Buffer.from(type),out=Buffer.alloc(data.length+12);out.writeUInt32BE(data.length);t.copy(out,4);data.copy(out,8);out.writeUInt32BE(crc(Buffer.concat([t,data])),out.length-4);return out;}
++function encodePng(w,h,rgba){let hdr=Buffer.alloc(13);hdr.writeUInt32BE(w);hdr.writeUInt32BE(h,4);hdr[8]=8;hdr[9]=6;let scan=Buffer.alloc((w*4+1)*h);for(let y=0;y<h;y++)rgba.copy(scan,y*(w*4+1)+1,y*w*4,(y+1)*w*4);return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',hdr),chunk('IDAT',zlib.deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);}
++function decodePng(b){
++  assert(b.subarray(0,8).toString('hex')==='89504e470d0a1a0a','PNG signature');let p=8,hdr,idat=[];
++  while(p<b.length){let n=b.readUInt32BE(p),type=b.toString('ascii',p+4,p+8),d=b.subarray(p+8,p+8+n);assert(crc(b.subarray(p+4,p+8+n))===b.readUInt32BE(p+8+n),'PNG CRC');if(type==='IHDR')hdr=d;if(type==='IDAT')idat.push(d);p+=n+12;}
++  const w=hdr.readUInt32BE(0),h=hdr.readUInt32BE(4);assert(hdr[8]===8&&hdr[9]===6&&hdr[12]===0,'PNG RGBA8 noninterlaced');
++  let raw=zlib.inflateSync(Buffer.concat(idat)),rgba=Buffer.alloc(w*h*4),stride=w*4;assert(raw.length===(stride+1)*h,'PNG length');
++  for(let y=0;y<h;y++){let f=raw[y*(stride+1)];assert(f<=4,'PNG filter');for(let x=0;x<stride;x++){let a=x>=4?rgba[y*stride+x-4]:0,b=y?rgba[(y-1)*stride+x]:0,c=y&&x>=4?rgba[(y-1)*stride+x-4]:0,q=a+b-c,pa=Math.abs(q-a),pb=Math.abs(q-b),pc=Math.abs(q-c),predict=f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):pa<=pb&&pa<=pc?a:pb<=pc?b:c;rgba[y*stride+x]=(raw[y*(stride+1)+1+x]+predict)&255;}}
++  return {w,h,rgba};
++}
++function hsv(r,g,b){r/=255;g/=255;b/=255;let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0;if(d){h=max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return[h,max?d/max:0,max];}
++function classify(r,g,b){let[h,s,v]=hsv(r,g,b),glaze=s>=0.35&&h>=0.76&&h<=0.96;return{glaze,gold:!glaze&&h>=0.08&&h<=0.17&&s>0.4&&v>0.55};}
++function reduce(gif){let sheet=Buffer.alloc(768*64*4),unequal=0;for(let f=0;f<12;f++)for(let y=0;y<64;y++)for(let x=0;x<64;x++){let src=(y*4*256+x*4)*4,dst=(y*768+f*64+x)*4;gif.frames[f].rgba.copy(sheet,dst,src,src+4);for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let at=((y*4+dy)*256+x*4+dx)*4;for(let c=0;c<4;c++)if(gif.frames[f].rgba[at+c]!==sheet[dst+c])unequal++;}}assert(unequal===0,'Nonuniform 4x4 block');return sheet;}
++function inspect(name,png,gif){
++  assert(png.w===768&&png.h===64,'PNG dimensions');let colors=new Set(),usedKeys=new Set(),invalidKeys=new Set(),semi=0,empty=0,diff=0,alphaMismatch=0,transparent=0,borderOpaque=0,frames=[],idle={opaque:0,glaze:0,gold:0};
++  for(let f=0;f<12;f++){let count=0,minX=64,minY=64,maxX=-1,maxY=-1;
++    for(let y=0;y<64;y++)for(let x=0;x<64;x++){let at=(y*768+f*64+x)*4,[r,g,b,a]=png.rgba.subarray(at,at+4);if(a!==0&&a!==255)semi++;
++      if(a){count++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);let hex=png.rgba.subarray(at,at+3).toString('hex');if(keys.has(hex))usedKeys.add(hex);else colors.add(hex);let c=classify(r,g,b);if(c.glaze&&!keys.has(hex))invalidKeys.add(hex);if(f===0){idle.opaque++;idle.glaze+=+c.glaze;idle.gold+=+c.gold;}if(x===0||x===63||y===0||y===63)borderOpaque++;}else transparent++;
++      for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let src=((y*4+dy)*256+x*4+dx)*4,source=gif.frames[f].rgba;if(source[src+3]===0&&a!==0)alphaMismatch++;let same=true;for(let c=0;c<4;c++)if(source[src+c]!==png.rgba[at+c])same=false;if(!same)diff++;}
++    }if(!count)empty++;frames.push({frame:f,opaque:count,minX,minY,maxX,maxY,bottomPadding:63-maxY,gifTransparent:gif.frames[f].transparentPixels});
++  }
++  let result={name,width:png.w,height:png.h,frameCount:12,emptyFrames:empty,semiTransparent:semi,transparentPixels:transparent,borderOpaquePixels:borderOpaque,nonKeyColors:colors.size,keyColors:[...usedKeys],invalidKeyColors:[...invalidKeys],upscaledPixelDifferences:diff,transparentToOpaque:alphaMismatch,frames,idle:{...idle,glazePct:idle.glaze/idle.opaque*100,goldPct:idle.gold/idle.opaque*100}};
++  result.pass=empty===0&&semi===0&&colors.size<=32&&invalidKeys.size===0&&diff===0&&alphaMismatch===0&&borderOpaque===0&&frames.every(f=>f.bottomPadding===4);
++  return result;
++}
++function main(){
++  const write=process.argv.includes('--write'),entries=[];
++  for(const role of roles)for(let star=1;star<=5;star++){let name=role+'_s'+star,source=fs.readFileSync(path.join(__dirname,'candidate-'+name+'.gif')),gif=decodeGif(source),rgba=reduce(gif),png=encodePng(768,64,rgba),check=inspect(name,decodePng(png),gif);assert(check.pass,JSON.stringify(check));entries.push({name,source,gif,png,check});}
++  console.log('Preflight: 25 GIFs, 300 frames, 1,228,800 uniform 4x4 blocks; exact conversion checks passed.');
++  if(!write){console.log(JSON.stringify(entries.map(e=>e.check),null,2));return;}
++  let sheet=Buffer.alloc(1280*1280*4),results=[];
++  for(let n=0;n<entries.length;n++){
++    let e=entries[n],file=path.join(root,'assets/sprites/unit',e.name+'.png'),old=fs.readFileSync(file);fs.writeFileSync(file,e.png);
++    let saved=fs.readFileSync(file),png=decodePng(saved),source=fs.readFileSync(path.join(__dirname,'candidate-'+e.name+'.gif')),gif=decodeGif(source),check=inspect(e.name,png,gif);assert(hash(source)===hash(e.source),'GIF changed');assert(check.pass,'Saved PNG verification failed');
++    check.sourceSha256=hash(source);check.previousPngSha256=hash(old);check.pngSha256=hash(saved);check.changed=hash(old)!==hash(saved);results.push(check);
++    let row=Math.floor(n/5),col=n%5;for(let y=0;y<256;y++)for(let x=0;x<256;x++){let src=(Math.floor(y/4)*768+Math.floor(x/4))*4,dst=((row*256+y)*1280+col*256+x)*4;png.rgba.copy(sheet,dst,src,src+4);}
++  }
++  fs.writeFileSync(path.join(task,'sheet-14.png'),encodePng(1280,1280,sheet));
++  let reread=decodePng(fs.readFileSync(path.join(task,'sheet-14.png')));assert(reread.rgba.equals(sheet),'Comparison sheet readback');
++  for(const bg of [0,255]){let review=Buffer.from(sheet);for(let p=0;p<review.length;p+=4){if(!review[p+3])review.fill(bg,p,p+3);review[p+3]=255;}fs.writeFileSync(path.join(__dirname,bg?'B-on-white.png':'B-on-black.png'),encodePng(1280,1280,review));}
++  fs.writeFileSync(path.join(__dirname,'B-verification.json'),JSON.stringify({source:'B candidates (Recommended)',method:'Explicit GIF transparency index; LZW; exact 4x4 inverse; RGBA PNG readback; full 4x upsample comparison',frames:300,uniformBlocks:1228800,comparedUpscaledPixels:19660800,results},null,2)+'\n');
++  console.log(JSON.stringify(results.map(({name,nonKeyColors,idle,pass,changed})=>({name,nonKeyColors,idle,pass,changed})),null,2));
++}
++main();
+diff --git a/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1 b/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b3446ef151e88a814fde110638761e6f9e93dbd
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1
+@@ -0,0 +1,59 @@
++$ErrorActionPreference = 'Stop'
++Add-Type -AssemblyName System.Drawing
++Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
++using System;
++using System.IO;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Runtime.InteropServices;
++using System.Collections.Generic;
++public class VerifyB {
++  static byte[] Pixels(Bitmap bitmap) {
++    var data=bitmap.LockBits(new Rectangle(0,0,bitmap.Width,bitmap.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
++    try { var result=new byte[bitmap.Width*bitmap.Height*4];for(int y=0;y<bitmap.Height;y++)Marshal.Copy(IntPtr.Add(data.Scan0,y*data.Stride),result,y*bitmap.Width*4,bitmap.Width*4);return result; }
++    finally { bitmap.UnlockBits(data); }
++  }
++  public static string Run(string root,string task) {
++    var lines=new List<string>();lines.Add("name,frames,rgba_differences,transparent_to_opaque,semi_transparent,cannon_left28_bottom_min,cannon_left28_bottom_max");
++    long total=0,transparent=0;
++    foreach(string role in new[]{"healer","cannon","twin","general","sniper"}) {
++      using(var contact=new Bitmap(1536,640,PixelFormat.Format32bppArgb)) {
++        for(int star=1;star<=5;star++) {
++          string name=role+"_s"+star;long diff=0,alpha=0,semi=0;int feetMin=64,feetMax=-1;
++          using(var png=new Bitmap(Path.Combine(root,"assets/sprites/unit",name+".png")))
++          using(var gif=(Bitmap)Image.FromFile(Path.Combine(task,"preview-14","candidate-"+name+".gif"))) {
++            if(png.Width!=768||png.Height!=64||gif.Width!=256||gif.Height!=256||gif.GetFrameCount(FrameDimension.Time)!=12)throw new Exception("dimensions/frames "+name);
++            var output=Pixels(png);
++            for(int f=0;f<12;f++) {
++              gif.SelectActiveFrame(FrameDimension.Time,f);var source=Pixels(gif);int foot=-1;
++              for(int y=0;y<256;y++)for(int x=0;x<256;x++) {
++                int s=(y*256+x)*4,d=((y/4)*768+f*64+x/4)*4;
++                if(source[s+3]==0){transparent++;if(output[d+3]!=0)alpha++;}
++                bool same=source[s+3]==output[d+3];
++                if(source[s+3]>0)for(int c=0;c<3;c++)if(source[s+c]!=output[d+c])same=false;
++                if(!same)diff++;total++;
++              }
++              for(int y=0;y<64;y++)for(int x=0;x<64;x++) {
++                int d=(y*768+f*64+x)*4;byte a=output[d+3];if(a!=0&&a!=255)semi++;
++                if(x<29&&a>0)foot=Math.Max(foot,y);
++                int bg=((x/4+y/4)%2==0)?235:205;
++                var c=a==0?Color.FromArgb(bg,bg,bg):Color.FromArgb(a,output[d+2],output[d+1],output[d]);
++                for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++)contact.SetPixel(f*128+x*2+xx,(star-1)*128+y*2+yy,c);
++              }
++              feetMin=Math.Min(feetMin,foot);feetMax=Math.Max(feetMax,foot);
++            }
++            if(diff!=0||alpha!=0||semi!=0)throw new Exception("pixel verification "+name);
++            lines.Add(name+",12,"+diff+","+alpha+","+semi+","+(role=="cannon"?feetMin.ToString():"NA")+","+(role=="cannon"?feetMax.ToString():"NA"));
++          }
++        }
++        contact.Save(Path.Combine(task,"preview-14","B-all-frames-"+role+".png"),ImageFormat.Png);
++      }
++    }
++    File.WriteAllLines(Path.Combine(task,"preview-14","B-dotnet-verification.csv"),lines);
++    return "Independent System.Drawing decode: 25 GIFs / 25 PNGs / 300 frames / "+total+" enlarged pixels; RGBA-visible mismatches=0; GIF transparent to PNG opaque=0; transparent source pixels="+transparent+"; semi-transparent PNG pixels=0.";
++  }
++}
++'@
++$taskDir = Split-Path -Parent $PSScriptRoot
++$repoDir = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
++[VerifyB]::Run($repoDir,$taskDir)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$verificationText = Get-Content -Raw -Encoding UTF8 '"'work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1'
+"'$verificationSource = [regex]::Match($verificationText, "(?s)@'"'\\r?\\n(.*?)\\r?\\n'@\").Groups[1].Value
+Add-Type -AssemblyName System.Drawing
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition "'$verificationSource
+[VerifyB]::Run('"'C:\\Users\\pc\\Documents\\game','C:\\Users\\pc\\Documents\\game\\work\\2026-12-01-모션외형')" in C:\Users\pc\Documents\game
+ succeeded in 2687ms:
+Independent System.Drawing decode: 25 GIFs / 25 PNGs / 300 frames / 19660800 enlarged pixels; RGBA-visible mismatches=0; GIF transparent to PNG opaque=0; transparent source pixels=13709216; semi-transparent PNG pixels=0.
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+apply patch
+patch: completed
+C:\Users\pc\Documents\game\work\2026-12-01-모션외형\preview-14\restore-b.cjs
+diff --git a/work/2026-12-01-모션외형/preview-14/restore-b.cjs b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..70bb8281fe9f0bbfb6c7ddf9885d316c91e10853
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-14/restore-b.cjs
+@@ -0,0 +1,106 @@
++// Exact B GIF -> RGBA PNG restoration. No external packages or Python.
++const fs = require('node:fs');
++const path = require('node:path');
++const zlib = require('node:zlib');
++const crypto = require('node:crypto');
++const root = path.resolve(__dirname, '../../..');
++const task = path.dirname(__dirname);
++const roles = ['healer','cannon','twin','general','sniper'];
++const keys = new Set(['4a0f42','8a1a7a','c62aa8','f27ae0']);
++const assert = (ok, message) => { if (!ok) throw new Error(message); };
++const hash = b => crypto.createHash('sha256').update(b).digest('hex');
++
++function decodeGif(b) {
++  assert(['GIF87a','GIF89a'].includes(b.toString('ascii',0,6)), 'GIF signature');
++  let p=6;
++  const u16=()=>{let n=b.readUInt16LE(p);p+=2;return n;};
++  const w=u16(),h=u16(),packed=b[p++],background=b[p++]; p++;
++  const palette=n=>{let a=b.subarray(p,p+n*3);p+=n*3;return a;};
++  const global=(packed&128)?palette(1<<((packed&7)+1)):null;
++  const blocks=()=>{let parts=[];while(true){let n=b[p++];if(!n)break;parts.push(b.subarray(p,p+n));p+=n;}return Buffer.concat(parts);};
++  let gce=null,frames=[];
++  while(p<b.length) {
++    let tag=b[p++];
++    if(tag===0x3b) break;
++    if(tag===0x21) {
++      const type=b[p++];
++      if(type===0xf9){assert(b[p++]===4,'GCE size');let flags=b[p++],delay=u16(),transparent=b[p++];assert(b[p++]===0,'GCE end');gce={disposal:(flags>>2)&7,transparent:(flags&1)?transparent:null,delay};}
++      else blocks();
++      continue;
++    }
++    assert(tag===0x2c,'GIF image tag');
++    const x=u16(),y=u16(),fw=u16(),fh=u16(),flags=b[p++];
++    const pal=(flags&128)?palette(1<<((flags&7)+1)):global;
++    assert(w===256&&h===256&&x===0&&y===0&&fw===w&&fh===h,'Expected full 256x256 GIF frames');
++    assert(gce&&gce.transparent!==null&&gce.disposal===2,'Expected explicit transparent full frames with disposal 2');
++    const min=b[p++],data=blocks(),clear=1<<min,end=clear+1;
++    let bit=0,size=min+1,next=end+1,dict=[],prev=null,out=[];
++    const reset=()=>{dict=Array.from({length:clear},(_,i)=>[i]);size=min+1;next=end+1;prev=null;};
++    reset(); let ended=false;
++    while(bit+size<=data.length*8){
++      let code=0;for(let k=0;k<size;k++)code|=((data[(bit+k)>>3]>>((bit+k)&7))&1)<<k;bit+=size;
++      if(code===clear){reset();continue;} if(code===end){ended=true;break;}
++      let entry=dict[code];if(!entry&&code===next&&prev)entry=prev.concat(prev[0]);
++      assert(entry,'Invalid LZW code');for(const v of entry)out.push(v);
++      if(prev&&next<4096){dict[next++]=prev.concat(entry[0]);if(next===(1<<size)&&size<12)size++;}prev=entry;
++    }
++    assert(ended&&out.length===w*h,'LZW output length');
++    if(flags&64){let deinterlaced=new Array(out.length),src=0;for(const [start,step] of [[0,8],[4,8],[2,4],[1,2]])for(let yy=start;yy<h;yy+=step)for(let xx=0;xx<w;xx++)deinterlaced[yy*w+xx]=out[src++];out=deinterlaced;}
++    let rgba=Buffer.alloc(w*h*4),transparentPixels=0;
++    out.forEach((index,i)=>{if(index===gce.transparent){transparentPixels++;return;}assert(index*3+2<pal.length,'Palette index');pal.copy(rgba,i*4,index*3,index*3+3);rgba[i*4+3]=255;});
++    frames.push({rgba,transparentPixels,...gce});gce=null;
++  }
++  assert(frames.length===12,'Expected 12 GIF frames');
++  return {w,h,background,frames};
++}
++
++let crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
++function crc(b){let c=0xffffffff;for(const v of b)c=crcTable[(c^v)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
++function chunk(type,data){let t=Buffer.from(type),out=Buffer.alloc(data.length+12);out.writeUInt32BE(data.length);t.copy(out,4);data.copy(out,8);out.writeUInt32BE(crc(Buffer.concat([t,data])),out.length-4);return out;}
++function encodePng(w,h,rgba){let hdr=Buffer.alloc(13);hdr.writeUInt32BE(w);hdr.writeUInt32BE(h,4);hdr[8]=8;hdr[9]=6;let scan=Buffer.alloc((w*4+1)*h);for(let y=0;y<h;y++)rgba.copy(scan,y*(w*4+1)+1,y*w*4,(y+1)*w*4);return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',hdr),chunk('IDAT',zlib.deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);}
++function decodePng(b){
++  assert(b.subarray(0,8).toString('hex')==='89504e470d0a1a0a','PNG signature');let p=8,hdr,idat=[];
++  while(p<b.length){let n=b.readUInt32BE(p),type=b.toString('ascii',p+4,p+8),d=b.subarray(p+8,p+8+n);assert(crc(b.subarray(p+4,p+8+n))===b.readUInt32BE(p+8+n),'PNG CRC');if(type==='IHDR')hdr=d;if(type==='IDAT')idat.push(d);p+=n+12;}
++  const w=hdr.readUInt32BE(0),h=hdr.readUInt32BE(4);assert(hdr[8]===8&&hdr[9]===6&&hdr[12]===0,'PNG RGBA8 noninterlaced');
++  let raw=zlib.inflateSync(Buffer.concat(idat)),rgba=Buffer.alloc(w*h*4),stride=w*4;assert(raw.length===(stride+1)*h,'PNG length');
++  for(let y=0;y<h;y++){let f=raw[y*(stride+1)];assert(f<=4,'PNG filter');for(let x=0;x<stride;x++){let a=x>=4?rgba[y*stride+x-4]:0,b=y?rgba[(y-1)*stride+x]:0,c=y&&x>=4?rgba[(y-1)*stride+x-4]:0,q=a+b-c,pa=Math.abs(q-a),pb=Math.abs(q-b),pc=Math.abs(q-c),predict=f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):pa<=pb&&pa<=pc?a:pb<=pc?b:c;rgba[y*stride+x]=(raw[y*(stride+1)+1+x]+predict)&255;}}
++  return {w,h,rgba};
++}
++function hsv(r,g,b){r/=255;g/=255;b/=255;let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0;if(d){h=max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return[h,max?d/max:0,max];}
++function classify(r,g,b){let[h,s,v]=hsv(r,g,b),glaze=s>=0.35&&h>=0.76&&h<=0.96;return{glaze,gold:!glaze&&h>=0.08&&h<=0.17&&s>0.4&&v>0.55};}
++function reduce(gif){let sheet=Buffer.alloc(768*64*4),unequal=0;for(let f=0;f<12;f++)for(let y=0;y<64;y++)for(let x=0;x<64;x++){let src=(y*4*256+x*4)*4,dst=(y*768+f*64+x)*4;gif.frames[f].rgba.copy(sheet,dst,src,src+4);for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let at=((y*4+dy)*256+x*4+dx)*4;for(let c=0;c<4;c++)if(gif.frames[f].rgba[at+c]!==sheet[dst+c])unequal++;}}assert(unequal===0,'Nonuniform 4x4 block');return sheet;}
++function inspect(name,png,gif){
++  assert(png.w===768&&png.h===64,'PNG dimensions');let colors=new Set(),usedKeys=new Set(),invalidKeys=new Set(),semi=0,empty=0,diff=0,alphaMismatch=0,transparent=0,borderOpaque=0,frames=[],idle={opaque:0,glaze:0,gold:0};
++  for(let f=0;f<12;f++){let count=0,minX=64,minY=64,maxX=-1,maxY=-1,bodyMaxY=-1;
++    for(let y=0;y<64;y++)for(let x=0;x<64;x++){let at=(y*768+f*64+x)*4,[r,g,b,a]=png.rgba.subarray(at,at+4);if(a!==0&&a!==255)semi++;
++      if(a){if(!name.startsWith('cannon_')||x<29)bodyMaxY=Math.max(bodyMaxY,y);count++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);let hex=png.rgba.subarray(at,at+3).toString('hex');if(keys.has(hex))usedKeys.add(hex);else colors.add(hex);let c=classify(r,g,b);if(c.glaze&&!keys.has(hex))invalidKeys.add(hex);if(f===0){idle.opaque++;idle.glaze+=+c.glaze;idle.gold+=+c.gold;}if(x===0||x===63||y===0||y===63)borderOpaque++;}else transparent++;
++      for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){let src=((y*4+dy)*256+x*4+dx)*4,source=gif.frames[f].rgba;if(source[src+3]===0&&a!==0)alphaMismatch++;let same=true;for(let c=0;c<4;c++)if(source[src+c]!==png.rgba[at+c])same=false;if(!same)diff++;}
++    }if(!count)empty++;frames.push({frame:f,opaque:count,minX,minY,maxX,maxY,bottomPadding:63-maxY,bodyMaxY,bodyBottomPadding:63-bodyMaxY,gifTransparent:gif.frames[f].transparentPixels});
++  }
++  let result={name,width:png.w,height:png.h,frameCount:12,emptyFrames:empty,semiTransparent:semi,transparentPixels:transparent,borderOpaquePixels:borderOpaque,nonKeyColors:colors.size,keyColors:[...usedKeys],invalidKeyColors:[...invalidKeys],upscaledPixelDifferences:diff,transparentToOpaque:alphaMismatch,frames,idle:{...idle,glazePct:idle.glaze/idle.opaque*100,goldPct:idle.gold/idle.opaque*100}};
++  result.conversionPass=empty===0&&semi===0&&colors.size<=32&&invalidKeys.size===0&&diff===0&&alphaMismatch===0&&borderOpaque===0&&frames.every(f=>f.bottomPadding===4);
++  result.footAlignmentPass=frames.every(f=>f.bodyBottomPadding===4);
++  result.pass=result.conversionPass&&result.footAlignmentPass;
++  return result;
++}
++function main(){
++  const write=process.argv.includes('--write'),entries=[];
++  for(const role of roles)for(let star=1;star<=5;star++){let name=role+'_s'+star,source=fs.readFileSync(path.join(__dirname,'candidate-'+name+'.gif')),gif=decodeGif(source),rgba=reduce(gif),png=encodePng(768,64,rgba),check=inspect(name,decodePng(png),gif);assert(check.conversionPass,JSON.stringify(check));entries.push({name,source,gif,png,check});}
++  console.log('Foot alignment is separate from exact conversion; cannon body uses x=0..28.');
++  console.log('Preflight: 25 GIFs, 300 frames, 1,228,800 uniform 4x4 blocks; exact conversion checks passed.');
++  if(!write){console.log(JSON.stringify(entries.map(e=>e.check),null,2));return;}
++  let sheet=Buffer.alloc(1280*1280*4),results=[];
++  for(let n=0;n<entries.length;n++){
++    let e=entries[n],file=path.join(root,'assets/sprites/unit',e.name+'.png'),old=fs.readFileSync(file);fs.writeFileSync(file,e.png);
++    let saved=fs.readFileSync(file),png=decodePng(saved),source=fs.readFileSync(path.join(__dirname,'candidate-'+e.name+'.gif')),gif=decodeGif(source),check=inspect(e.name,png,gif);assert(hash(source)===hash(e.source),'GIF changed');assert(check.conversionPass,'Saved PNG verification failed');
++    check.sourceSha256=hash(source);check.previousPngSha256=hash(old);check.pngSha256=hash(saved);check.changed=hash(old)!==hash(saved);results.push(check);
++    let row=Math.floor(n/5),col=n%5;for(let y=0;y<256;y++)for(let x=0;x<256;x++){let src=(Math.floor(y/4)*768+Math.floor(x/4))*4,dst=((row*256+y)*1280+col*256+x)*4;png.rgba.copy(sheet,dst,src,src+4);}
++  }
++  fs.writeFileSync(path.join(task,'sheet-14.png'),encodePng(1280,1280,sheet));
++  let reread=decodePng(fs.readFileSync(path.join(task,'sheet-14.png')));assert(reread.rgba.equals(sheet),'Comparison sheet readback');
++  for(const bg of [0,255]){let review=Buffer.from(sheet);for(let p=0;p<review.length;p+=4){if(!review[p+3])review.fill(bg,p,p+3);review[p+3]=255;}fs.writeFileSync(path.join(__dirname,bg?'B-on-white.png':'B-on-black.png'),encodePng(1280,1280,review));}
++  fs.writeFileSync(path.join(__dirname,'B-verification.json'),JSON.stringify({source:'B candidates (Recommended)',method:'Explicit GIF transparency index; LZW; exact 4x4 inverse; RGBA PNG readback; full 4x upsample comparison',frames:300,uniformBlocks:1228800,comparedUpscaledPixels:19660800,results},null,2)+'\n');
++  console.log(JSON.stringify(results.map(({name,nonKeyColors,idle,pass,changed})=>({name,nonKeyColors,idle,pass,changed})),null,2));
++}
++module.exports={decodeGif,decodePng,inspect,hash};
++if(require.main===module)main();
+diff --git a/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1 b/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b3446ef151e88a814fde110638761e6f9e93dbd
+--- /dev/null
++++ b/work/2026-12-01-모션외형/preview-14/verify-b-dotnet.ps1
+@@ -0,0 +1,59 @@
++$ErrorActionPreference = 'Stop'
++Add-Type -AssemblyName System.Drawing
++Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
++using System;
++using System.IO;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Runtime.InteropServices;
++using System.Collections.Generic;
++public class VerifyB {
++  static byte[] Pixels(Bitmap bitmap) {
++    var data=bitmap.LockBits(new Rectangle(0,0,bitmap.Width,bitmap.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
++    try { var result=new byte[bitmap.Width*bitmap.Height*4];for(int y=0;y<bitmap.Height;y++)Marshal.Copy(IntPtr.Add(data.Scan0,y*data.Stride),result,y*bitmap.Width*4,bitmap.Width*4);return result; }
++    finally { bitmap.UnlockBits(data); }
++  }
++  public static string Run(string root,string task) {
++    var lines=new List<string>();lines.Add("name,frames,rgba_differences,transparent_to_opaque,semi_transparent,cannon_left28_bottom_min,cannon_left28_bottom_max");
++    long total=0,transparent=0;
++    foreach(string role in new[]{"healer","cannon","twin","general","sniper"}) {
++      using(var contact=new Bitmap(1536,640,PixelFormat.Format32bppArgb)) {
++        for(int star=1;star<=5;star++) {
++          string name=role+"_s"+star;long diff=0,alpha=0,semi=0;int feetMin=64,feetMax=-1;
++          using(var png=new Bitmap(Path.Combine(root,"assets/sprites/unit",name+".png")))
++          using(var gif=(Bitmap)Image.FromFile(Path.Combine(task,"preview-14","candidate-"+name+".gif"))) {
++            if(png.Width!=768||png.Height!=64||gif.Width!=256||gif.Height!=256||gif.GetFrameCount(FrameDimension.Time)!=12)throw new Exception("dimensions/frames "+name);
++            var output=Pixels(png);
++            for(int f=0;f<12;f++) {
++              gif.SelectActiveFrame(FrameDimension.Time,f);var source=Pixels(gif);int foot=-1;
++              for(int y=0;y<256;y++)for(int x=0;x<256;x++) {
++                int s=(y*256+x)*4,d=((y/4)*768+f*64+x/4)*4;
++                if(source[s+3]==0){transparent++;if(output[d+3]!=0)alpha++;}
++                bool same=source[s+3]==output[d+3];
++                if(source[s+3]>0)for(int c=0;c<3;c++)if(source[s+c]!=output[d+c])same=false;
++                if(!same)diff++;total++;
++              }
++              for(int y=0;y<64;y++)for(int x=0;x<64;x++) {
++                int d=(y*768+f*64+x)*4;byte a=output[d+3];if(a!=0&&a!=255)semi++;
++                if(x<29&&a>0)foot=Math.Max(foot,y);
++                int bg=((x/4+y/4)%2==0)?235:205;
++                var c=a==0?Color.FromArgb(bg,bg,bg):Color.FromArgb(a,output[d+2],output[d+1],output[d]);
++                for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++)contact.SetPixel(f*128+x*2+xx,(star-1)*128+y*2+yy,c);
++              }
++              feetMin=Math.Min(feetMin,foot);feetMax=Math.Max(feetMax,foot);
++            }
++            if(diff!=0||alpha!=0||semi!=0)throw new Exception("pixel verification "+name);
++            lines.Add(name+",12,"+diff+","+alpha+","+semi+","+(role=="cannon"?feetMin.ToString():"NA")+","+(role=="cannon"?feetMax.ToString():"NA"));
++          }
++        }
++        contact.Save(Path.Combine(task,"preview-14","B-all-frames-"+role+".png"),ImageFormat.Png);
++      }
++    }
++    File.WriteAllLines(Path.Combine(task,"preview-14","B-dotnet-verification.csv"),lines);
++    return "Independent System.Drawing decode: 25 GIFs / 25 PNGs / 300 frames / "+total+" enlarged pixels; RGBA-visible mismatches=0; GIF transparent to PNG opaque=0; transparent source pixels="+transparent+"; semi-transparent PNG pixels=0.";
++  }
++}
++'@
++$taskDir = Split-Path -Parent $PSScriptRoot
++$repoDir = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
++[VerifyB]::Run($repoDir,$taskDir)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node -e \"const fs=require('node:fs'),p='work/2026-12-01-모션외형/preview-14/',v=require('./'+p+'restore-b.cjs'),j=JSON.parse(fs.readFileSync(p+'B-verification.json')); for(const r of j.results){const b=fs.readFileSync('assets/sprites/unit/'+r.name+'.png'),s=fs.readFileSync(p+'candidate-'+r.name+'.gif'); if(v.hash(b)"'!==r.pngSha256||v.hash(s)!==r.sourceSha256)throw Error('"'File changed'); Object.assign(r,v.inspect(r.name,v.decodePng(b),v.decodeGif(s)));} j.overallPass=j.results.every(r=>r.pass);j.exactConversionPass=j.results.every(r=>r.conversionPass);j.footAlignmentPass=j.results.every(r=>r.footAlignmentPass);j.footMethod='cannon: body x=0..28 excludes cart/wheel; other units: bottommost opaque pixel, visually checked';fs.writeFileSync(p+'B-verification.json',JSON.stringify(j,null,2)+'\\n');console.log(JSON.stringify({overallPass:j.overallPass,exactConversionPass:j.exactConversionPass,footAlignmentPass:j.footAlignmentPass,footFailures:j.results.filter(r=>"'!r.footAlignmentPass).map(r=>({name:r.name,padding:r.frames.map(f=>f.bodyBottomPadding)}))}));"' in C:\Users\pc\Documents\game
+ succeeded in 6101ms:
+{"overallPass":false,"exactConversionPass":true,"footAlignmentPass":false,"footFailures":[{"name":"cannon_s1","padding":[6,6,6,6,6,6,6,6,6,6,6,6]},{"name":"cannon_s2","padding":[6,6,6,6,6,6,6,6,6,6,6,6]},{"name":"cannon_s3","padding":[6,6,6,6,6,6,6,6,6,6,6,6]},{"name":"cannon_s4","padding":[6,6,6,6,6,6,6,6,5,5,5,5]},{"name":"cannon_s5","padding":[6,6,6,6,6,6,6,6,6,6,6,6]}]}
+
+codex
+화차의 발 영역을 다시 확인한 결과, 정확한 아래 여백은 5~6px입니다. 앞서 말한 7px은 좁은 측정 영역에서 앞발 일부가 빠진 값이라 정정합니다.
+
+유약·금 비율은 요청하신 HSV 방식으로 25장 모두 측정했습니다. ★1 유약은 최소 29.93%, ★5 유약은 최소 31.10%, ★5 금은 최대 9.14%입니다. 수레와 무기를 포함한 첫 칸의 불투명 점 전체를 분모로 썼으며, 상세 표와 발 위치 미달 내용을 보고서에 남기겠습니다.
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git -c core.quotepath=false status --porcelain' in C:\Users\pc\Documents\game
+ succeeded in 387ms:
+ M project.godot
+ M reports/boss/history.csv
+ M work/2026-12-01-모션외형/NOTES.md
+?? assets/sprites/unit/
+?? work/2026-11-28-로고/render-project/
+?? work/2026-11-28-로고/runtime-user/
+?? work/2026-11-28-표지/render-project/
+?? work/2026-11-30-UI그림/final-run2-backup/
+?? work/2026-12-01-모션외형/handoff-13.log
+?? work/2026-12-01-모션외형/handoff-14.log
+?? work/2026-12-01-모션외형/handoff-14.report.md
+?? work/2026-12-01-모션외형/handoff-14c.log
+?? work/2026-12-01-모션외형/preview-12/
+?? work/2026-12-01-모션외형/preview-13/
+?? work/2026-12-01-모션외형/preview-14/
+?? work/2026-12-01-모션외형/sheet-14.png
+
+context compacted
+codex
+결과: 실패
+
+B 후보 GIF 25개로 PNG 25장·비교 시트·보고서를 교체했습니다. **원본 복원은 통과했지만, 포병의 발 아래 여백이 5~6px여서 4px 조건은 실패**입니다. 원본과 동일해야 하므로 모양은 수정하지 않았습니다.
+
+직접 확인한 결과:
+
+- 25장 모두 768×64, 총 300칸, 빈 칸 0
+- 반투명 0, GIF 투명색이 불투명으로 남은 점 0
+- 4×4 블록 불일치 0, 다시 4배 확대했을 때 GIF와 다른 점 0
+- 검정·흰색 배경 띠 없음
+- 유약은 지정 열쇠색만 사용, 열쇠색 제외 14~20색
+- ★1 유약 최저 29.93%, ★5 유약 최저 31.10%·금 최고 9.14%
+
+GIF를 직접 해독해 정확히 축소했고, 별도 이미지 디코더로도 대조했습니다. 25장 각각의 유약·금 비율은 [상세 보고서](C:/Users/pc/Documents/game/work/2026-12-01-모션외형/handoff-14.report.md)에 기록했습니다. [새 비교 시트](C:/Users/pc/Documents/game/work/2026-12-01-모션외형/sheet-14.png)도 확인할 수 있습니다.
+
+게임 실행 확인은 하지 않았습니다. 저장소 Python 스크립트 실행·커밋·푸시는 하지 않았습니다. 복원 검사는 통과했으며, 재미·미술 판단은 사용자 몫입니다.
+tokens used
+93,430
+결과: 실패
+
+B 후보 GIF 25개로 PNG 25장·비교 시트·보고서를 교체했습니다. **원본 복원은 통과했지만, 포병의 발 아래 여백이 5~6px여서 4px 조건은 실패**입니다. 원본과 동일해야 하므로 모양은 수정하지 않았습니다.
+
+직접 확인한 결과:
+
+- 25장 모두 768×64, 총 300칸, 빈 칸 0
+- 반투명 0, GIF 투명색이 불투명으로 남은 점 0
+- 4×4 블록 불일치 0, 다시 4배 확대했을 때 GIF와 다른 점 0
+- 검정·흰색 배경 띠 없음
+- 유약은 지정 열쇠색만 사용, 열쇠색 제외 14~20색
+- ★1 유약 최저 29.93%, ★5 유약 최저 31.10%·금 최고 9.14%
+
+GIF를 직접 해독해 정확히 축소했고, 별도 이미지 디코더로도 대조했습니다. 25장 각각의 유약·금 비율은 [상세 보고서](C:/Users/pc/Documents/game/work/2026-12-01-모션외형/handoff-14.report.md)에 기록했습니다. [새 비교 시트](C:/Users/pc/Documents/game/work/2026-12-01-모션외형/sheet-14.png)도 확인할 수 있습니다.
+
+게임 실행 확인은 하지 않았습니다. 저장소 Python 스크립트 실행·커밋·푸시는 하지 않았습니다. 복원 검사는 통과했으며, 재미·미술 판단은 사용자 몫입니다.

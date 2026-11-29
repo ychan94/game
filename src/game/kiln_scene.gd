@@ -3376,6 +3376,14 @@ func _draw_codex_combos() -> void:
 		buttons.append({"rect": r, "id": "pv_combo_" + id})
 		var hovc: bool = r.has_point(get_local_mouse_position())
 		rrect(r, UI["lacquer"].lightened(0.05 if hovc else 0.0))
+		# 합동 컷신을 카드 바탕으로 (2026-12-01 "도감에서도 컷신이 보여야") — 글씨가 읽히게 왼쪽은 어둡게
+		var cut := tex("fx/cutin_" + id)
+		if cut != null:
+			var cs: Vector2 = cut.get_size()
+			var ch: float = cs.x * r.size.y / r.size.x
+			draw_texture_rect_region(cut, r, Rect2(0, (cs.y - ch) * 0.45, cs.x, ch), Color(1, 1, 1, 0.95 if hovc else 0.8))
+			draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]),
+				PackedColorArray([Color(0.05, 0.03, 0.07, 0.92), Color(0.05, 0.03, 0.07, 0.15), Color(0.05, 0.03, 0.07, 0.15), Color(0.05, 0.03, 0.07, 0.92)]))
 		rline(r, col)
 		draw_combo_icon(id, r.position + Vector2(r.size.x - 34, 26), 26.0)
 		text(r.position + Vector2(r.size.x - 70, 66), "▶ 영상", UI["gold"] if hovc else UI["muted"], 12, 60.0, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -3533,6 +3541,8 @@ func _draw_preview() -> void:
 func draw_top_ui(ci: CanvasItem) -> void:
 	if preview.is_empty() or (state != "codex" and state != "combo"):
 		return
+	if not cutin.is_empty():
+		return   # 합동 기술 영상: 컷신이 나오는 동안은 설명 띠를 가리지 않게 숨긴다
 	var bars := [Rect2(6, 4, 628, 52), Rect2(6, 330, 628, 64)]
 	for br in bars:
 		rrect(Rect2(br.position + Vector2(0, 3), br.size), Color(0, 0, 0, 0.45), ci)

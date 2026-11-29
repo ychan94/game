@@ -322,20 +322,26 @@ const SYNERGY_COUNT := 3         # (예전) 같은 속성 3이면 합동 기술 
 ## pct: 파도가 적 하나에 주는 피해 = 조합에 드는 병사들(부대에 있는 그 종류 모두)의 공격력 합 × pct (2026-11-28 "조합에 들어가는 병사와 유닛의 공격력을 합한 거에 퍼센트 데미지")
 ## bonus: 파도와 함께 오는 효과 (atk 모든 아군 공격력 / shield 보호막 / heal 회복 / stun 기절 / slow 느리게)
 const COMBOS := {
-	"tide": {"name": "해일 진격", "needs": ["spear", "shield", "archer"], "element": "water", "pct": 0.5, "bonus": "slow", "desc": "물마루가 전장을 휩쓸어 적을 밀어내고 느리게 한다"},
-	"blaze": {"name": "화염 폭풍", "needs": ["slinger", "cannon", "archer"], "element": "fire", "pct": 0.65, "bonus": "", "desc": "불길이 전장을 훑고 지나가며 모두 불태운다"},
-	"quake": {"name": "대지 가르기", "needs": ["axe", "shield", "cavalry"], "element": "earth", "pct": 0.5, "bonus": "stun", "desc": "땅을 갈라 적을 1.5초 기절시킨다"},
-	"march": {"name": "진군의 함성", "needs": ["general", "spear", "cavalry"], "element": "fire", "pct": 0.4, "bonus": "atk", "desc": "불 파도와 함께 모든 아군 6초간 공격력 +40%"},
-	"fortress": {"name": "철벽진", "needs": ["shield", "haetae", "hyeonmu"], "element": "earth", "pct": 0.3, "bonus": "shield", "desc": "흙 파도와 함께 모든 아군에게 최대 체력 25% 보호막"},
-	"rite": {"name": "큰 굿판", "needs": ["healer", "cheoyong", "twin"], "element": "water", "pct": 0.4, "bonus": "heal", "desc": "맑은 물결과 함께 모든 아군 체력 40% 회복"},
-	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 0.7, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
-	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 1.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +40%"},
+	"tide": {"name": "해일 진격", "needs": ["spear", "shield", "archer"], "element": "water", "pct": 2.0, "bonus": "slow", "desc": "물마루가 전장을 휩쓸어 적을 밀어내고 느리게 한다"},
+	"blaze": {"name": "화염 폭풍", "needs": ["slinger", "cannon", "archer"], "element": "fire", "pct": 2.6, "bonus": "", "desc": "불길이 전장을 훑고 지나가며 모두 불태운다"},
+	"quake": {"name": "대지 가르기", "needs": ["axe", "shield", "cavalry"], "element": "earth", "pct": 2.0, "bonus": "stun", "desc": "땅을 갈라 적을 2.5초 기절시킨다"},
+	"march": {"name": "진군의 함성", "needs": ["general", "spear", "cavalry"], "element": "fire", "pct": 1.6, "bonus": "atk", "desc": "불 파도와 함께 모든 아군 6초간 공격력 +60%"},
+	"fortress": {"name": "철벽진", "needs": ["shield", "haetae", "hyeonmu"], "element": "earth", "pct": 1.2, "bonus": "shield", "desc": "흙 파도와 함께 모든 아군에게 최대 체력 40% 보호막"},
+	"rite": {"name": "큰 굿판", "needs": ["healer", "cheoyong", "twin"], "element": "water", "pct": 1.6, "bonus": "heal", "desc": "맑은 물결과 함께 모든 아군 체력 60% 회복"},
+	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 2.8, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
+	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 4.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +60%"},
 }
-const COMBO_ATK := 0.4             # atk: 공격력 +40%
+const ALLY_SPREAD := 20.0          # 아군끼리 이만큼은 떨어져 선다 (겹치지 않게)
+const ALLY_CROWD_COST := 28.0      # 근접 병사가 목표를 고를 때: 이미 붙은 아군 한 명마다 이만큼 먼 것처럼
+const SKILL_KNOCKBACK := 8.0       # 스킬에 맞으면 밀려나는 거리 (2026-12-01 "스킬 타격감")
+const COMBO_KNOCKBACK := 16.0      # 합동 기술에 맞으면
+const HIT_STAGGER := 8             # 맞고 움찔하는 프레임
+const COMBO_ATK := 0.6             # atk: 공격력 +60% (2026-12-01 "합동 공격 메리트")
 const COMBO_ATK_FRAMES := 360      # 6초
-const COMBO_SHIELD := 0.25         # shield: 최대 체력 25%
-const COMBO_HEAL := 0.4            # heal: 최대 체력 40%
-const COMBO_STUN := 90             # stun: 1.5초
+const COMBO_SHIELD := 0.4          # shield: 최대 체력 40%
+const COMBO_HEAL := 0.6            # heal: 최대 체력 60%
+const COMBO_STUN := 150            # stun: 2.5초
+const COMBO_STAR_BONUS := 0.25     # 참여 병사 별 평균이 1 오를 때마다 합동 기술 피해 +25%
 
 
 ## 이 병사들(역할 목록)로 합동 기술을 쓸 수 있나
@@ -371,7 +377,7 @@ static func combo_roles(id: String) -> Array:
 ## 합동 기술 설명 (실제 계산과 같은 수치)
 static func combo_dmg_text(id: String) -> String:
 	var c: Dictionary = COMBOS[id]
-	var e: String = {"water": "밀어내고 느리게", "fire": "화상", "earth": "1.5초 기절"}[c["element"]]
+	var e: String = {"water": "밀어내고 느리게", "fire": "화상", "earth": "2.5초 기절"}[c["element"]]
 	return "참여 병사 공격력 합의 %d%% 피해 + %s" % [roundi(c["pct"] * 100.0), e]
 
 
@@ -410,8 +416,8 @@ const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
 const CHAPTERS := [
 	{"name": "마을 어귀", "new": "", "boss": "chief", "hp": 1.0, "boss_hp": 1.0},
 	{"name": "여우골 숲", "new": "fox", "boss": "gumiho", "hp": 2.4, "boss_hp": 0.8},
-	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 6.8, "boss_hp": 0.65},
-	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 16.0, "boss_hp": 0.65},
+	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 9.5, "boss_hp": 0.65},
+	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 18.0, "boss_hp": 0.65},
 	{"name": "도깨비 성", "new": "giant", "boss": "king", "hp": 20.0, "boss_hp": 0.65},
 ]
 const CHAPTER_NEW_EVERY := 3      # 챕터의 새 적: 도깨비 3마리마다 1마리가 새 적으로

@@ -221,6 +221,7 @@ func _all() -> void:
 		await physics_frame
 		if not k.cutin.is_empty() and k.cutin["t"] > 40:
 			break
+	await _snap("p05n0_preview_cutin")
 	await _frames(60)
 	await _snap("p05n_preview_combo")
 	k.pv_close_now()

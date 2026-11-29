@@ -433,16 +433,8 @@ func draw_back(ci: CanvasItem) -> void:
 	for u in battle.units:
 		var mo := _motion(u)
 		if u.team == "ally":
+			# 발밑 그림자만 (2026-12-01 "병사들 주변에 하얀 불빛 ... 다 없애줬으면" → 몸 뒤 빛·등급 빛 뺌, 등급은 얇은 테두리로)
 			glow(ci, o + u.pos + Vector2(0, 22), 20.0, Color(0, 0, 0, 0.55), 0.3)
-			var gr: String = PD.ROLE_GRADE.get(u.kind, "common")
-			if PD.GRADES.find(gr) >= 3:
-				# 영웅 이상: 발밑에 등급 색 빛 (신화일수록 크게)
-				var gc: Color = GRADE_COL[gr]
-				gc.a = 0.35 + 0.1 * sin(t * 0.1 + u.id)
-				glow(ci, o + u.pos + Vector2(0, 20), 26.0 + 6.0 * (PD.GRADES.find(gr) - 3), gc, 0.35)
-			var bl: Color = C[u.element].lightened(0.55)
-			bl.a = 0.28
-			glow(ci, o + u.pos + mo["off"] + Vector2(0, -6), 30.0, bl)
 		else:
 			var look := _enemy_look(u)
 			var tx := tex(look[0])
@@ -828,6 +820,7 @@ func step_battle() -> void:
 				if not play_fx("slash", e["to"] - m["dir"] * 6.0, 1.2 if e["team"] == "ally" else 0.9, true, m["dir"].x < 0.0):
 					swooshes.append({"pos": e["pos"], "to": e["to"], "dir": m["dir"], "t": 9, "life": 9, "role": e.get("role", ""), "element": e["element"], "team": e["team"]})
 			"shot":
+				sfx("arrow")
 				var m2 := _mv(e["unit"])
 				m2["lunge"] = 8
 				start_attack_motion(e["unit"], e.get("role", "") if e["team"] == "ally" else "", e["to"] - e["from"])
@@ -849,18 +842,10 @@ func step_battle() -> void:
 			"skill":
 				_skill_fx(e)
 				sfx({"fire": "skill_fire", "water": "skill_water", "earth": "skill_earth"}.get(e.get("element", ""), "skill"))
-			"special":
-				sfx("skill")
-			"shot":
-				sfx("arrow")
-			"synergy":
-				sfx("combo_" + e.get("combo", "")) if e.get("combo", "") != "" else sfx("combo")
 			"reinforce":
 				sfx("reinforce")
 			"tactic":
 				sfx("card_pick")
-			"village_hit":
-				sfx("hurt", 0.8)
 			"boss_warn":
 				sfx("boss_warn", 0.7)
 				floats.append({"pos": e["pos"] + FIELD_OFFSET + Vector2(-24, -44), "text": e["name"] + "!", "color": Color(1.0, 0.55, 0.4), "size": 16, "t": 50, "life": 50})
@@ -882,8 +867,9 @@ func step_battle() -> void:
 			"hit":
 				var m3 := _mv(e["unit"])
 				var d: Vector2 = (e["pos"] - e.get("from", e["pos"])).normalized()
-				m3["hit"] = 8
-				m3["kb"] = d * (5.0 if e["team"] == "enemy" else 3.0)
+				var tagk: String = e.get("tag", "")
+				m3["hit"] = 12 if tagk != "" else 8        # 스킬·합동 기술에 맞으면 더 오래 하얗게
+				m3["kb"] = d * (16.0 if tagk == "combo" else (12.0 if tagk == "skill" else (5.0 if e["team"] == "enemy" else 3.0)))
 				m3["squash"] = 0.25
 				var amt: float = e["amount"]
 				if e["team"] == "enemy":
@@ -922,6 +908,7 @@ func step_battle() -> void:
 					shake = maxf(shake, 6.0)
 					hitstop = maxi(hitstop, 4)
 			"special":
+				sfx("skill")
 				shake = maxf(shake, 7.0)
 				hitstop = maxi(hitstop, 5)
 				burst(e["pos"] + FIELD_OFFSET, col.lightened(0.3), 30, 4.5, 3.0)
@@ -931,6 +918,8 @@ func step_battle() -> void:
 					"color": C["accent"], "size": 24, "t": 44, "life": 44, "pop": true})
 			"synergy":
 				# 합동 기술 컷신: 전투를 잠깐 멈추고 그 유약의 병사들이 줄지어 달려든다
+				# (2026-12-01 고침: 소리 칸이 따로 있어 이 칸이 실행되지 않았다 — match 는 같은 칸이 둘이면 앞의 것만)
+				sfx("combo_" + e.get("combo", "")) if e.get("combo", "") != "" else sfx("combo")
 				var who: Array = []
 				var cr: Array = PD.combo_roles(e["combo"]) if e.has("combo") else []
 				for u in battle.units:
@@ -954,6 +943,7 @@ func step_battle() -> void:
 				shake = maxf(shake, 8.0)
 				do_flash(C["danger"], 12)
 			"village_hit":
+				sfx("hurt", 0.8)
 				shake = maxf(shake, 3.0)
 				do_flash(C["danger"], 8)
 
@@ -1383,9 +1373,7 @@ func draw_backlight(pos: Vector2, element: String, scale_k: float, base := Vecto
 	draw_set_transform(base + pos + Vector2(0, 11) * scale_k, 0.0, Vector2(1.0, 0.28))
 	draw_circle(Vector2.ZERO, 9.0 * scale_k, sh)
 	draw_set_transform(base)
-	var bl: Color = C[element].lightened(0.55)
-	bl.a = 0.30
-	glow(self, pos + Vector2(0, -3) * scale_k, 15.0 * scale_k, bl)
+	pass   # 몸 뒤 빛은 뺐다 (2026-12-01 사용자)
 
 
 ## 요변·전설: 금빛이 은은하게 번지고 반짝이 셋이 맴돈다 / 상품: 반짝이 하나
@@ -1469,6 +1457,29 @@ func glazed_sheet(name: String, element: String) -> Texture2D:
 					var nc: Color = ramp[best]
 					nc.a = c.a
 					img.set_pixel(x, y, nc)
+			out = ImageTexture.create_from_image(img)
+	_sheet_cache[key] = out
+	return out
+
+
+## 테두리용 그림자 그림: 불투명한 곳은 흰색, 나머지는 투명 (색을 곱해 등급 색 테두리로 쓴다)
+func silhouette_sheet(name: String) -> Texture2D:
+	var key := name + "|sil"
+	if _sheet_cache.has(key):
+		return _sheet_cache[key]
+	var src := tex(name)
+	var out: Texture2D = src
+	if src != null:
+		var img := src.get_image()
+		if img != null:
+			img = img.duplicate()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			for y in img.get_height():
+				for x in img.get_width():
+					var a: float = img.get_pixel(x, y).a
+					img.set_pixel(x, y, Color(1, 1, 1, 1.0 if a > 0.05 else 0.0))
 			out = ImageTexture.create_from_image(img)
 	_sheet_cache[key] = out
 	return out
@@ -2013,6 +2024,8 @@ func _tick_hitfx() -> void:
 	if ult.is_empty():
 		return
 	ult["t"] += 1
+	if ult["t"] == CUTIN_LEN + 1:
+		_ult_climax()
 	if battle == null:
 		ult = {}
 		return
@@ -2111,6 +2124,31 @@ func _ult_spawn(x: float) -> void:
 					"size": randf_range(5.0, 10.0), "color": [Color(0.4, 0.8, 1.0), Color(1, 1, 1), Color(1.0, 0.4, 0.2), Color(0.3, 0.9, 0.7)][randi() % 4], "shape": "glow", "grav": 0.0})
 	if fx_frames("combo_" + ult["id"]) > 0 and tt % 18 == 0:
 		play_fx("combo_" + ult["id"], Vector2(x, 130), 1.6, false)
+
+
+## 컷신이 끝나는 순간: 적이 몰린 곳 위로 궁극기 그림이 크게 터진다 (일반 스킬과 확실히 다르게)
+func _ult_climax() -> void:
+	if battle == null:
+		return
+	var foes: Array = battle.units.filter(func(u): return u.alive and u.team == "enemy")
+	foes.sort_custom(func(a, b): return a.pos.x < b.pos.x)
+	var spots: Array = []
+	if foes.is_empty():
+		spots = [Vector2(400, 130)]
+	else:
+		for i in 3:
+			spots.append(foes[mini(foes.size() - 1, int(foes.size() * (i + 0.5) / 3.0))].pos)
+	var col: Color = C.get(ult["element"], C["accent"])
+	for sp in spots:
+		if not play_fx("combo_" + ult["id"], sp + Vector2(0, -30), 2.6, false):
+			burst(sp + FIELD_OFFSET, col.lightened(0.4), 40, 5.0, 3.0)
+		light(sp, 90.0, Color(col.r, col.g, col.b, 0.8), 24)
+		rings.append({"pos": sp, "r0": 10.0, "r1": 140.0, "t": 0, "life": 26, "color": col.lightened(0.5)})
+	do_flash(col.lightened(0.6), 18)
+	shake = maxf(shake, 12.0)
+	hitstop = maxi(hitstop, 5)
+	sfx("combo_" + ult["id"], 1.0)
+	floats.append({"pos": Vector2(250, 120), "text": "궁극기!", "color": col.lightened(0.6), "size": 24, "t": 50, "life": 50})
 
 
 func _ult_finish() -> void:
@@ -2339,7 +2377,7 @@ func _motion(u, sheet := false) -> Dictionary:
 		if u.kind == "jujak":
 			sq += sin(t * 0.3 + u.id) * 0.06                              # 날갯짓
 	if sheet:
-		off *= 0.5   # 시트가 있으면 걷기·공격은 그림 칸이 보여 준다 (몸을 통통 튀기지 않는다)
+		off = off * 0.5 + m["kb"] * 0.5   # 시트가 있으면 걷기·공격은 그림 칸이 보여 준다 (튕겨 나가는 것은 그대로)
 		sq = 0.0
 		rot = 0.0
 	elif atk == 0 and not flying:
@@ -2626,9 +2664,14 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 	var mo := _motion(u, sheet != "")
 	var p: Vector2 = u.pos + mo["off"]
 	var sname := soldier_sprite(u.kind, u.element)
-	_draw_star_aura(u, p)
 	if sheet != "":
 		var gtx := glazed_sheet(sheet, u.element)
+		# 등급 색 얇은 테두리 (일반 회백 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 주황 · 신화 분홍)
+		var stx := silhouette_sheet(sheet)
+		var gcol: Color = GRADE_COL[PD.ROLE_GRADE.get(u.kind, "common")]
+		var fr := sheet_frame(_mv(u.id), u.id)
+		for oo in [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0, -0.5), Vector2(0, 0.5)]:
+			draw_sheet_frame(stx, fr, base + oo, p, 64.0 / gtx.get_height(), 0.0, Color(gcol.r, gcol.g, gcol.b, 0.95), 0.0, mo["flip"])
 		draw_sheet_frame(gtx, sheet_frame(_mv(u.id), u.id), base, p, 64.0 / gtx.get_height(), 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else tier_tint(u.tier), 0.0, mo["flip"])
 		_draw_tier_aura(p + Vector2(0, -6), u.tier, ALLY_SCALE * 0.9)
 	elif u.kind in BEASTS and not has_own_sprite(u.kind, u.element):

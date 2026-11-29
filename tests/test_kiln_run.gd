@@ -1291,3 +1291,23 @@ func test_lord_profile() -> bool:
 	check(m2.lord_name == "흙도공" and m2.lord_exp == 20, "군주 이름·경험이 저장된다")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta_lord.cfg"))
 	return true
+
+
+## 화면 사건 처리(match)에 같은 칸이 둘이면 뒤의 것은 실행되지 않는다 (2026-12-01 합동 기술 컷신·화살이 사라졌던 원인)
+func test_event_match_unique() -> bool:
+	var src := FileAccess.get_file_as_string("res://src/game/proto_base.gd")
+	var a := src.find("for e in battle.events:")
+	var b := src.find("# ---------------- 그리기 도우미")
+	check(a > 0 and b > a, "사건 처리 부분을 찾는다")
+	var seen := {}
+	var dup: Array = []
+	var re := RegEx.new()
+	re.compile("(?m)^\\t\\t\\t\"([a-z_]+)\"(?:, \"[a-z_]+\")*:")
+	for m in re.search_all(src.substr(a, b - a)):
+		var k: String = m.get_string(1)
+		if seen.has(k):
+			dup.append(k)
+		seen[k] = true
+	check(dup.is_empty(), "사건 칸이 겹치지 않는다 %s" % str(dup))
+	check(seen.has("synergy") and seen.has("shot") and seen.has("hit"), "합동 기술·화살·맞음 칸이 있다")
+	return true

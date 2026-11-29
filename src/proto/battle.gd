@@ -100,6 +100,7 @@ var village_guard := 0.0       # 전술 강화: 마을이 받는 피해 감소
 var boss_casts: Array = []      # 최종 보스 스킬 예고 [{id, unit, t, warn, pos: [Vector2..], radius}] — 화면이 경고 원을 그린다
 var _hit_tag := ""               # 화면용: 지금 피해가 스킬("skill")·합동 기술("combo")에서 왔나
 var _hit_elem := ""
+var _kb_pending := {}             # 이번 스킬·합동 기술에 맞은 적 (끝난 뒤 한 번 밀어낸다)
 var _summons: Array = []        # 이번 프레임에 대장이 부른 부하 [[종류, 자리, 능력치]]
 
 
@@ -244,6 +245,7 @@ func step() -> void:
 		events.append({"kind": "summon", "pos": m.pos, "unit": m.id, "who": m.kind})
 	_summons.clear()
 	_spread_enemies()
+	_spread_allies()
 	var keep: Array = []
 	for u in units:
 		if u.alive:
@@ -460,14 +462,21 @@ func _pick_target(u: U):
 	var sd := INF
 	var strong = null
 	var sh := -1.0
+	var crowd := {}
+	if u.team == "ally" and u.range < 60.0:
+		# 근접 병사는 이미 여럿이 붙은 적을 덜 고른다 (한 점에 몰려 겹치지 않게 — 2026-12-01 "병사들이 겹쳐 보이니까")
+		for o in units:
+			if o.alive and o.team == "ally" and o != u and o.tgt != null and o.range < 60.0:
+				crowd[o.tgt.id] = crowd.get(o.tgt.id, 0) + 1
 	for t in units:
 		if not t.alive or t.team == u.team:
 			continue
 		if u.team == "ally" and t.pos.x > VISIBLE_X:
 			continue   # 아직 화면 밖
 		var d: float = u.pos.distance_to(t.pos)
-		if d < bd:
-			bd = d
+		var score: float = d + D.ALLY_CROWD_COST * maxi(0, crowd.get(t.id, 0) - (1 if t.radius > 12.0 else 0))
+		if score < bd:
+			bd = score
 			best = t
 		if u.team == "ally" and u.kind == "sniper" and d <= u.range and t.hp > sh:
 			sh = t.hp
@@ -495,7 +504,7 @@ func _pick_target(u: U):
 		# 붙잡은 목표가 살아 있고 너무 멀어지지 않았으면 그대로 (신궁은 사거리 안 가장 강한 적)
 		if u.kind != "sniper" and u.tgt != null and u.tgt.alive and u.pos.distance_to(u.tgt.pos) <= maxf(u.range + 40.0, D.ALLY_AGGRO * 1.3):
 			return u.tgt
-		u.tgt = strong if strong != null else (best if best != null and bd <= maxf(u.range + 40.0, D.ALLY_AGGRO * 1.3) else null)
+		u.tgt = strong if strong != null else (best if best != null and u.pos.distance_to(best.pos) <= maxf(u.range + 40.0, D.ALLY_AGGRO * 1.3) else null)
 		return u.tgt
 	if shield != null:
 		return shield
@@ -600,6 +609,10 @@ func _hurt(t: U, amount: float, src, show: bool) -> void:
 	t.hp -= a
 	if t.team == "enemy":
 		stats["damage"] += a
+		# 스킬·합동 기술 타격감 (2026-12-01): 맞은 적이 살짝 밀려나고 잠깐 움찔한다 (대장·거인은 안 밀림)
+		# (여러 번 베는 스킬이 첫 타에 밀어내 나머지가 빗나가지 않게, 밀기는 스킬이 끝난 뒤 한 번에)
+		if _hit_tag != "" and not t.heavy:
+			_kb_pending[t.id] = t
 	if show:
 		t.hit_flash = 5
 		events.append({"kind": "hit", "pos": t.pos, "amount": a, "team": t.team, "unit": t.id, "from": src.pos if src != null else t.pos,
@@ -647,10 +660,16 @@ func _synergy() -> void:
 	var c: Dictionary = D.COMBOS[combo_id]
 	# 피해: 조합에 드는 병사(살아 있는 그 종류 모두)의 공격력 합 × pct × 전술 강화
 	var atk_sum := 0.0
+	var star_sum := 0.0
+	var star_n := 0
 	for u in units:
 		if u.alive and u.team == "ally" and cr.has(u.kind):
 			atk_sum += u.atk
-	var dmg: float = atk_sum * c["pct"] * combo_pow_mul
+			star_sum += u.star
+			star_n += 1
+	# 참여 병사 별이 높을수록 더 세다 (2026-12-01 "합동 공격을 넣는 메리트")
+	var star_mul: float = 1.0 + D.COMBO_STAR_BONUS * (star_sum / maxf(1.0, star_n) - 1.0)
+	var dmg: float = atk_sum * c["pct"] * combo_pow_mul * star_mul
 	events.append({"kind": "synergy", "element": c["element"], "count": n, "name": c["name"], "combo": combo_id, "dmg": dmg, "atk_sum": atk_sum})
 	waves.append({"element": c["element"], "x": VILLAGE_X, "power": dmg, "bonus": c["bonus"], "combo": true, "id": combo_id})
 	if combo_heal > 0.0:
@@ -671,6 +690,7 @@ func _synergy() -> void:
 func _move_waves() -> void:
 	_hit_tag = "combo"
 	_move_waves_inner()
+	_apply_knockback(D.COMBO_KNOCKBACK)
 	_hit_tag = ""
 	_hit_elem = ""
 
@@ -698,6 +718,31 @@ func _move_waves_inner() -> void:
 
 
 ## 도깨비끼리 겹치지 않게 살짝 밀어낸다
+## 아군끼리도 겹치지 않게 살짝 밀어낸다 (마을 선 앞 · 화면 안에서)
+func _spread_allies() -> void:
+	var al: Array = []
+	for u in units:
+		if u.alive and u.team == "ally":
+			al.append(u)
+	for i in al.size():
+		for j in range(i + 1, al.size()):
+			var a = al[i]
+			var c = al[j]
+			var d: Vector2 = c.pos - a.pos
+			var m: float = D.ALLY_SPREAD
+			var l := d.length()
+			if l < 0.01:
+				d = Vector2(0, 1 if (a.id + c.id) % 2 == 0 else -1)
+				l = 0.01
+			if l < m:
+				var push := d / l * (m - l) * 0.3
+				a.pos -= push
+				c.pos += push
+	for u in al:
+		u.pos.x = clampf(u.pos.x, VILLAGE_X + 6.0, ALLY_MAX_X)
+		u.pos.y = clampf(u.pos.y, 10.0, FIELD.size.y - 10.0)
+
+
 func _spread_enemies() -> void:
 	var es: Array = []
 	for u in units:
@@ -783,7 +828,18 @@ func _nearest_enemies(p: Vector2, n: int, max_d := INF) -> Array:
 func _skill(u: U, role: String) -> void:
 	_hit_tag = "skill"
 	_skill_inner(u, role)
+	_apply_knockback(D.SKILL_KNOCKBACK)
 	_hit_tag = ""
+
+
+## 스킬·합동 기술 타격감: 맞은 적을 살짝 밀고 잠깐 움찔하게 (2026-12-01 "스킬 타격감")
+func _apply_knockback(dist: float) -> void:
+	for id in _kb_pending:
+		var t: U = _kb_pending[id]
+		if t.alive:
+			t.pos.x = minf(t.pos.x + dist, FIELD.size.x)
+			t.stun_t = maxi(t.stun_t, D.HIT_STAGGER)
+	_kb_pending.clear()
 
 
 func _skill_inner(u: U, role: String) -> void:

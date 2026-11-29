@@ -1,0 +1,1658 @@
+OpenAI Codex v0.172.0
+--------
+workdir: C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2257b-13f6-7350-ba80-b99554ba043a
+--------
+user
+# Codex 작업 지시서 — 13번 고치기: ★1 유약 넣기 · ★5 금장식 줄이기 (병사 6종)
+
+- 날짜: 2026-12-01
+- 작업 폴더: work/2026-12-01-모션외형/
+- 지시서 번호: 13b (13번 결과를 고친다)
+
+## 먼저 읽을 것
+1. AGENTS.md
+2. work/2026-12-01-모션외형/sheet-spec.md — 움직임 시트 공통 규격 (**아래 "유약·금 비율" 규칙이 새로 들어갔다**)
+3. work/2026-12-01-모션외형/handoff-13.md, handoff-13.report.md — 처음 지시와 결과
+4. 지금 그림: `assets/sprites/unit/{spear,archer,shield,axe,cavalry,slinger}_s1~s5.png` (13번 결과)
+5. work/2026-11-30-UI그림/handoff-08.md 의 "AI 티 없애기" 10가지
+
+## 목표 (사용자 말 그대로)
+> "별이 오를때마다 외형도 같이 변해야 해. 그래서 별 1개부터 별 5개까지 전부 외형이 다르도록 디자인해줘."
+> (13번 결과를 보고) "A로 해주고 13번 지시서 수정본 바로 작성해줘."
+  — A = "13번은 1·2번만 다시: 창병 ★1 유약 넣기, ★5 금장식 줄이기"
+
+## Claude가 찾은 문제 (게임에서 유약 3색으로 바꿔 칠해 본 결과)
+1. **창병 ★1 은 유약이 거의 없어 청자·진사·흑유 세 장이 똑같은 회색**으로 보인다 → 어느 유약인지 구분이 안 된다
+2. **★5 는 금장식이 유약 자리를 덮어** 세 유약이 다 금색으로 보인다 → 유약 구분이 안 된다
+
+잰 값 (서 있기 첫 칸, 불투명 점 가운데 비율):
+
+| 병사 | ★1 유약 | ★5 유약 | ★5 금 |
+|---|---|---|---|
+| spear 창병 | **12%** | **4%** | **21%** |
+| archer 궁수 | 47% | 26% | 16% |
+| shield 방패병 | 34% | **10%** | **28%** |
+| axe 도끼병 | 44% | 21% | **23%** |
+| cavalry 기마병 | **23%** | 16% | 6% |
+| slinger 투석병 | 45% | **10%** | **27%** |
+
+## 고칠 것 (이것만)
+- **★1:** `spear_s1.png`, `cavalry_s1.png` — 몸통·옷에 유약(자홍 열쇠색 4단)을 넣어 **유약이 25% 이상**이 되게. 갓 구운 인형 느낌(단순)은 그대로
+  - 기마병은 말 안장 천(말 등의 천)을 유약으로 칠해도 된다. 말 몸은 지금처럼 회색 도자기
+- **★5 여섯 장:** `spear_s5`, `archer_s5`, `shield_s5`, `axe_s5`, `cavalry_s5`, `slinger_s5`
+  - **유약 30% 이상, 금 12% 이하.** 금은 관·후광 고리·테두리·긴츠기(금 이음) 가는 선·무기 끝 빛에만
+  - 몸통·옷의 큰 면은 유약 색으로 남긴다 (금으로 덮지 않는다). ★4 보다 화려한 것은 금 장식선·관·후광으로
+- 12칸 전부 고친다 (서 있기·걷기·공격·맞음 모두 같은 몸). 동작·크기·발 위치·실루엣은 지금 그대로
+- ★2~★4 와 다른 병사 그림은 **고치지 않는다**
+
+## 그리는 방법 (사용자가 정한 것)
+- [x] 이미지 생성 후 코드로 다듬기 — 사용자가 handoff-01 에서 정함
+- 이번에는 **지금 그림 위에 고쳐 칠하기**가 낫다 (동작·형태를 유지해야 하므로). 새로 생성한다면 지금 그림을 기준 그림으로 넣고 칸마다 같은 모습으로
+
+## 끝나면 직접 잴 것 (보고에 숫자로)
+- 고친 8장 각각: 서 있기 첫 칸의 유약 % · 금 % (위 표와 같은 방법: 자홍 열쇠색 = 유약, 노란 금빛 = 금)
+- 칸 수 12 · 크기 768×64 · 발 아래에서 4px · 반투명 점 0 · 색 수 (유약 열쇠색 제외) 32 이하
+- 미리보기: `work/2026-12-01-모션외형/preview-13b/` 에 고친 8장의 GIF, 그리고 비교 시트 `sheet-13b.png` (줄 = 병사, 칸 = 고치기 전 / 고친 뒤, 4배)
+
+## 고쳐도 되는 범위
+- `assets/sprites/unit/spear_s1.png`, `assets/sprites/unit/cavalry_s1.png`
+- `assets/sprites/unit/spear_s5.png`, `archer_s5.png`, `shield_s5.png`, `axe_s5.png`, `cavalry_s5.png`, `slinger_s5.png` (모두 `assets/sprites/unit/` 안)
+- `work/2026-12-01-모션외형/preview-13b/`, `work/2026-12-01-모션외형/sheet-13b.png`, `work/2026-12-01-모션외형/handoff-13b.report.md`
+
+이 목록에 없는 파일은 만들거나 고치지 않는다.
+
+## 보호 검사 결과 (Claude가 미리 확인함)
+- 위 8장은 13번에서 Codex가 새로 만든 파일이고 PROTECTED.txt 에 없다. 사용자가 직접 고친 적 없음 → 걸린 파일 없음
+- (사용자 컴퓨터의 Claude는 돌리기 전에 `python scripts/protected.py <위 8장>` 으로 한 번 더 확인)
+
+## 하면 안 되는 일
+- 범위 밖 파일 수정·삭제 (★2~★4, 다른 병사, `assets/sprites/kiln/*`, 게임 코드)
+- 저장소 Python 스크립트 실행, git commit / push, 기준 그림 수정, 못 했는데 했다고 보고하기
+
+## 끝나면 이 형식으로 보고
+```
+결과: 통과 | 실패 | 못 돌림
+바뀐 파일:
+- 경로 — 무엇을 (유약 % → %, 금 % → %)
+직접 확인한 것:
+그리는 데 쓴 방법:
+못 한 것 / 걱정되는 것:
+```
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+먼저 규격과 13번 결과, 현재 그림을 확인하겠습니다. 허용된 8장만 고쳐 칠하고, 동작과 실루엣 유지 여부·색 비율을 측정해 GIF와 전후 비교 시트로 남기겠습니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content AGENTS.md; Get-Content 'work/2026-12-01-모션외형/sheet-spec.md'; Get-Content 'work/2026-12-01-모션외형/handoff-13.md'; Get-Content 'work/2026-12-01-모션외형/handoff-13.report.md'; Get-Content 'work/2026-11-30-UI그림/handoff-08.md'; Get-Content PROTECTED.txt; git status --porcelain" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 556ms:
+# AGENTS.md
+
+紐⑤뱺 ?먯씠?꾪듃(Claude, Codex ????洹쒖튃? ???뚯씪 ??怨녹뿉留??대떎. CLAUDE.md ?????뚯씪??遺덈윭?ㅺ린留??쒕떎.
+
+## 媛??癒쇱? 吏??寃?
+
+1. **理쒖떊 吏?쒓? ???뚯씪蹂대떎 ?곗꽑?쒕떎.** ?ъ슜?먭? 吏湲???붿뿉????留먯씠 ???뚯씪怨??ㅻⅤ硫??ъ슜?먯쓽 留먯쓣 ?곕Ⅴ怨? 洹??댁슜???꾨옒 "?묒뾽 硫붾え" 洹쒖튃?濡??곷뒗??
+2. **?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪? ??뼱?곗? ?딅뒗??** 怨좎튂湲??꾩뿉 `python3 scripts/protected.py <?뚯씪...>` 濡??뺤씤?쒕떎. 嫄몃━硫?諛붽? ?댁슜???쒖븞留??섍퀬 ?먮?吏 ?딅뒗?? (`PROTECTED.txt`, 留덉?留?而ㅻ컠???ъ슜?먭? ???뚯씪, ?묒뾽 ?쒖옉 ???대? 而ㅻ컠 ????蹂寃쎌씠 ?덈뜕 ?뚯씪)
+   - **Codex????寃?щ? 吏곸젒 ?뚮━吏 ?딅뒗??** Claude媛 吏?쒖꽌瑜??곌린 ?꾩뿉 ?뚮━怨?寃곌낵瑜?吏?쒖꽌???곷뒗?? Codex??吏?쒖꽌??"怨좎퀜???섎뒗 踰붿쐞" 諛뽮낵 `PROTECTED.txt` ???곹엺 ?뚯씪??嫄대뱶由ъ? ?딅뒗 寃껋쑝濡???洹쒖튃??吏?⑤떎.
+3. **?먮룞 寃???듦낵???щ?쨌誘몄닠 ?뱀씤???꾨땲??** ?뚯뒪?맞룸큸쨌痢≪젙???듦낵?대룄 "寃?щ뒗 ?듦낵, ?щ?쨌誘몄닠 ?먮떒? ?ъ슜??紐??대씪怨?留먰븳?? ?ㅼ뒪濡?"?щ컡??, "?덉걯??, "?꾩꽦"?대씪怨?寃곕줎 ?댁? ?딅뒗??
+
+## ?묒뾽 硫붾え
+
+- ?묒뾽留덈떎 ?대뜑瑜?留뚮뱺?? `work/<YYYY-MM-DD>-<?묒뾽?대쫫>/` (洹몃┝ 猷⑦봽??`work/art-<?묒뾽>/`)
+- 洹??덉쓽 `NOTES.md` ???묒뾽 以??덈줈 ?뺥븳 寃껋쓣 **?좎쭨? ?ъ슜??留?洹몃?濡?* ?곷뒗??
+  ```
+  - 2026-11-26 "蹂댁뒪 泥대젰? 吏湲덈낫??2?좊쭔 ??떠 以?
+    ??src/core/data.gd ECHO_HP 議곗젙
+  ```
+- ?묒뾽 ?쒖옉 ??`git status --porcelain` 寃곌낵瑜?NOTES.md ??遺숈뿬 ?붾떎 (?대? ?덈뜕 ?ъ슜??蹂寃쎌쓣 援щ텇?섎젮怨?.
+- ?묒뾽 硫붾え???곸? 寃껋씠 ?щ윭 ?묒뾽??怨꾩냽 ?곗씪 洹쒖튃?대㈃, ?ъ슜?먯뿉寃?臾쇱뼱蹂??????뚯씪濡???릿??
+
+## ??븷 ?섎늻湲?
+
+- **洹몃┝???꾩슂???묒뾽? Codex?먭쾶 ?섍릿??* ??`.claude/skills/codex-handoff/SKILL.md`
+  - 吏?쒖꽌: 癒쇱? ?쎌쓣 寃?/ 紐⑺몴(?ъ슜??留?洹몃?濡? / 怨좎퀜???섎뒗 踰붿쐞 / ?섎㈃ ???섎뒗 ??
+  - Codex 蹂닿퀬 泥?以? `寃곌낵: ?듦낵` | `寃곌낵: ?ㅽ뙣` | `寃곌낵: 紐??뚮┝`
+  - Claude??諛붾??뚯씪쨌蹂댄샇 ?뚯씪쨌寃??룸젋?붾? **吏곸젒 ?ㅼ떆 ?뺤씤???ㅼ뿉留?* 而ㅻ컠?쒕떎.
+- 肄붾뱶쨌?뚯뒪?맞룹륫?뺤? Claude媛 吏곸젒 ?쒕떎.
+- Codex??而ㅻ컠쨌?몄떆?섏? ?딅뒗??
+- Codex??????μ냼??Python ?ㅽ겕由쏀듃(寃??룻뀒?ㅽ듃쨌痢≪젙)瑜??뚮━吏 ?딅뒗?? Windows??Codex ?곌린 紐⑤뱶?먯꽌??Python???????녿떎. 寃?щ뒗 Claude媛 Codex ?묒뾽 ?꾪썑???쒕떎. Codex媛 寃?щ? 紐??뚮┛ 寃껊쭔?쇰줈??`紐??뚮┝`???꾨땲??
+
+## ?꾨줈?앺듃 援ъ“
+
+吏湲? **KILNBORN** ?섎굹 (2026-11-28 ?ъ슜?먭? ?뺥븳 寃뚯엫 ?대쫫. ?덉쟾 ?대쫫 "媛留덉쓽 蹂묒궗" ??肄붾뱶쨌臾몄꽌 二쇱꽍???⑥븘 ?덉쑝硫?媛숈? 寃뚯엫) (2026-11-30 ?ъ슜?? "寃뚯엫? 媛留?蹂묒궗留??섍퀬 ??愿??寃뚯엫? ?놁씠"). ?쒖옉?섎㈃ `src/game/kiln_scene` 泥??붾㈃?쇰줈 諛붾줈 媛꾨떎.
+吏???쒗뿕??**AFTERSELF (媛??** ??蹂대쪟 (`docs/湲고쉷??md`, `src/core/`). Godot 4.7, ?꾩뿉???대젮?ㅻ낫??2D ?쎌? ?꾪듃(???32횞32).
+
+| ?꾩튂 | ?댁슜 |
+|---|---|
+| `src/proto/` | 媛留덉쓽 蹂묒궗 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `battle.gd` ?꾪닾 쨌 `kiln.gd` 媛留?쨌 `kiln_run.gd` ????梨뺥꽣쨌戮묎린쨌?곸젏쨌?꾩쭅) 쨌 `meta.gd` ?꾩닠 媛뺥솕쨌湲곕줉 |
+| `src/core/` | (蹂대쪟) AFTERSELF 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `world.gd` 諛??섎굹???꾪닾 쨌 `run.gd` ?????먮쫫 쨌 `habits.gd` ?듦? 湲곕줉 쨌 `echo.gd` ?댁젣????쨌 `save.gd` ???ъ씠 ???|
+| `src/game/` | ?붾㈃쨌?낅젰. `kiln_scene` 紐⑤뱺 ?붾㈃ 쨌 `proto_base` 怨듯넻 ?곗텧쨌UI 遺??쨌 `pixel_art.gd` ?꾩떆 ?꾪듃 쨌 `launcher` 諛붾줈 kiln ?쇰줈 쨌 `main` (蹂대쪟) AFTERSELF. 洹쒖튃???쎌뼱??洹몃━湲곕쭔 ?쒕떎 |
+| `assets/` | 寃뚯엫???ㅼ뼱媛??洹몃┝쨌湲瑗?(湲瑗? 蹂몃Ц Pretendard 쨌 ?쒕ぉ ?꾪쁽, 紐⑤몢 OFL. 媛덈Т由щ뒗 ?덈퉬). 洹몃┝? `assets/sprites/` ??紐⑸줉 `art/sprite_list.json`, ?ㅻ챸 `docs/洹몃┝-紐⑸줉.md`. ?뚯씪???덉쑝硫?寃뚯엫???곌퀬, ?놁쑝硫??꾪삎?쇰줈 洹몃┛??|
+| `tests/` | Godot ?뚯뒪??(`test_p0.gd`, `test_p1.gd`, `test_boss.gd`), 遊? ?깅뒫 痢≪젙(`bench.gd`), ?ㅽ겕由곗꺑(`screens.gd`) |
+| `art/` | 洹몃┝ 猷⑦봽??湲곗? 洹몃┝쨌湲곗???(寃뚯엫?????ㅼ뼱媛? |
+
+- 洹쒖튃? `src/proto/`(吏湲? 쨌 `src/core/`(蹂대쪟) ?먮쭔 ?대떎. ?붾㈃ 肄붾뱶?먯꽌 洹쒖튃??諛붽씀吏 ?딅뒗??(?뚯뒪?맞룸큸???붾㈃ ?놁씠 洹쒖튃???뚮━湲??뚮Ц).
+- ?섏튂(諛몃윴????`src/proto/data.gd`(吏湲? ??怨녹뿉?쒕쭔 諛붽씔??
+- **洹몃━湲?痢?(HD-2D)**: ?붾㈃? 1280횞800 ?쇰줈 洹몃━怨??ㅽ뻾 以묒뿉 canvas_items 濡?諛붽퓞), ?쎌? 洹몃┝? ?먮졆?섍쾶, 鍮쎛룹븞媛쒕뒗 遺?쒕읇寃? 痢? `bg` 諛붾떏 ??`back` 洹몃┝?먃룸뮮鍮쎛룹븞媛???湲곕낯(罹먮┃?걔톃I) ??`glow` 鍮?媛???쇳빀) ??`front` ???덇컻쨌諛??됯컧쨌鍮꾨꽕??(`src/game/glow_layer.gd`, `proto_base.gd` ??`draw_layer`). ?꾪닾媛 蹂댁씪 ??湲곕낯痢듭? ?붾㈃ ?꾩껜瑜?移좏븯吏 ?딅뒗??(`draw_screen_bg`).
+- **?댄럺???좊땲硫붿씠??*: `assets/sprites/fx/<?대쫫>.png` (?뺤궗媛곹삎 ?λ㈃??媛濡???以? ???덉쑝硫?`play_fx` 濡??ъ깮, ?놁쑝硫?肄붾뱶 ?④낵.
+- **?듭슱?섏? ?딆? ??* (?ъ슜???붿껌): ?덉쟾 援ш컙? 諛섎뱶??蹂댄넻 ?댁긽 쨌 ?뺣쪧? ?붾㈃???レ옄濡?쨌 ?ㅽ뙣?섎㈃ ?뚰렪/議곌컖 쨌 3媛?紐⑥씠硫??뺤젙 蹂댁긽. ??洹쒖튃??源⑤뒗 蹂寃쎌? ?ъ슜?먯뿉寃?癒쇱? 臾삳뒗??
+- `work/`, `reports/`, `docs/`, `scripts/`, `perf/`, `art/` ?먮뒗 `.gdignore` 媛 ?덉뼱 Godot 媛 ?쎌? ?딅뒗??
+
+## ?ㅽ뻾 ?섍꼍
+
+- ??臾몄꽌??`python3` 紐낅졊? Windows?먯꽌 `python3` ?????섎㈃ `python` ?쇰줈 諛붽퓭 ?ㅽ뻾?쒕떎 (媛숈? 寃?.
+- Godot: `scripts/godot_cmd.py` 媛 李얜뒗??(?섍꼍 蹂??`GODOT` ??PATH ??`godot` ??Windows 湲곕낯 ?꾩튂??`*_console.exe`). 紐?李얠쑝硫??섍꼍 蹂??`GODOT` ???ㅽ뻾 ?뚯씪 寃쎈줈瑜??ｋ뒗?? Windows??李??녿뒗 ?ㅽ뻾???꾪빐 `_console.exe` 瑜??대떎.
+- ?붾㈃ ?뺤씤(?ㅽ겕由곗꺑): `godot --path . --script res://tests/screens_proto.gd -- <????대뜑>` (吏???쒗뿕?먯? `screens.gd`) (?붾㈃???덈뒗 ?섍꼍?먯꽌. ?쒕쾭?먯꽌??Xvfb ?꾩슂). ?붾㈃??諛붽씀硫??ㅽ겕由곗꺑??吏곸젒 ?댁뼱 ?뺤씤?쒕떎.
+- Codex??`codex exec` (Codex CLI)濡?遺瑜몃떎. git ??μ냼 ?대뜑 ?덉뿉?쒕쭔 ?ㅽ뻾?쒕떎.
+  ?곌린 ?묒뾽? `--sandbox workspace-write`, ?쎄린留??섎㈃ `--sandbox read-only` (Codex CLI 0.172 湲곗?. `--full-auto` ???놁쓬).
+
+## ?먮룞 ?뚯뒪??
+
+| ?④퀎 | ??| ?꾩튂 |
+|---|---|---|
+| P0 | 源⑥?硫?寃뚯엫?????섎뒗 寃?(?쒖옉쨌?대룞쨌怨듦꺽쨌二쎌쓬?믩찓?꾨━쨌媛숈? ?쒕뱶 媛숈? 寃곌낵) | `tests/test_p0.gd` |
+| P1 | 寃뚯엫 ?꾨컲. 媛留덉쓽 蹂묒궗(媛留??뺣쪧쨌?뚰렪쨌?⑸룞 湲곗닠쨌戮묎린쨌梨뺥꽣쨌?ㅽ궗쨌吏꾩쁺쨌?곸젏쨌洹좏삎) `tests/test_proto.gd` `tests/test_kiln_run.gd` + AFTERSELF `tests/test_p1.gd` | `tests/test_proto.gd`, `tests/test_kiln_run.gd`, `tests/test_p1.gd` |
+| boss | ?댁젣???섍? ?듦?쨌鍮뚮뱶瑜??곕씪 ?섎뒗吏 + 遺꾩꽍?쒕? ?쎈뒗 遊?`reader`)???щ윭 ?댁젣???섏? ?몄? ??源쇰뒗吏쨌嫄몃┛ ?쒓컙쨌?껋? 泥대젰 | `tests/test_boss.gd` ??`reports/boss/` |
+
+```bash
+python3 scripts/test.py              # 諛붾??뚯씪??留욌뒗 ?④퀎留?
+python3 scripts/test.py --dry-run    # 臾댁뾿???뚮┫吏留?
+python3 scripts/test.py --stage all  # ?꾨?
+```
+
+- ?뚯씪 ???④퀎 ?곌껐? `test_map.json`. ???대뜑쨌?뚯씪??留뚮뱾硫??ш린??洹쒖튃??異붽??쒕떎.
+- 寃뚯엫 洹쒖튃(`src/core/*.gd`)??怨좎튂硫?boss ?④퀎媛 媛숈씠 ?덈떎: Claude媛 怨좎튇 吏곹썑(`.claude/hooks/after_edit.py`) + 而ㅻ컠 ??`.githooks/pre-commit`).
+- ?뚯뒪???⑥닔??`test_` 濡??쒖옉?섍퀬, ?앷퉴吏 媛硫?`return true`. ?뺤씤? `check(議곌굔, "?ㅻ챸")`.
+- 遊뉕낵 ?댁젣???섎뒗 媛숈? ?먮뇤(`echo.gd` ??`Brain`)瑜??곌퀬, ?뚮젅?댁뼱 議곗옉(?대룞쨌議곗?쨌怨듦꺽쨌援щⅤ湲?留??몃떎. 寃뚯엫 ?대? 媛믪쓣 吏곸젒 諛붽씀吏 ?딅뒗??
+- ?뚯뒪?몃? ?듦낵?쒗궎?ㅺ퀬 ?뚯뒪?몃굹 遊?湲곗????먯뒯?섍쾶 怨좎튂吏 ?딅뒗?? 怨좎퀜???섎㈃ ?댁쑀瑜??ъ슜?먯뿉寃?癒쇱? 留먰븳??
+
+## ?깅뒫 寃??
+
+議곌굔(??120留덈━ + ?댁젣???? ?쒕뱶 42, 600?꾨젅?? 怨좎젙 ?낅젰)? `tests/bench.gd` 留????곸닔濡?怨좎젙?쒕떎. ?붾㈃ 洹몃━湲곕뒗 鍮쇨퀬 洹쒖튃 怨꾩궛留??곕떎.
+
+1. `python3 perf/bench.py profile` ???⑥닔(?쒖뒪??蹂??꾨젅???쒓컙, 蹂묐ぉ 李얘린
+2. 怨좎튂湲??? `python3 perf/bench.py baseline` ??寃곌낵 吏臾????
+3. 怨좎튇 ?? `python3 perf/bench.py compare` ??諛붽씀湲??꾧낵 寃곌낵媛 媛숈?吏 (?뚭? ?뚯뒪??. ?ㅻⅤ硫??깅뒫 媛쒖꽑?쇰줈 ?몄젙?섏? ?딅뒗??
+4. `python3 perf/bench.py fps --note "臾댁뾿??諛붽엥??` ??FPS ?됯퇏쨌1% ??먯쓣 媛숈? 議곌굔?먯꽌 ?ъ꽌 `perf/records.csv` ???좎쭨? ?④퍡 ?④릿?? 怨좎튂湲??꽷룻썑 ?????곕떎.
+
+- 寃곌낵媛 ?쇰????щ씪?몄빞 ?섎뒗 蹂寃?寃뚯엫 洹쒖튃 蹂寃??대㈃ ?ъ슜?먯뿉寃?留먰븯怨?baseline ???덈줈 ??ν븳 ?댁쑀瑜?NOTES.md ???곷뒗??
+
+## 洹몃┝ 寃??
+
+- Codex媛 洹몃┝???ｌ쑝硫? `python3 scripts/check_sprites.py [--group ?대쫫] [--sheet 鍮꾧탳?쒗듃.png]` ???ш린쨌?щ챸 諛곌꼍쨌????24媛??댄븯)쨌?먮┛ 媛?μ옄由?
+- 洹몃떎???ㅽ겕由곗꺑?쇰줈 寃뚯엫 ?붾㈃?먯꽌 吏곸젒 蹂몃떎. 洹몃┝泥??먮떒? ?ъ슜??紐?
+
+## 洹몃┝ 猷⑦봽
+
+??`.claude/skills/art-loop/SKILL.md`, ?꾧뎄 `scripts/art_loop.py`, 湲곕낯媛?`art/loop_config.json`
+
+- ?뚯감留덈떎 `work/art-<?묒뾽>/round_NN/` ?ㅻ깄??
+- ? ???덈뒗 寃??≫떚, ?딄릿 ??? ?ㅽ겕由쏀듃濡??곕떎.
+- "AI ??? "?곕━ 洹몃┝泥댁? ?댁슱由щ뒗吏"??泥섏쓬 蹂대뒗 寃?좎옄 2紐낆씠 `art/rubric.md` ? `art/references/` 留?蹂닿퀬 梨꾩젏 ???됯퇏
+- ?뚯감 ?곹븳(湲곕낯 6), 2???곗냽 ?먯닔媛 ???ㅻⅤ硫?硫덉텛怨??ъ슜?먯뿉寃?鍮꾧탳 ?쒗듃瑜?蹂댁뿬 以??
+
+## 而ㅻ컠
+
+- 而ㅻ컠 ?꾩뿉 `python3 scripts/test.py` 媛 ?듦낵?댁빞 ?쒕떎 (pre-commit ?낆씠 ?먮룞?쇰줈 ?뚮┝).
+- 泥섏쓬 諛쏆? ??μ냼?쇰㈃ `git config core.hooksPath .githooks` 瑜???踰??ㅽ뻾?쒕떎.
+- 而ㅻ컠 硫붿떆吏??臾댁뾿????諛붽엥?붿?, ?뚮┛ 寃?ъ? 寃곌낵瑜??곷뒗??
+# ?吏곸엫 ?쒗듃 怨듯넻 洹쒓꺽 (吏?쒖꽌 12~16???④퍡 ?곕Ⅸ??
+
+## ????= ??以?12移?(?쇱そ遺??
+| 移?| ?숈옉 | ?ㅻ챸 |
+|---|---|---|
+| 0?? | ???덇린 | ???щ벏 ?꾩＜ ?묎쾶 (紐명넻 1px ?ㅻⅤ?대┝, ?룹옄?승룹닠 1px) |
+| 2?? | **嫄룰린 6移?* | 吏꾩쭨 嫄몄쓬: ?ㅻ━媛 踰덇컝???욌뮘濡?(?묒큺 ???대젮?됱쓬 ??吏?섍컧 ???ㅼ뼱?щ┝ 횞2). ?붋룸Т湲곕룄 諛섎?濡??붾뱾由? ??諛?吏먯듅? ??諛?嫄몄쓬 ?쒖꽌, ?섎뒗 寃?二쇱옉쨌泥?！)? ?좉갗吏벬룸じ 臾쇨껐, 諛뷀??붿감)??諛뷀닿? 援щⅤ怨?蹂묒궗媛 誘쇰떎 |
+| 8??0 | 怨듦꺽 3移?| 以鍮??ㅻ줈 ?밴?) ???뚮┝(媛??硫由?六쀬쓬, ?숈옉?? ???뚯븘?? 臾닿린留덈떎 ?ㅻⅤ寃? 李?李뚮Ⅴ湲? ?꾨겮=?대젮李띻린, ???쒖쐞 ?밴린怨??볤린, 臾대떦=諛⑹슱 ?붾뱾湲? ?붿감=遺?肉쒓린 |
+| 11 | 留욎쓬 | ?ㅻ줈 ?李?(紐?2px ?ㅻ줈 湲곗슱怨???吏덈걟) |
+
+- 移??ш린: 蹂묒궗쨌?묒? ?꾧묠鍮?**64횞64**, ??寃??⑹튂쨌嫄곗씤쨌???5醫? **96횞96**. 洹몃┝ ?ш린 = (移?횞 12) 횞 移?(?? 768횞64)
+- 諛??꾩튂: 紐⑤뱺 移몄뿉??**?꾨옒?먯꽌 4px ??*??諛쒖씠 ?용뒗??(嫄몄쓣 ???ㅻ┛ 諛쒕쭔 ?꾨줈). 媛濡쒕줈??移?媛?대뜲
+- 移몃쭏??紐명넻 ?꾩튂媛 ?붾뱾由ъ? ?딄쾶 (嫄룰린?먯꽌 紐몄씠 移?諛뽰쑝濡?誘몃걚?ъ?吏 ?딄쾶, ?쒖옄由?嫄몄쓬)
+- 蹂묒궗??**?ㅻⅨ履?*, ?꾧묠鍮꾨뒗 **?쇱そ**??蹂몃떎
+- ?щ챸 諛곌꼍, ?멸낸??癒밴컝??1px, 鍮쏆? ?쇱そ ????諛⑺뼢, ???μ뿉 ??32媛??댄븯 (?좎빟 ?댁뇿???쒖쇅)
+- ?쎌? ?꾪듃: ?먮┝쨌?덊떚?먯씪由ъ뼱???놁쓬. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔 蹂닿퀬??臾댁뾿?몄? ??寃?
+
+## ?좎빟 ?댁뇿??(蹂묒궗留?
+蹂묒궗 紐몄쓽 **?좎빟 遺遺?*(?력룸じ?돠룻닾援ъ쓽 ?좎빟)? ?꾨옒 ?먰솉??4?⑥쑝濡쒕쭔 移좏븳?? 寃뚯엫???좎빟(臾?泥?옄 / 遺?吏꾩궗 / ???묒쑀)??留욎떠 諛붽퓭 移좏븳??
+- 媛???대몢? `#4a0f42` 쨌 ?대몢? `#8a1a7a` 쨌 諛앹쓬 `#c62aa8` 쨌 媛??諛앹쓬(愿묓깮) `#f27ae0`
+- ?좎빟???꾨땶 怨??쇨뎬???뚯깋 ?꾩옄湲? ??臾닿린, ?섎Т, ?? 湲??μ떇, ??? 洹??щ즺 ?됱쑝濡?
+- ?먰솉 怨꾩뿴 ?됱쓣 ?좎빟 留먭퀬 ?ㅻⅨ ???곗? ?딅뒗??(寃뚯엫??諛붽퓭 移좏빐 踰꾨┛??
+
+## 蹂?1~5 ?명삎 (蹂묒궗留덈떎 5?? 蹂꾩씠 ?ㅻ??섎줉 ?뺤떎???щ씪 蹂댁씠寃?
+| 蹂?| ?④퀎 | ?뷀빐吏??寃?|
+|---|---|---|
+| ?? | 媛?援ъ슫 ?명삎 | ?⑥닚??臾닿린, 留⑤㉧由??먮뒗 泥??먭굔, ?좎빟 ?뉕쾶(紐??쇰?留?, 諛쏆묠 ?묎쾶 |
+| ?? | ?⑤젴 | 紐??꾩껜 ?좎빟, ?ш뎄쨌紐⑥옄, 臾닿린 ?먯옟???μ떇, ?덈━??|
+| ?? | ?뺤삁 | ?닿묠쨌媛??媛묒샆 ?? 臾닿린媛 ?ш퀬 ?뺢탳, 留ㅻ벊 ?μ떇쨌??|
+| ?? | 紐낆옣 | 留앺넗쨌源껊컻쨌???μ떇, 媛묒샆 媛?μ옄由?援щ━ ?? 臾닿린???좎빟 臾대뒳 |
+| ?? | ?꾩꽕 | 湲??댁쓬(湲댁툩湲? 湲덈튆 洹좎뿴?좎씠 紐몄뿉 ?먮쫫, ?뺢????ш뎄쨌?꾧킅 怨좊━, 臾닿린 ?앹씠 鍮쏅궓 (湲덉깋? ?? ?먮쭔) |
+- **?좎빟쨌湲?鍮꾩쑉 (2026-12-01 13踰??뺤씤 ???뷀븿):** 寃뚯엫? ?좎빟 遺遺꾩쓣 泥?옄쨌吏꾩궗쨌?묒쑀濡?諛붽퓭 移좏빐 ?좎빟??援щ텇?쒕떎. 洹몃옒??
+  - **?? ???좎빟??紐몄쓽 25% ?댁긽** (?뚯깋 留??숇쭔?쇰줈 ?먯? ?딅뒗?????뗭씠 ?묎컳??蹂댁씤??
+  - **?? ???좎빟 30% ?댁긽, 湲?12% ?댄븯.** 湲덉? 愿쨌?꾧킅 怨좊━쨌?뚮몢由?룰릿痢좉린 媛???졖룸Т湲??앹뿉留? 紐명넻쨌????硫댁? ?좎빟?쇰줈 ?④릿??
+- 媛숈? 蹂묒궗??5?μ? **媛숈? ?쇨뎬쨌媛숈? 泥댄삎쨌媛숈? 臾닿린 醫낅쪟** (而ㅼ?怨??붾젮?댁쭏 肉??ㅻⅨ 蹂묒궗濡?蹂댁씠硫????쒕떎)
+- 蹂꾩씠 ?ㅻ??섎줉 ?ㅻ（?ｌ씠 議곌툑??而ㅼ쭊??(?? 紐??믪씠 ??40px ???? ??52px, 64移???
+
+## 蹂묒궗留덈떎 諛섎뱶??蹂댁뿬????寃?(?대쫫 ?ｊ퀬 "留욌꽕" ??留뚰겮)
+| ??븷 | ?대쫫 | ?쒕늿??蹂댁씪 寃?|
+|---|---|---|
+| spear | 李쎈퀝 | 紐몃낫??湲?李?1.5諛?, ?꾨┰(踰숆굅吏 紐⑥옄), ??諛??욎쑝濡??대? ?먯꽭 |
+| archer | 沅곸닔 | 諛섎떖泥섎읆 ??媛곴턿, ?????붿궡?듦낵 源? ??伊???|
+| shield | 諛⑺뙣蹂?| 紐몄쓣 嫄곗쓽 媛由щ뒗 ???κ렐 諛⑺뙣(?깊뙣) + 吏㏃? 移? ?볤퀬 ??? 紐?|
+| axe | ?꾨겮蹂?| ?묒넀 ???꾨겮(?좎씠 癒몃━留???, 援듭? ?? ?ㅻ?吏?紐?|
+| cavalry | 湲곕쭏蹂?| ?꾩옄湲?留먯뿉 ??湲곕퀝 (留??ы븿 媛濡쒕줈 源), 留?媛덇린, 湲곕퀝 李?|
+| slinger | ?ъ꽍蹂?| 癒몃━ ?꾨줈 ?뚮━??臾대┸留???+ ??, ?덈━ ?뚯＜癒몃땲 |
+| healer | 臾대떦 | ?볦? ?뚮ℓ 臾대났(?됰룞 ?뚮ℓ ??, 諛⑹슱怨?遺梨? 怨좉퉼 |
+| cannon | ?붿감 | 諛뷀??щ┛ ?붿감(?좉린??諛쒖궗?, 援щ찉 ?щ윭 媛? + ?ㅼ뿉??誘몃뒗 蹂묒궗 |
+| twin | ?띻?臾댁궗 | ?묒넀??移????먮（, ??퀬 ?좊졄???먯꽭, 癒몃━??|
+| general | ?μ닔 | ?먯젙媛?媛묒샆, ?ш뎄 ??遺됱? ?곷え(源껎꽭 ??, 吏?섍? |
+| sniper | ?좉턿 | ?ㅻ쭔 ???κ턿, ?먭굔 留앺넗, ?쒖そ ??媛먭퀬 議곗? |
+| haetae | ?댁튂 | ?몃퓭쨌怨깆뒳 媛덇린???ъ옄 媛숈? ?좎닔(??諛?, ?꾩옄湲??앹긽 ?먮굦 |
+| cheoyong | 泥섏슜 | ?ш퀬 ?κ렐 泥섏슜???쇨뎬, ?щえ??苑??μ떇, ?볦? ?뚮ℓ濡?異ㅼ텛???먯꽭 |
+| dragon | 泥?！ | 紐몄씠 湲??숈뼇 ?? ?ъ뒾肉붋룹닔?? 諛쒗넲 ?? 援щ쫫 |
+| baekho | 諛깊샇 | 以꾨Т???몃옉????諛?, ???욌컻 |
+| jujak | 二쇱옉 | 湲?瑗щ━ 源껋씠 ?섏뼱吏?遺덉깉, ?쇱튇 ?좉컻 |
+| hyeonmu | ?꾨Т | ?깅뵳吏 ??嫄곕턿 + 紐몄뿉 媛먭릿 諭 |
+
+## ?꾧묠鍮?(?좎빟 ?놁쓬, ?먮옒 ??
+湲곗〈 洹몃┝(`assets/sprites/enemy/<醫낅쪟>.png`)???붿옄?맞룹깋??吏?ㅺ퀬 ?吏곸엫留??뷀븳?? 癒밸튆 ?⑥깋쨌?뚯껌??+ ?몃? ??(吏꾩궗 鍮④컯 湲덉?).
+# Codex ?묒뾽 吏?쒖꽌 ??蹂묒궗 6醫??쇰컲쨌怨좉툒) 횞 蹂?5 ?吏곸엫 ?쒗듃
+
+- ?좎쭨: 2026-12-01
+- ?묒뾽 ?대뜑: work/2026-12-01-紐⑥뀡?명삎/
+- 吏?쒖꽌 踰덊샇: 13
+
+## 癒쇱? ?쎌쓣 寃?
+1. AGENTS.md
+2. art/references/ ???뺥븳 洹몃┝泥?
+3. **work/2026-12-01-紐⑥뀡?명삎/sheet-spec.md ???吏곸엫 ?쒗듃 怨듯넻 洹쒓꺽 (移??쒖꽌쨌?ш린쨌?좎빟 ?댁뇿?됀룸퀎 ?④퀎쨌蹂묒궗蹂??뱀쭠). 諛섎뱶???대?濡?*
+4. work/2026-12-01-紐⑥뀡?명삎/NOTES.md ???ъ슜??留?
+5. work/2026-11-30-UI洹몃┝/handoff-08.md ??"AI ???놁븷湲? 10媛吏 ???ш린?쒕룄 ?묎컳??吏?⑤떎
+6. 吏湲?洹몃┝: `assets/sprites/kiln/soldier_*.png` (蹂묒궗 32횞32 ????, `assets/sprites/enemy/*.png` (?꾧묠鍮?
+
+## 紐⑺몴 (?ъ슜??留?洹몃?濡?
+> "蹂묒궗???꾧묠鍮꾨뱾??洹몃┝洹몃젮吏??곹깭 洹몃?濡??붾떎媛붾떎 ?吏곸엫?쇰줈 嫄몄뼱?ㅻ뒗 嫄??쒗쁽?대??붾씪怨? 洹몃젃寃??섎㈃ ???? ?뺤떎?섍쾶 嫄룸뒗 紐⑥뀡???깆옣?섎룄濡?嫄룸뒗 紐⑥뀡?ㅼ쓣 ?뺤떎?섍쾶 留뚮뱾?댁꽌 ?ｌ뼱以?"
+> "蹂묒궗?ㅼ씠 ?뺥솗???대뼸寃??앷릿嫄댁? 援щ텇??????媛꾨떎怨??? ?꾨Т?섎룄 醫 ???뷀뀒?쇳븯寃??명삎???묒뾽?댁쨾????寃?媛숈븘. ?대뼡 蹂묒궗?몄?, ?대뼡 ?좊떅?몄? ?대쫫?ｊ퀬 蹂????뺤떎??留욌꽕 ?앷컖???ㅼ젙?꾨줈 ?붿옄?명빐以? ?꾨???洹몃젃寃??곸슜?댁빞 ??寃?媛숈븘."
+> "蹂꾩씠 ?ㅻ??뚮쭏???명삎??媛숈씠 蹂?댁빞 ?? 洹몃옒??蹂?1媛쒕???蹂?5媛쒓퉴吏 ?꾨? ?명삎???ㅻⅤ?꾨줉 ?붿옄?명빐以?"
+
+?댁꽍(李멸퀬??: 吏湲?蹂묒궗??32횞32 ???μ쓣 ?듯넻 ?湲곕ŉ ??릿?? ?댁젣 64횞64 移?12媛쒖쭨由??吏곸엫 ?쒗듃濡?諛붽씔?? 蹂묒궗留덈떎 蹂?1~5 ?ㅼ꽢 ?? ?좎빟 遺遺꾩? ?먰솉 ?댁뇿?됱쑝濡?移좏빐 寃뚯엫??泥?옄쨌吏꾩궗쨌?묒쑀濡?諛붽퓭 移좏븳??(sheet-spec.md).
+
+## 洹몃━??諛⑸쾿 (?ъ슜?먭? ?뺥븳 寃?
+- [x] ?대?吏 ?앹꽦 ??肄붾뱶濡??ㅻ벉湲?(?ш린 留욎텛湲걔룸같寃??щ챸쨌??以꾩씠湲? ???ъ슜?먭? handoff-01 ?먯꽌 ?뺥븿
+- 移몃쭏???곕줈 ?앹꽦?섏? 留먭퀬, **???숈옉??移몃뱾????踰덉뿉** ?앹꽦?섍굅??泥?移몄쓣 湲곗??쇰줈 ?ㅼ쓬 移몄쓣 怨좎퀜 洹몃젮 **媛숈? ?몃Ъ???吏곸씠??寃?*泥섎읆 蹂댁씠寃??쒕떎 (移몃쭏???쇨뎬쨌?력룻겕湲곌? 諛붾뚮㈃ ?ㅽ뙣)
+- ?ㅻ벉湲? ?붾젅?몃줈 ??媛뺤젣 留욎텛湲? ?명넧????吏?곌린, 移?寃쎄퀎 ?섎뒗 ??吏?곌린, 諛??꾩튂 留욎텛湲??꾨옒?먯꽌 4px), 1諛곕줈 以꾩뿬 ?ㅻ（???뺤씤
+- ?吏곸엫 ?뺤씤?⑹쑝濡?移몄쓣 李⑤?濡??섍린??**GIF 誘몃━蹂닿린**瑜??묒뾽 ?대뜑???④릿??(`work/2026-12-01-紐⑥뀡?명삎/preview-<NN>/<?대쫫>.gif`)
+
+?뺥븳 諛⑸쾿???????놁쑝硫??ㅻⅨ 諛⑸쾿?쇰줈 諛붽씀吏 留먭퀬 `寃곌낵: 紐??뚮┝` ?쇰줈 蹂닿퀬?쒕떎.
+
+## 留뚮뱾 寃?(30?? ??蹂묒궗 6醫?횞 蹂?5
+| ?뚯씪 | ?ш린 | ?댁슜 |
+|---|---|---|
+| `assets/sprites/unit/spear_s1.png` | 768횞64 | 李쎈퀝 ?? |
+| `assets/sprites/unit/spear_s2.png` | 768횞64 | 李쎈퀝 ?? |
+| `assets/sprites/unit/spear_s3.png` | 768횞64 | 李쎈퀝 ?? |
+| `assets/sprites/unit/spear_s4.png` | 768횞64 | 李쎈퀝 ?? |
+| `assets/sprites/unit/spear_s5.png` | 768횞64 | 李쎈퀝 ?? |
+| `assets/sprites/unit/archer_s1.png` | 768횞64 | 沅곸닔 ?? |
+| `assets/sprites/unit/archer_s2.png` | 768횞64 | 沅곸닔 ?? |
+| `assets/sprites/unit/archer_s3.png` | 768횞64 | 沅곸닔 ?? |
+| `assets/sprites/unit/archer_s4.png` | 768횞64 | 沅곸닔 ?? |
+| `assets/sprites/unit/archer_s5.png` | 768횞64 | 沅곸닔 ?? |
+| `assets/sprites/unit/shield_s1.png` | 768횞64 | 諛⑺뙣蹂??? |
+| `assets/sprites/unit/shield_s2.png` | 768횞64 | 諛⑺뙣蹂??? |
+| `assets/sprites/unit/shield_s3.png` | 768횞64 | 諛⑺뙣蹂??? |
+| `assets/sprites/unit/shield_s4.png` | 768횞64 | 諛⑺뙣蹂??? |
+| `assets/sprites/unit/shield_s5.png` | 768횞64 | 諛⑺뙣蹂??? |
+| `assets/sprites/unit/axe_s1.png` | 768횞64 | ?꾨겮蹂??? |
+| `assets/sprites/unit/axe_s2.png` | 768횞64 | ?꾨겮蹂??? |
+| `assets/sprites/unit/axe_s3.png` | 768횞64 | ?꾨겮蹂??? |
+| `assets/sprites/unit/axe_s4.png` | 768횞64 | ?꾨겮蹂??? |
+| `assets/sprites/unit/axe_s5.png` | 768횞64 | ?꾨겮蹂??? |
+| `assets/sprites/unit/cavalry_s1.png` | 768횞64 | 湲곕쭏蹂??? |
+| `assets/sprites/unit/cavalry_s2.png` | 768횞64 | 湲곕쭏蹂??? |
+| `assets/sprites/unit/cavalry_s3.png` | 768횞64 | 湲곕쭏蹂??? |
+| `assets/sprites/unit/cavalry_s4.png` | 768횞64 | 湲곕쭏蹂??? |
+| `assets/sprites/unit/cavalry_s5.png` | 768횞64 | 湲곕쭏蹂??? |
+| `assets/sprites/unit/slinger_s1.png` | 768횞64 | ?ъ꽍蹂??? |
+| `assets/sprites/unit/slinger_s2.png` | 768횞64 | ?ъ꽍蹂??? |
+| `assets/sprites/unit/slinger_s3.png` | 768횞64 | ?ъ꽍蹂??? |
+| `assets/sprites/unit/slinger_s4.png` | 768횞64 | ?ъ꽍蹂??? |
+| `assets/sprites/unit/slinger_s5.png` | 768횞64 | ?ъ꽍蹂??? |
+
+- 媛?蹂묒궗??"?쒕늿??蹂댁씪 寃?怨?蹂??④퀎 ?쒕뒗 sheet-spec.md 瑜??곕Ⅸ??
+- ??留뚮뱾硫?????鍮꾧탳 ?쒗듃瑜??④릿?? `work/2026-12-01-紐⑥뀡?명삎/sheet-13.png` ??以?= 蹂묒궗, 移?= ??~?? ??'???덇린 泥?移???4諛곕줈 ?ㅼ썙??(?좎빟 ?댁뇿??洹몃?濡?
+
+## 怨좎퀜???섎뒗 踰붿쐞
+- `assets/sprites/unit/spear_s1.png` ~ `spear_s5.png` (???뚯씪)
+- `assets/sprites/unit/archer_s1.png` ~ `archer_s5.png` (???뚯씪)
+- `assets/sprites/unit/shield_s1.png` ~ `shield_s5.png` (???뚯씪)
+- `assets/sprites/unit/axe_s1.png` ~ `axe_s5.png` (???뚯씪)
+- `assets/sprites/unit/cavalry_s1.png` ~ `cavalry_s5.png` (???뚯씪)
+- `assets/sprites/unit/slinger_s1.png` ~ `slinger_s5.png` (???뚯씪)
+- `work/2026-12-01-紐⑥뀡?명삎/preview-13/` (GIF 誘몃━蹂닿린), `work/2026-12-01-紐⑥뀡?명삎/sheet-13.png`, `work/2026-12-01-紐⑥뀡?명삎/handoff-13.report.md`
+
+??紐⑸줉???녿뒗 ?뚯씪? 留뚮뱾嫄곕굹 怨좎튂吏 ?딅뒗??
+
+## 蹂댄샇 寃??寃곌낵 (Claude媛 誘몃━ ?뺤씤??
+- `python3 scripts/protected.py <???뚯씪??` ??嫄몃┛ ?뚯씪 ?놁쓬 (紐⑤몢 ???뚯씪)
+
+## Claude媛 諛쏆? ??????
+1. `git status` ??踰붿쐞 諛?蹂寃??뺤씤
+2. `python3 scripts/check_sprites.py` + 移??샕룻겕湲걔룸컻 ?꾩튂 吏곸젒 ??
+3. 寃뚯엫 ?ㅽ겕由곗꺑?쇰줈 嫄룰린쨌怨듦꺽쨌蹂?5?④퀎 ?뺤씤 (?좎빟 3?됱쑝濡?諛붽퓭 移좏빐吏?붿?)
+4. ?ъ슜?먯뿉寃?蹂댁뿬 二쇨퀬 而ㅻ컠
+
+## ?섎㈃ ???섎뒗 ??
+- 踰붿쐞 諛??뚯씪 ?섏젙쨌??젣 (湲곗〈 `assets/sprites/kiln/*`, `assets/sprites/enemy/<醫낅쪟>.png` ??**怨좎튂吏 ?딅뒗??* ??寃뚯엫?????쒗듃媛 ?놁쓣 ???대떎)
+- 寃뚯엫 肄붾뱶 ?섏젙 (Claude媛 ?대? ?쒗듃瑜??쎄쾶 ???먯뿀??
+- ??μ냼 Python ?ㅽ겕由쏀듃 ?ㅽ뻾, git commit / push, 湲곗? 洹몃┝ ?섏젙, 紐??덈뒗???덈떎怨?蹂닿퀬?섍린
+
+## ?앸굹硫????뺤떇?쇰줈 蹂닿퀬
+```
+寃곌낵: ?듦낵 | ?ㅽ뙣 | 紐??뚮┝
+諛붾??뚯씪:
+- 寃쎈줈 ??臾댁뾿??
+吏곸젒 ?뺤씤??寃? (移??샕룻겕湲걔룸컻 ?꾩튂쨌?щ챸 諛곌꼍쨌???샕텴IF 濡?蹂?嫄몄쓬)
+洹몃━??????諛⑸쾿:
+紐???寃?/ 嫄깆젙?섎뒗 寃?
+```
+寃곌낵: ?듦낵
+
+蹂묒궗 6醫?횞 蹂?5?④퀎??PNG 30?κ낵 GIF 60媛쒕? 留뚮뱾?덈떎. ?ш린???듦낵???곗텧臾??앹꽦 諛??꾨옒??紐낆떆???뚯씪 寃??寃곌낵?? 寃뚯엫 ?곸슜 ?뱀씤?대굹 紐⑤뱺 誘몄닠 ?몃? 洹쒓꺽??理쒖쥌 ?뱀씤???삵븯吏 ?딅뒗??
+寃?щ뒗 ?듦낵, ?щ?쨌誘몄닠 ?먮떒? ?ъ슜??紐?
+
+## 諛붾??뚯씪
+
+- `assets/sprites/unit/spear_s1.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/spear_s2.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/spear_s3.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/spear_s4.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/spear_s5.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/archer_s1.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/archer_s2.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/archer_s3.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/archer_s4.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/archer_s5.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/shield_s1.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/shield_s2.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/shield_s3.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/shield_s4.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/shield_s5.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/axe_s1.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/axe_s2.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/axe_s3.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/axe_s4.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/axe_s5.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/cavalry_s1.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/cavalry_s2.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/cavalry_s3.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/cavalry_s4.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/cavalry_s5.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/slinger_s1.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/slinger_s2.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/slinger_s3.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/slinger_s4.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `assets/sprites/unit/slinger_s5.png` ??64횞64 12移? 768횞64 ?щ챸 PNG.
+- `work/2026-12-01-紐⑥뀡?명삎/preview-13/<蹂묒궗>_s<蹂?.gif` 30媛???12移??꾩껜 ?쒖꽌 誘몃━蹂닿린, 4諛? 256횞256.
+- `work/2026-12-01-紐⑥뀡?명삎/preview-13/<蹂묒궗>_s<蹂?-walk.gif` 30媛???2~7踰?嫄룰린 6移?諛섎났, 4諛? 256횞256.
+- `work/2026-12-01-紐⑥뀡?명삎/sheet-13.png` ??1440횞1700 鍮꾧탳 ?쒗듃. ?됱? 蹂묒궗 6醫? ?댁? 蹂?1~5, ???덇린 泥?移몄쓣 理쒓렐??4諛??뺣?. ?좎빟 ?댁뇿??洹몃?濡?
+- `work/2026-12-01-紐⑥뀡?명삎/handoff-13.report.md` ????蹂닿퀬?? ?덉슜 踰붿쐞??NOTES.md媛 ?놁쑝誘濡??묒뾽 湲곕줉怨??쒖옉 ?곹깭瑜??ш린???④?.
+
+## 吏곸젒 ?뺤씤??寃?
+- 30??紐⑤몢 768횞64, 64횞64 12移? 珥?360移?紐⑤몢 洹몃┝???덈떎.
+- 紐⑤뱺 移몄쓽 理쒗븯??遺덊닾紐??쎌?? y=59, ?꾨옒 4?됱? ?щ챸. 醫뚯슦 ???대룄 ?щ챸. ?닿쾬? 理쒗븯???묒큺 ?꾩튂 寃?ъ씠硫? 紐⑤뱺 ?먯꽭?먯꽌 ?대떦 ?쎌???諛쒖씤吏源뚯? ?먮룞 ?먯젙??寃껋? ?꾨땲??
+- ?뚰뙆??0 ?먮뒗 255留??ъ슜. 諛섑닾紐?媛?μ옄由??놁쓬.
+- ?뚯씪??遺덊닾紐???12~16媛? 洹몄쨷 ?좎빟?됱? ?뺥솗??#4a0f42 / #8a1a7a / #c62aa8 / #f27ae0. ?좎빟?됱쓣 ?쒖쇅?섎㈃ 8~12??
+- 湲덉깋 ?붾젅?몃뒗 蹂?5?먯꽌留??ъ슜. 蹂?1~4?먯꽌???ъ슜?섏? ?딆쓬.
+- 8諛⑺뼢 ?댁썐???녿뒗 ?명넧??1?쎌? ?놁쓬.
+- 30??媛곴컖 嫄룰린 6移몄쓽 ?쎌????쒕줈 ?ㅻ쫫. ?대뒗 ?꾨젅??以묐났 寃?ъ씠硫??먯뿰?ㅻ윭????먮룞 ?먯젙? ?꾨땲??
+- 60 GIF瑜?.NET ?붿퐫?붾줈 ?댁뼱 珥?540?꾨젅???뺤씤. ?ш린 256횞256, ?꾨젅????12 ?먮뒗 6, 媛??꾨젅?꾩씠 ???PNG 移몄쓽 理쒓렐??4諛??뺣?? RGB쨌?щ챸???쇱튂.
+- 30醫낆쓽 ???덇린 泥?移몄쓣 1諛??ㅻ（??寃⑹옄? 4諛?鍮꾧탳 ?쒗듃濡?吏곸젒 ?댁뼱 ?뺤씤.
+- 蹂?1~5???꾩껜 ?숈옉???꾨젅???쇱묠 ?대?吏濡?吏곸젒 ?뺤씤. 李?李뚮Ⅴ湲? ???밴린湲? 諛⑺뙣? 移? ?꾨겮 ?대━移섍린, 留먯쓽 ?ㅻ━ 蹂?붿? 湲곕쭏 李? ?ъ꽍 以??숈옉???꾨젅?꾩뿉 ?덉쓬.
+- 李쎈퀝? 湲몄씠 蹂댁젙 ??5?④퀎瑜??ㅼ떆 ?쇱퀜 ?뺤씤. 蹂?5 怨듦꺽 以鍮꾩쓽 以묐났 李쎌쓣 ?대?吏 ?몄쭛?쇰줈 ?쒓굅?????ㅼ떆 媛怨듯븿.
+- ?ㅼ젣 ?쒓컙 ?먮쫫?쇰줈 GIF瑜??ъ깮?댁꽌 蹂?寃껋? ?꾨떂. 釉뚮씪?곗? ?묎렐???덉슜?섏? ?딆븘 ?꾨젅???쇱묠 ?뺤씤怨?GIF ?붿퐫??寃利앹쑝濡??뺤씤??踰붿쐞瑜??쒖젙??
+
+### 寃??異쒕젰
+
+??μ냼 Python ?ㅽ겕由쏀듃???ㅽ뻾?섏? ?딆븯?? ?꾨옒???대쾲 ?묒뾽???몃씪??PowerShell/C# ?대?吏 寃??寃곌낵??
+
+```text
+PNG=30 GIF=60 decoded GIF frames=540
+key | opaque colors | glaze colors | idle total height | bottom | unique walk frames
+spear_s1 | 13 | 4 | 47 | 59..59 | 6
+spear_s2 | 13 | 4 | 48 | 59..59 | 6
+spear_s3 | 13 | 4 | 56 | 59..59 | 6
+spear_s4 | 13 | 4 | 57 | 59..59 | 6
+spear_s5 | 16 | 4 | 58 | 59..59 | 6
+archer_s1 | 13 | 4 | 40 | 59..59 | 6
+archer_s2 | 13 | 4 | 43 | 59..59 | 6
+archer_s3 | 13 | 4 | 46 | 59..59 | 6
+archer_s4 | 13 | 4 | 49 | 59..59 | 6
+archer_s5 | 16 | 4 | 52 | 59..59 | 6
+shield_s1 | 13 | 4 | 40 | 59..59 | 6
+shield_s2 | 13 | 4 | 43 | 59..59 | 6
+shield_s3 | 13 | 4 | 46 | 59..59 | 6
+shield_s4 | 13 | 4 | 49 | 59..59 | 6
+shield_s5 | 16 | 4 | 52 | 59..59 | 6
+axe_s1 | 12 | 4 | 40 | 59..59 | 6
+axe_s2 | 12 | 4 | 43 | 59..59 | 6
+axe_s3 | 13 | 4 | 46 | 59..59 | 6
+axe_s4 | 13 | 4 | 50 | 59..59 | 6
+axe_s5 | 16 | 4 | 53 | 59..59 | 6
+cavalry_s1 | 13 | 4 | 40 | 59..59 | 6
+cavalry_s2 | 13 | 4 | 43 | 59..59 | 6
+cavalry_s3 | 13 | 4 | 46 | 59..59 | 6
+cavalry_s4 | 13 | 4 | 49 | 59..59 | 6
+cavalry_s5 | 16 | 4 | 52 | 59..59 | 6
+slinger_s1 | 13 | 4 | 45 | 59..59 | 6
+slinger_s2 | 13 | 4 | 49 | 59..59 | 6
+slinger_s3 | 13 | 4 | 51 | 59..59 | 6
+slinger_s4 | 13 | 4 | 55 | 59..59 | 6
+slinger_s5 | 16 | 4 | 58 | 59..59 | 6
+ERRORS=0
+```
+
+?믪씠??臾닿린쨌癒몃━ ??以꽷룹옣?앷퉴吏 ?ы븿??泥?移몄쓽 ?꾩껜 ?믪씠?? 紐??믪씠 痢≪젙媛믨낵 ?쇰룞?섏? 留?寃?
+
+## 洹몃━??????諛⑸쾿
+
+- ?ъ슜??吏??諛⑸쾿??**?대?吏 ?앹꽦 ??肄붾뱶濡??ш린쨌?щ챸?꽷룻뙏?덊듃쨌?뺣젹 ?ㅻ벉湲?* ?ъ슜.
+- ?대?吏 ?앹꽦 ?꾧뎄 image_gen?쇰줈 媛숈? ?몃Ъ???щ윭 ?숈옉????以꾨줈 ?④퍡 ?앹꽦. ?댄썑 蹂??④퀎?????④퀎 ?대?吏瑜?李몄“??媛숈? 臾닿린? ?몃Ъ 怨꾩뿴???좎??섎룄濡??몄쭛.
+- ?앹꽦蹂몄뿉???꾩슂???먯꽭瑜?異붿텧?섏뿬 洹쒓꺽??12移??쒖꽌??諛곗튂. ?쇰? ?앹꽦蹂몄쓽 ?щ텇 ?먯꽭???쒖쇅.
+- ?몃씪??PowerShell/C# System.Drawing?쇰줈 理쒓렐??異뺤냼, ?붾젅??媛뺤젣 留ㅽ븨, ?뚰뙆 ?댁쭊?? ?명넧?????쒓굅, 移??덉そ?쇰줈 ?쒗븳, 諛붾떏 ?뺣젹 ?섑뻾. ?쇨뎬 ?꾩튂瑜?湲곗??쇰줈 媛濡??뺣젹??蹂댁“??
+- 李쎈퀝??湲?李쎌? ?대?吏 ?몄쭛?쇰줈 ?ㅼ떆 ?앹꽦?섍퀬 媛怨?諛곗쑉??議곗젙. ?ъ꽍 以꾧낵 ?꾨겮 怨듦꺽?먯꽌 寃뱀튇 ?먮낯 ?곸뿭??異붿텧 寃쎄퀎瑜?議곗젙.
+- GIF??媛숈? 理쒖쥌 PNG ?쎌?濡??쒖옉. ?꾩껜 ?숈옉? ???덇린 300ms, 嫄룰린 120ms, 怨듦꺽쨌留욎쓬 150ms; 嫄룰린 ?꾩슜? 120ms/移?諛섎났.
+- 湲곗〈 蹂묒궗쨌?꾧묠鍮?洹몃┝, 湲곗? 洹몃┝, 寃뚯엫 肄붾뱶, ??μ냼 寃???ㅽ겕由쏀듃???섏젙?섏? ?딆쓬. git commit / push ?섏? ?딆쓬.
+
+### ?앹꽦???ъ슜??怨듯넻 ?꾨＼?꾪듃
+
+```text
+Production pixel-art game animation strip for KILNBORN. Transparent background. EXACTLY TWELVE poses of ONE identical Korean ceramic doll character facing RIGHT, single horizontal row, separated by clear empty gaps. Each pose fits square; intended final output 12 x 64x64 cells. No text labels, no ground, no cast shadow. Frame order: 2 idle breath poses, SIX distinct walking poses (alternating legs with contact/down/passing, legs and arms articulate, opposite arm swing, stationary centered torso), 3 weapon attack poses (windup, fully extended impact, recovery), 1 recoil pose eyes shut. Keep face, size, outfit and weapon consistent across frames. Ceramic grey face with tiny simple black eyes, large head and short stout articulated legs, restrained muted Korean miniature style. Clear ink-brown 1px outlines, flat deliberate clusters, NO antialias/blur/noise. Light upper left. Glazed outfit regions ONLY magenta #4a0f42 #8a1a7a #c62aa8 #f27ae0. NO other magentas, not on face/weapons. Face/metal grey #6f6c66 #b0b8c0 #dfe6ee, wood #7a5a44 #b98a5e, ink #282322. Planted feet on same baseline with 4px space below, body stable centered. No floor platforms. Leave weapon margin around each pose.
+```
+
+### 蹂묒궗蹂??꾨＼?꾪듃 援ъ꽦
+
+```text
+spear: Korean spearman, brimmed jeonrip hat (rank 1 plain cloth cap with modest brim), long SPEAR taller than his body, thrust forward
+
+archer: Korean ARCHER, crescent-shaped composite BOW held out in forward hand, full quiver and visible arrow feathers behind shoulder, grey ceramic face, slender body; attack draw bowstring back to cheek then release arrow
+
+shield: Korean SHIELD SOLDIER, very broad short body, HUGE ROUND wooden rattan SHIELD covering most torso, short curved sword in other hand; attack pull sword back then slash forward while bracing shield
+
+axe: Korean AXEMAN, stocky strong body and thick bare grey ceramic arms, TWO-HANDED LARGE AXE blade as large as his head, clearly both hands holding shaft; attack lift axe over shoulder then powerful downward chop
+
+cavalry: Korean CAVALRY rider seated on a ceramic HORSE, wide silhouette, clearly four horse legs and mane, rider holding long cavalry lance; walk six DISTINCT four-legged horse gait poses, bent knees and alternating paired hooves, rider stays seated; attack lance pullback then mounted lance thrust
+
+slinger: Korean SLINGER, cloth headwrap, SLING with visible cord and stone spinning ABOVE HEAD, stone pouch at belt, lightly equipped nimble grey ceramic body; attack wind up sling overhead then release stone forward then recover
+```
+
+### 蹂??④퀎 ?몄쭛 ?꾨＼?꾪듃 援ъ꽦
+
+蹂?1? ?⑥닚??臾닿린쨌泥쒖샆쨌遺遺??좎빟??湲곗??쇰줈 ?앹꽦. ?ㅼ쓬? 蹂?2~5???ъ슜??怨듯넻 ?몄쭛 吏??援ъ꽦?대떎. 媛쒕퀎 ?ъ깮?깆쓽 紐⑤뱺 ???湲곕줉??蹂듭썝??紐⑸줉? ?꾨땲??
+
+```text
+2: RANK 2 trained: SAME FACE AND BODY as reference rank 1, add full magenta glazed torso and ceramic helmet or Korean brimmed jeonrip hat, waist belt, decorated weapon grip. No shoulder plates yet, no cape, no gold. Clear taller helmet silhouette; final body 43px.
+
+3: RANK 3 elite: SAME FACE AND BODY identity, add bold shoulder and chest armor PLATES, bigger finely shaped weapon, knotted tassel. Full magenta glaze. No cape, NO GOLD. final body 46px.
+
+4: RANK 4 commander: SAME FACE AND BODY identity, full armor with COPPER brown edge trim, short flowing cloak and small back banner, magenta glaze patterns on weapon. Distinct back silhouette. NO GOLD. final body 49px.
+
+5: RANK 5 legendary: SAME FACE AND BODY identity, crown shaped helmet and small halo ring, GOLD KINTSUGI CRACK lines flowing across glazed armor, bright gold weapon tip, majestic cloak. Gold #e8c35a #fff1c4 allowed ONLY this rank. Keep readable quiet clusters, not clutter. Body final 52px.
+```
+
+### 理쒖쥌 媛怨듭뿉 ?ъ슜???앹꽦 ?먮낯
+
+?먮낯? ?대?吏 ?앹꽦 ?꾧뎄媛 ??ν븳 ?꾩튂?대ŉ, 寃뚯엫?먮뒗 媛怨듬맂 PNG留??ㅼ뼱媛꾨떎.
+
+- archer_s1: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-2c6b0538-0697-42a4-a07a-798f7728562d.png`
+- archer_s2: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-e2c3cd51-cee2-4f58-9e57-d7be871779d4.png`
+- archer_s3: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-790113b0-a39c-4ea5-ae60-74013ad426f6.png`
+- archer_s4: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-35fe559e-3a58-4de1-8f13-4b9480ca75c5.png`
+- archer_s5: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-9a026172-7d1c-41e7-8d2c-1efead11c480.png`
+- axe_s1: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-b947f0b3-01a1-408f-b114-f9dd97a72d78.png`
+- axe_s2: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-6124c6af-5252-4737-9fef-9b5ead3a5a29.png`
+- axe_s3: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-d17527e4-389f-41f5-a9e1-26294fa189bf.png`
+- axe_s4: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-9e0c2a84-da12-4b7c-a98e-ca9fa90a9cb0.png`
+- axe_s5: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-f553d5c5-58c7-4571-baa5-93a4941fb1c8.png`
+- cavalry_s1: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-24d0135a-bf12-49c7-9efd-d3661ee0b327.png`
+- cavalry_s2: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-dbdf0575-fcfb-4cf4-90e6-02943ae7a1a6.png`
+- cavalry_s3: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-dc44850e-eb59-4048-abf2-70c457daa025.png`
+- cavalry_s4: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-a161013e-ce51-4e6a-bdff-0e8beb2f7d40.png`
+- cavalry_s5: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-f434f952-fbf4-4667-8b4b-3f6adcacde20.png`
+- shield_s1: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-e013dfda-5e1b-4d11-b011-6461b52a36e8.png`
+- shield_s2: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-fd49dcb7-c721-4d7a-9b49-1b796583f14e.png`
+- shield_s3: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-4338e2e5-e815-457b-86b0-e7d504602cff.png`
+- shield_s4: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-ac1ac01d-9e97-4ba3-92cd-61037b86005d.png`
+- shield_s5: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-4a4da06e-eb36-4a56-b8f2-5040e9c981ea.png`
+- slinger_s1: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-c56f9187-b1c0-4054-829c-df547b02d39e.png`
+- slinger_s2: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-6e0e796a-3fdd-4c60-b770-7d1f5dfe0317.png`
+- slinger_s3: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-a07e7399-b794-4ee7-a105-14d5e814ca55.png`
+- slinger_s4: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-a571b3f3-66ec-46ad-9106-7316bb9e4041.png`
+- slinger_s5: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-cd1e9498-0a25-486a-b18c-15cffd725a02.png`
+- spear_s1: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-b9cb9905-ca0d-481a-b490-4f5a43a63741.png`
+- spear_s2: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-ea87501f-5c3d-4fed-aac0-aae8e0c8c872.png`
+- spear_s3: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-68229999-13d0-49ae-8789-5f9005c09c14.png`
+- spear_s4: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-20b65bf2-6b67-4441-a5be-173cd2dac233.png`
+- spear_s5: `C:/Users/pc/.codex/generated_images/01a2247f-1cac-7e33-8a79-e8fc1464e311/exec-23ab8c28-2a6a-4c69-bfa7-2085766823a7.png`
+
+## 紐???寃?/ 嫄깆젙?섎뒗 寃?
+- ?ㅼ젣 GIF ?곗냽 ?ъ깮, 寃뚯엫 ?붾㈃??嫄룰린쨌怨듦꺽쨌?꾪솚 ??대컢, ?좎빟 3???ъ갑?됱? ?뺤씤?섏? 紐삵븿. Claude媛 寃뚯엫?먯꽌 ?뺤씤?댁빞 ??
+- ??μ냼 `scripts/check_sprites.py` 諛?蹂댄샇 寃??룻뀒?ㅽ듃??吏?쒕?濡??ㅽ뻾?섏? ?딆쓬. Claude???꾩냽 寃?????
+- ?명씉??紐명넻 ?대룞???뺥솗??1px?몄?, 紐⑤뱺 留욎쓬 ?쒖젙????媛먯쓬?몄?, 紐?湲곗슱?꾩씠 ?뺥솗??2px?몄?, 臾닿린瑜??쒖쇅??紐??믪씠? 李?紐?湲몄씠 鍮꾩쑉??留?移?紐⑺몴? ?쇱튂?섎뒗吏源뚯? 媛쒕퀎 怨꾩륫?섏? 紐삵븿. ?묒? ?쇨뎬쨌?μ떇???꾨젅???쇨??깃낵 諛쒖쓽 ?ㅼ젣 ?묒큺?먮룄 ?뺣?/?ㅼ옱??寃???꾩슂.
+- ?믪? 蹂??④퀎??李쎈퀝? 湲?臾닿린媛 移??덉뿉 ?ㅼ뼱媛?꾨줉 媛濡?諛곗쑉??議곗젙?덉쑝誘濡?泥댄삎??媛濡?鍮꾩쑉???④퍡 寃?좏븷 寃?
+- ?앹꽦 ?먮낯???묒? ?붾젅?몃줈 異뺤냼??寃곌낵?대ŉ, 誘몄닠 湲곗? ?곹빀?깃낵 ?吏곸엫???먯뿰?ㅻ윭?? ?ъ슜???먮떒???④?.
+
+## ?묒뾽 以??곸슜???ъ슜??吏??
+?좎쭨??吏?쒖꽌??2026-12-01???ъ슜.
+
+- 2026-12-01 "?뺤떎?섍쾶 嫄룸뒗 紐⑥뀡???깆옣?섎룄濡?嫄룸뒗 紐⑥뀡?ㅼ쓣 ?뺤떎?섍쾶 留뚮뱾?댁꽌 ?ｌ뼱以?"
+  ???⑥씪 洹몃┝ ?대룞 ???嫄룰린 6移몄쓣 ?ы븿???쒗듃? 嫄룰린 ?꾩슜 GIF ?쒖옉.
+- 2026-12-01 "?대뼡 蹂묒궗?몄?, ?대뼡 ?좊떅?몄? ?대쫫?ｊ퀬 蹂????뺤떎??留욌꽕 ?앷컖???ㅼ젙?꾨줈 ?붿옄?명빐以?"
+  ??李승룻솢怨??붿궡?돠룸벑?⑥? 吏㏃? 移셋룻겙 ?꾨겮쨌?꾩옄湲?留먃룸㉧由????ъ꽍 以꾩쓣 蹂묒궗蹂?援щ텇 ?붿냼濡??ъ슜.
+- 2026-12-01 "蹂꾩씠 ?ㅻ??뚮쭏???명삎??媛숈씠 蹂?댁빞 ?? 洹몃옒??蹂?1媛쒕???蹂?5媛쒓퉴吏 ?꾨? ?명삎???ㅻⅤ?꾨줉 ?붿옄?명빐以?"
+  ??蹂??④퀎留덈떎 紐⑥옄쨌媛묒샆쨌留앺넗쨌源껊컻쨌湲덉씠?뚭낵 愿 ?μ떇???④퀎蹂?異붽?.
+- 2026-12-01 "??紐⑸줉???녿뒗 ?뚯씪? 留뚮뱾嫄곕굹 怨좎튂吏 ?딅뒗??"
+  ??NOTES.md ????덉슜??蹂닿퀬?쒖뿉 ?쒖옉 ?곹깭? ?묒뾽 湲곕줉???묒꽦.
+
+## ?묒뾽 ?쒖옉 ??git status --porcelain
+
+?꾨옒???묒뾽 ?쒖옉 ???대? ?덈뜕 蹂寃? ?대쾲 ?묒뾽?먯꽌 ?섎룎由ш굅???섏젙?섏? ?딆븯??
+
+```text
+ M assets/audio/music/battle.ogg.import
+ M assets/audio/music/battle_1.ogg.import
+ M assets/audio/music/battle_2.ogg.import
+ M assets/audio/music/battle_3.ogg.import
+ M assets/audio/music/battle_4.ogg.import
+ M assets/audio/music/battle_5.ogg.import
+ M assets/audio/music/boss.ogg.import
+ M assets/audio/music/boss_1.ogg.import
+ M assets/audio/music/boss_2.ogg.import
+ M assets/audio/music/boss_3.ogg.import
+ M assets/audio/music/boss_4.ogg.import
+ M assets/audio/music/boss_5.ogg.import
+ M assets/audio/music/lobby.ogg.import
+ M assets/audio/sfx/arrow.ogg.import
+ M assets/audio/sfx/boss_appear.ogg.import
+ M assets/audio/sfx/boss_rain.ogg.import
+ M assets/audio/sfx/boss_roar.ogg.import
+ M assets/audio/sfx/boss_slam.ogg.import
+ M assets/audio/sfx/boss_warn.ogg.import
+ M assets/audio/sfx/card_pick.ogg.import
+ M assets/audio/sfx/chapter_clear.ogg.import
+ M assets/audio/sfx/clay.ogg.import
+ M assets/audio/sfx/clay_crack_1.ogg.import
+ M assets/audio/sfx/clay_crack_2.ogg.import
+ M assets/audio/sfx/clay_crack_3.ogg.import
+ M assets/audio/sfx/click.ogg.import
+ M assets/audio/sfx/coin.ogg.import
+ M assets/audio/sfx/combo.ogg.import
+ M assets/audio/sfx/combo_blaze.ogg.import
+ M assets/audio/sfx/combo_fortress.ogg.import
+ M assets/audio/sfx/combo_guardians.ogg.import
+ M assets/audio/sfx/combo_march.ogg.import
+ M assets/audio/sfx/combo_quake.ogg.import
+ M assets/audio/sfx/combo_rite.ogg.import
+ M assets/audio/sfx/combo_tide.ogg.import
+ M assets/audio/sfx/combo_volley.ogg.import
+ M assets/audio/sfx/confirm.ogg.import
+ M assets/audio/sfx/crack.ogg.import
+ M assets/audio/sfx/crackle.ogg.import
+ M assets/audio/sfx/deny.ogg.import
+ M assets/audio/sfx/die.ogg.import
+ M assets/audio/sfx/die_big.ogg.import
+ M assets/audio/sfx/draft.ogg.import
+ M assets/audio/sfx/equip.ogg.import
+ M assets/audio/sfx/fire.ogg.import
+ M assets/audio/sfx/heal.ogg.import
+ M assets/audio/sfx/hit.ogg.import
+ M assets/audio/sfx/hit_arrow.ogg.import
+ M assets/audio/sfx/hit_big.ogg.import
+ M assets/audio/sfx/hit_blade.ogg.import
+ M assets/audio/sfx/hit_blunt.ogg.import
+ M assets/audio/sfx/hit_earth.ogg.import
+ M assets/audio/sfx/hit_fire.ogg.import
+ M assets/audio/sfx/hit_water.ogg.import
+ M assets/audio/sfx/hurt.ogg.import
+ M assets/audio/sfx/kiln_load.ogg.import
+ M assets/audio/sfx/lose.ogg.import
+ M assets/audio/sfx/pause.ogg.import
+ M assets/audio/sfx/reinforce.ogg.import
+ M assets/audio/sfx/reveal_boom.ogg.import
+ M assets/audio/sfx/reveal_common.ogg.import
+ M assets/audio/sfx/reveal_hero.ogg.import
+ M assets/audio/sfx/reveal_legend.ogg.import
+ M assets/audio/sfx/reveal_mythic.ogg.import
+ M assets/audio/sfx/reveal_rare.ogg.import
+ M assets/audio/sfx/reveal_uncommon.ogg.import
+ M assets/audio/sfx/skill.ogg.import
+ M assets/audio/sfx/skill_earth.ogg.import
+ M assets/audio/sfx/skill_fire.ogg.import
+ M assets/audio/sfx/skill_hit_earth.ogg.import
+ M assets/audio/sfx/skill_hit_fire.ogg.import
+ M assets/audio/sfx/skill_hit_star5.ogg.import
+ M assets/audio/sfx/skill_hit_water.ogg.import
+ M assets/audio/sfx/skill_water.ogg.import
+ M assets/audio/sfx/star_up.ogg.import
+ M assets/audio/sfx/summon.ogg.import
+ M assets/audio/sfx/win.ogg.import
+ M assets/fonts/DoHyeon-Regular.ttf.import
+ M assets/fonts/Pretendard-Bold.otf.import
+ M assets/fonts/Pretendard-Medium.otf.import
+ M assets/sprites/enemy/armored.png.import
+ M assets/sprites/enemy/brute.png.import
+ M assets/sprites/enemy/chief.png.import
+ M assets/sprites/enemy/fox.png.import
+ M assets/sprites/enemy/ghost.png.import
+ M assets/sprites/enemy/giant.png.import
+ M assets/sprites/enemy/goblin.png.import
+ M assets/sprites/enemy/gumiho.png.import
+ M assets/sprites/enemy/imp.png.import
+ M assets/sprites/enemy/imugi.png.import
+ M assets/sprites/enemy/king.png.import
+ M assets/sprites/enemy/reaper.png.import
+ M assets/sprites/field/battlefield.png.import
+ M assets/sprites/field/grass_a.png.import
+ M assets/sprites/field/grass_b.png.import
+ M assets/sprites/field/house.png.import
+ M assets/sprites/field/house_broken.png.import
+ M assets/sprites/fx/cutin_earth.png.import
+ M assets/sprites/fx/cutin_fire.png.import
+ M assets/sprites/fx/cutin_water.png.import
+ M assets/sprites/fx/death_poof.png.import
+ M assets/sprites/fx/dust.png.import
+ M assets/sprites/fx/earth_crack.png.import
+ M assets/sprites/fx/fire_burst.png.import
+ M assets/sprites/fx/fire_wall.png.import
+ M assets/sprites/fx/hit_spark.png.import
+ M assets/sprites/fx/legend_aura.png.import
+ M assets/sprites/fx/skill_archer.png.import
+ M assets/sprites/fx/skill_axe.png.import
+ M assets/sprites/fx/skill_baekho.png.import
+ M assets/sprites/fx/skill_cannon.png.import
+ M assets/sprites/fx/skill_cavalry.png.import
+ M assets/sprites/fx/skill_cheoyong.png.import
+ M assets/sprites/fx/skill_dragon.png.import
+ M assets/sprites/fx/skill_general.png.import
+ M assets/sprites/fx/skill_haetae.png.import
+ M assets/sprites/fx/skill_healer.png.import
+ M assets/sprites/fx/skill_hyeonmu.png.import
+ M assets/sprites/fx/skill_jujak.png.import
+ M assets/sprites/fx/skill_shield.png.import
+ M assets/sprites/fx/skill_slinger.png.import
+ M assets/sprites/fx/skill_sniper.png.import
+ M assets/sprites/fx/skill_spear.png.import
+ M assets/sprites/fx/skill_twin.png.import
+ M assets/sprites/fx/slash.png.import
+ M assets/sprites/fx/splash.png.import
+ M assets/sprites/fx/water_wave.png.import
+ M assets/sprites/kiln/kiln_body.png.import
+ M assets/sprites/kiln/soldier_archer_earth.png.import
+ M assets/sprites/kiln/soldier_archer_fire.png.import
+ M assets/sprites/kiln/soldier_archer_water.png.import
+ M assets/sprites/kiln/soldier_axe_earth.png.import
+ M assets/sprites/kiln/soldier_axe_fire.png.import
+ M assets/sprites/kiln/soldier_axe_water.png.import
+ M assets/sprites/kiln/soldier_baekho_earth.png.import
+ M assets/sprites/kiln/soldier_baekho_fire.png.import
+ M assets/sprites/kiln/soldier_baekho_water.png.import
+ M assets/sprites/kiln/soldier_bulgasari_earth.png.import
+ M assets/sprites/kiln/soldier_bulgasari_fire.png.import
+ M assets/sprites/kiln/soldier_bulgasari_water.png.import
+ M assets/sprites/kiln/soldier_cannon_earth.png.import
+ M assets/sprites/kiln/soldier_cannon_fire.png.import
+ M assets/sprites/kiln/soldier_cannon_water.png.import
+ M assets/sprites/kiln/soldier_cavalry_earth.png.import
+ M assets/sprites/kiln/soldier_cavalry_fire.png.import
+ M assets/sprites/kiln/soldier_cavalry_water.png.import
+ M assets/sprites/kiln/soldier_cheoyong_earth.png.import
+ M assets/sprites/kiln/soldier_cheoyong_fire.png.import
+ M assets/sprites/kiln/soldier_cheoyong_water.png.import
+ M assets/sprites/kiln/soldier_dragon_earth.png.import
+ M assets/sprites/kiln/soldier_dragon_fire.png.import
+ M assets/sprites/kiln/soldier_dragon_water.png.import
+ M assets/sprites/kiln/soldier_general_earth.png.import
+ M assets/sprites/kiln/soldier_general_fire.png.import
+ M assets/sprites/kiln/soldier_general_water.png.import
+ M assets/sprites/kiln/soldier_haetae_earth.png.import
+ M assets/sprites/kiln/soldier_haetae_fire.png.import
+ M assets/sprites/kiln/soldier_haetae_water.png.import
+ M assets/sprites/kiln/soldier_healer_earth.png.import
+ M assets/sprites/kiln/soldier_healer_fire.png.import
+ M assets/sprites/kiln/soldier_healer_water.png.import
+ M assets/sprites/kiln/soldier_hyeonmu_earth.png.import
+ M assets/sprites/kiln/soldier_hyeonmu_fire.png.import
+ M assets/sprites/kiln/soldier_hyeonmu_water.png.import
+ M assets/sprites/kiln/soldier_jujak_earth.png.import
+ M assets/sprites/kiln/soldier_jujak_fire.png.import
+ M assets/sprites/kiln/soldier_jujak_water.png.import
+ M assets/sprites/kiln/soldier_shield_earth.png.import
+ M assets/sprites/kiln/soldier_shield_fire.png.import
+ M assets/sprites/kiln/soldier_shield_water.png.import
+ M assets/sprites/kiln/soldier_slinger_earth.png.import
+ M assets/sprites/kiln/soldier_slinger_fire.png.import
+ M assets/sprites/kiln/soldier_slinger_water.png.import
+ M assets/sprites/kiln/soldier_sniper_earth.png.import
+ M assets/sprites/kiln/soldier_sniper_fire.png.import
+ M assets/sprites/kiln/soldier_sniper_water.png.import
+ M assets/sprites/kiln/soldier_spear_earth.png.import
+ M assets/sprites/kiln/soldier_spear_fire.png.import
+ M assets/sprites/kiln/soldier_spear_water.png.import
+ M assets/sprites/kiln/soldier_twin_earth.png.import
+ M assets/sprites/kiln/soldier_twin_fire.png.import
+ M assets/sprites/kiln/soldier_twin_water.png.import
+ M assets/sprites/ui/button_9.png.import
+ M assets/sprites/ui/button_primary_9.png.import
+ M assets/sprites/ui/card_9.png.import
+ M assets/sprites/ui/chip_9.png.import
+ M assets/sprites/ui/icon_armor.png.import
+ M assets/sprites/ui/icon_bell.png.import
+ M assets/sprites/ui/icon_blade.png.import
+ M assets/sprites/ui/icon_charm.png.import
+ M assets/sprites/ui/icon_clay.png.import
+ M assets/sprites/ui/icon_ember.png.import
+ M assets/sprites/ui/icon_fire.png.import
+ M assets/sprites/ui/icon_gourd.png.import
+ M assets/sprites/ui/icon_pearl.png.import
+ M assets/sprites/ui/icon_scale.png.import
+ M assets/sprites/ui/icon_scroll.png.import
+ M assets/sprites/ui/icon_shard.png.import
+ M assets/sprites/ui/icon_ticket.png.import
+ M assets/sprites/ui/icon_whetstone.png.import
+ M assets/sprites/ui/merchant.png.import
+ M assets/sprites/ui/panel_9.png.import
+ M assets/sprites/ui/panel_corner.png.import
+ M assets/sprites/ui/title_bg.png.import
+ M assets/sprites/ui/title_plate_9.png.import
+ M project.godot
+ M reports/boss/history.csv
+?? assets/sprites/enemy/armored_sheet.png
+?? assets/sprites/enemy/armored_sheet.png.import
+?? assets/sprites/enemy/brute_sheet.png
+?? assets/sprites/enemy/brute_sheet.png.import
+?? assets/sprites/enemy/chief_sheet.png
+?? assets/sprites/enemy/chief_sheet.png.import
+?? assets/sprites/enemy/fox_sheet.png
+?? assets/sprites/enemy/fox_sheet.png.import
+?? assets/sprites/enemy/ghost_sheet.png
+?? assets/sprites/enemy/ghost_sheet.png.import
+?? assets/sprites/enemy/giant_sheet.png
+?? assets/sprites/enemy/giant_sheet.png.import
+?? assets/sprites/enemy/goblin_sheet.png
+?? assets/sprites/enemy/goblin_sheet.png.import
+?? assets/sprites/enemy/gumiho_sheet.png
+?? assets/sprites/enemy/gumiho_sheet.png.import
+?? assets/sprites/enemy/imp_sheet.png
+?? assets/sprites/enemy/imp_sheet.png.import
+?? assets/sprites/enemy/imugi_sheet.png
+?? assets/sprites/enemy/imugi_sheet.png.import
+?? assets/sprites/enemy/king_sheet.png
+?? assets/sprites/enemy/king_sheet.png.import
+?? assets/sprites/enemy/reaper_sheet.png
+?? assets/sprites/enemy/reaper_sheet.png.import
+?? "work/2026-11-28-\353\241\234\352\263\240/render-project/"
+?? "work/2026-11-28-\353\241\234\352\263\240/runtime-user/"
+?? "work/2026-11-28-\355\221\234\354\247\200/render-project/"
+?? "work/2026-11-30-UI\352\267\270\353\246\274/final-run2-backup/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/handoff-12.log"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/handoff-12.report.md"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/handoff-13.log"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/pre-12-status.txt"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/preview-12/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/sheet-12.png"
+```
+
+# Codex ?묒뾽 吏?쒖꽌 ??UI 洹몃┝ (?꾩씠肄?14 쨌 李승룸쾭?셋룹뭅??? 7 쨌 ?곸씤 1)
+
+- ?좎쭨: 2026-11-30
+- ?묒뾽 ?대뜑: work/2026-11-30-UI洹몃┝/
+- 吏?쒖꽌 踰덊샇: 08
+
+## 癒쇱? ?쎌쓣 寃?
+1. AGENTS.md
+2. art/references/ ???뺥븳 洹몃┝泥?(媛 + ?? ?쇑룸㉨??諛뷀깢, ?좎빟 ?됱? ?ъ씤??
+3. `assets/sprites/kiln/soldier_*.png` ??蹂묒궗 ?꾩옄湲??명삎 (?곸씤? ???명삎怨?媛숈? 洹몃┝泥?
+4. `work/2026-11-30-UI洹몃┝/ref_lobby.png`, `ref_gacha.png`, `ref_shop.png`, `ref_clear.png`, `ref_tactics.png` ??吏湲?寃뚯엫 ?붾㈃ (肄붾뱶濡?洹몃┛ ?꾩떆 UI). **???먮━???ㅼ뼱媛?洹몃┝**?대떎
+5. UI ?쒖븞: claude.ai ?꾪떚?⑺듃 "媛留덉쓽 蹂묒궗 UI 媛쒗렪 ?쒖븞" ???됯낵 諛곗튂??諛⑺뼢 (?살튌 諛뷀깢 쨌 泥?룞 ?뚮몢由?쨌 湲덈컯)
+6. docs/洹몃┝-紐⑸줉.md, art/sprite_list.json ??"UI" 臾띠쓬
+
+## 紐⑺몴 (?ъ슜??留?洹몃?濡?
+> "UI 洹몃┝(?꾩씠肄? ?⑤꼸 ?μ떇, ?곸씤 洹몃┝)??Codex 吏?쒖꽌濡?留뚮뱾?댁쨾. 醫 ???몃젴?섍퀬 AI媛 留뚮뱺 寃?媛숈? ?딅룄濡??ㅼ젣 ?꾨Ц ?붿옄?대꼫媛 ??寃껋쿂???먯뿰?ㅻ읇寃?留뚮뱾?댁쨾."
+
+## AI ???놁븷湲????꾨Ц ?쎌? UI ?붿옄?대꼫泥섎읆 (諛섎뱶??吏?⑤떎)
+?ъ슜?먭? 媛???좉꼍 ?곕뒗 遺遺꾩씠?? ?꾨옒??"AI媛 留뚮뱺 ??媛 ?섎뒗 ?뷀븳 ?먯씤怨?洹?諛섎?濡??섎뒗 諛⑸쾿?대떎.
+
+1. **?붾젅?몃? 癒쇱? ?뺥븯怨?洹??됰쭔 ?대떎.** ?꾨옒 ?붾젅??諛뽰쓽 ??湲덉? (?쒖쓽 理쒕? ?????덉뿉??. 鍮꾩듂?????щ윭 媛???踰덉쭚) 湲덉?
+   - 癒?`#282322` 쨌 ?살튌 ?대몺 `#120e16` `#1c1622` `#2a2236` 쨌 泥?룞 `#5a4630` `#8a6a48` `#a8862e` 쨌 湲덈컯 `#e8c35a` `#fff1c4`
+   - ??`#b98a5e` `#7a5a44` 쨌 ?쒖? `#e8dcb8` `#f2e6c8` 쨌 ??`#6f6c66` `#b0b8c0` `#dfe6ee` 쨌 吏꾩궗 `#b8463a` `#7a2a24` 쨌 泥?옄 `#6b9878` `#a6c5a3` 쨌 遺?`#ff9a3c`
+2. **?먯? ?먯쑝濡?李띿? 寃껋쿂??** ?섎? ?덈뒗 ?⑹뼱由??대윭?ㅽ꽣)濡쒕쭔. ?명넧???먃룻씓肉뚮┛ ?≫떚쨌?몄씠利?寃?湲덉?. 紐⑤뱺 ?먯씠 "??嫄곌린 ?덈뒗吏" ?ㅻ챸?섏뼱???쒕떎
+3. **鍮쏆? ?쇱そ ????諛⑺뼢.** ?섏씠?쇱씠?몃뒗 1~2px, 洹몃┝?먮뒗 ?ㅻⅨ履??꾨옒. ?뺥깭留덈떎 鍮?諛⑺뼢???ㅻⅤ硫?AI ?곌? ?쒕떎
+4. **洹몃씪?곗씠?샕룻쓲由셋룰킅??踰덉쭚 湲덉?.** ?④퀎??2~3?⑥쑝濡??딅뒗?? ?붾뜑留곸? ?꾩슂??怨녹뿉留??꾩＜ 議곌툑
+5. **1諛??ш린?먯꽌 ?쏀????쒕떎.** 16횞16 ?꾩씠肄섏? ?ㅻ（?ｋ쭔 蹂닿퀬??臾댁뾿?몄? ?뚯븘???쒕떎 ???뷀뀒?쇰낫???뺥깭 癒쇱?. ?묎쾶 以꾩뿬 ?뺤씤??寃?
+6. **?멸낸??** 癒뱀깋 1px. ?덉そ ?좎? 諛붽묑蹂대떎 諛앷쾶(?좏깮???멸낸??. 怨꾨떒(jaggies) ?놁씠 1-2-3 洹쒖튃?곸씤 湲곗슱湲?
+7. **??踰뚮줈:** ?꾩씠肄?14媛쒕뒗 媛숈? ?ш린 ?(???12~13px ??, 媛숈? ?멸낸??援듦린, 媛숈? 鍮쎛룰컳? 梨꾨룄. ?섎굹留??硫????쒕떎
+8. **9議곌컖 洹몃┝(panel쨌button쨌card쨌title_plate쨌chip):** 紐⑥꽌由щ뒗 ?뺥빐吏?px ?덉뿉???앸굹怨? **媛?대뜲? 蹂? ?⑥깋**(?섏뼱?섎룄 臾대뒳媛 ?섏뼱吏吏 ?딄쾶). 踰꾪듉쨌移대뱶쨌?쒕ぉ ?먯? **諛앹? 臾댁콈??*?쇰줈 ??寃뚯엫???곹솴留덈떎 ?됱쓣 ?낇엺??
+9. **?μ떇? ?덉젣:** ?쒓뎅 ?꾪넻 ?μ꽍쨌援щ쫫臾대뒳??紐⑥꽌由ъ뿉 ?묎쾶 ?섎굹. ?뚮몢由??꾩껜瑜?臾몄뼇?쇰줈 梨꾩슦吏 ?딅뒗??
+10. 湲?먃룸줈怨좊? 洹몃┝???ｌ? ?딅뒗??(寃뚯엫??湲???대떎)
+
+## ?뺥븳 洹몃┝泥?(諛섎뱶???곕Ⅸ??
+- 媛 + ???욎쓬: ?뺥깭???먮졆?섍쾶, 諛뷀깢? 癒뮤룻쓾 ?뚯깋議? 媛뺥븳 ?됱? ?ъ씤?몄뿉留?
+- ?щ챸 諛곌꼍 (9議곌컖??源롮? 紐⑥꽌由?諛붽묑???щ챸), ?먮┝(?덊떚?먯씪由ъ뼱?? ?놁쓬, ?쒖쓽 ?????댄븯
+
+## 洹몃━??諛⑸쾿 (?ъ슜?먭? ?뺥븳 寃?
+- [x] ?대?吏 ?앹꽦 ??肄붾뱶濡??ㅻ벉湲?(?ш린 留욎텛湲걔룸같寃??щ챸쨌??以꾩씠湲? ???ъ슜?먭? handoff-01 ?먯꽌 ?뺥븿 (2026-11-27)
+- ?? ??"AI ???놁븷湲? 洹쒖튃??留욊쾶 **?됱쓣 ?붾젅?몃줈 媛뺤젣濡?留욎텛怨? ?명넧???먯쓣 吏?곌퀬, 1諛곕줈 以꾩뿬 ?뺤씤**?섎뒗 ?ㅻ벉湲곕? 瑗?嫄곗튇??
+
+?뺥븳 諛⑸쾿???????놁쑝硫??ㅻⅨ 諛⑸쾿?쇰줈 諛붽씀吏 留먭퀬 `寃곌낵: 紐??뚮┝` ?쇰줈 蹂닿퀬?쒕떎.
+
+## 留뚮뱾 寃?(22??
+
+| ?뚯씪 | ?ш린 | 理쒕? ??| ?댁슜 |
+|---|---|---|---|
+| `assets/sprites/ui/icon_ticket.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 戮묎린沅???遺됱? ?좊? ?먮Ⅸ ?꾨윴 ?쒖? ?? 洹?곸씠 ?묓옒. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_clay.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?????먯쑝濡?萸됱튇 遺됱? ?숇뜦?? ?먯옄援??쒕몢 媛? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_pearl.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 吏꾩＜ ????吏꾩＜ ???? ?쇱そ ??諛섏궗愿?1px, ?꾨옒 ?고븳 洹몃┝?? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_shard.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?붾? ?뚰렪 ???좎빟 鍮쏆씠 ?꾨뒗 源⑥쭊 ?꾩옄湲?議곌컖 (蹂대씪쨌湲?諛섏궗). 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_ember.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 遺덉뵪 ?????꾩쓽 ?묒? 遺덉뵪, 二쇳솴 ?ъ?. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_fire.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 遺??ㅼ뒪由ш린 ???꾧턿??遺덇퐙 ??媛덈옒. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_blade.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 媛뺤쿋 移쇰궇 ??鍮꾩뒪?ы븳 吏㏃? ?섎룄 ?? 湲덈튆 肄붾벑?? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_armor.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?먯꽍由곌컩 ????鍮꾨뒛 媛묒샆 ?욏뙋 (鍮꾨뒛 3以?. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_charm.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?좎냽 遺?????몃? ?쒖???遺됱? 寃쎈㈃二쇱궗 湲??(湲???????紐⑥뼇留?. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_gourd.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ???몃━蹂???遺됱? ??留??몃━蹂? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_whetstone.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?ル룎 ???뚯깋 ?ル룎 ??臾쇨린 ??以? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_scale.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?좊퉬????寃뱀튇 ??鍮꾨뒛 ???? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_scroll.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 鍮꾧툒?????ㅻ줈 臾띠? ?≪? 梨?(?쒖? ??. 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/icon_bell.png` | 16횞16 | 12 | ?꾩씠肄?16횞16 쨌 ?좊졊 諛⑹슱 ??臾대떦 諛⑹슱 ?뗭씠 ?щ┛ ?먯옟?? 1諛??ш린?먯꽌 ?ㅻ（?ｋ쭔?쇰줈 ?뚯븘蹂?寃? ?멸낸??1px(癒뱀깋 #282322), 鍮쏆? ?쇱そ ?꾩뿉????諛⑺뼢. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/panel_9.png` | 48횞48 | 16 | 李??⑤꼸) 9議곌컖 洹몃┝ ??紐⑥꽌由?8px ? 洹몃?濡? 媛?대뜲쨌蹂? 寃뚯엫???섎┛?? ?살튌??寃遺됱? ?섎Т??#1c1622 怨꾩뿴) + 諛붽묑 泥?룞 ?뚮몢由?2px + ?덉そ 媛????1px. 媛?대뜲(?섏뼱?섎뒗 遺遺????⑥깋 ?먮뒗 ?꾩＜ ?쏀븳 寃??섎굹留?(?섏뿬???댁긽?섏? ?딄쾶). 紐⑥꽌由?1~2px 源롪린 |
+| `assets/sprites/ui/panel_corner.png` | 14횞14 | 10 | 李?紐⑥꽌由??μ떇 (?쇱そ ?????? 寃뚯엫???ㅼ쭛????紐⑥꽌由ъ뿉) ??諛섎떕???μ꽍 媛숈? 湲덈컯 ???μ떇, ?깆옄 紐⑥뼇???묒? 援щ쫫臾대뒳 ?섎굹. ?щ챸 諛곌꼍 |
+| `assets/sprites/ui/button_9.png` | 24횞24 | 12 | 踰꾪듉 9議곌컖 (紐⑥꽌由?6px). **諛앹? 臾댁콈??泥?룞** (寃뚯엫??踰꾪듉留덈떎 ?됱쓣 ?낇엺??. ?꾩そ 1px ?섏씠?쇱씠?? ?꾨옒 2px ?먭퍡媛? 紐⑥꽌由?源롪린. 媛?대뜲???⑥깋 |
+| `assets/sprites/ui/button_primary_9.png` | 24횞24 | 12 | 二?踰꾪듉 9議곌컖 (紐⑥꽌由?6px) ??湲덈컯 移?(#e8c35a 怨꾩뿴), ???섏씠?쇱씠?맞룹븘???먭퍡媛? 媛?대뜲???⑥깋 (湲?먭? 洹??꾩뿉 癒뱀깋?쇰줈 ?щ씪媛꾨떎) |
+| `assets/sprites/ui/card_9.png` | 24횞24 | 12 | 蹂묒궗 移대뱶 ? 9議곌컖 (紐⑥꽌由?6px) ??**諛앹? 臾댁콈??* (寃뚯엫???깃툒 ?됱쓣 ?낇엺??, ?덉そ? ?대몢??諛뷀깢, ?꾨옒履??대쫫 ???먮━媛 ?댁쭩 ???대몼寃? 媛?대뜲 ?⑥깋 |
+| `assets/sprites/ui/title_plate_9.png` | 20횞14 | 8 | 李??쒕ぉ ??9議곌컖 (紐⑥꽌由?5px) ???묒? ?꾪뙋 紐⑥뼇, 諛앹? 臾댁콈???뚮몢由?(寃뚯엫???됱쓣 ?낇엺??, ?덉? ?대몢???살튌 |
+| `assets/sprites/ui/chip_9.png` | 16횞16 | 8 | ?먯썝 ?뚯빟 9議곌컖 (紐⑥꽌由?6px) ???덉쑝濡??뚯씤 ?대몢???? 泥?룞 ?뚮몢由?1px |
+| `assets/sprites/ui/merchant.png` | 48횞64 | 24 | 吏꾩＜ ?곸젏 ?곸씤 (媛?????뺣룄, ?ㅻⅨ履쎌쓣 遊? ??吏寃뚯뿉 蹂대뵲由щ? 吏?蹂대????꾩옄湲??명삎, ?⑤옲??紐⑥옄??紐⑺솕 ?≪씠, ?먯뿉 吏꾩＜ ???? 遺?쒕읇寃??껊뒗 ?쇨뎬. 蹂묒궗 ?꾩옄湲??명삎怨?媛숈? 洹몃┝泥?(?쇨뎬 ?뚯깋, ??愿묓깮), ?룹? ?숇튆쨌履쎈튆. ?щ챸 諛곌꼍 |
+
+## 怨좎퀜???섎뒗 踰붿쐞
+- `assets/sprites/ui/icon_ticket.png` (???뚯씪)
+- `assets/sprites/ui/icon_clay.png` (???뚯씪)
+- `assets/sprites/ui/icon_pearl.png` (???뚯씪)
+- `assets/sprites/ui/icon_shard.png` (???뚯씪)
+- `assets/sprites/ui/icon_ember.png` (???뚯씪)
+- `assets/sprites/ui/icon_fire.png` (???뚯씪)
+- `assets/sprites/ui/icon_blade.png` (???뚯씪)
+- `assets/sprites/ui/icon_armor.png` (???뚯씪)
+- `assets/sprites/ui/icon_charm.png` (???뚯씪)
+- `assets/sprites/ui/icon_gourd.png` (???뚯씪)
+- `assets/sprites/ui/icon_whetstone.png` (???뚯씪)
+- `assets/sprites/ui/icon_scale.png` (???뚯씪)
+- `assets/sprites/ui/icon_scroll.png` (???뚯씪)
+- `assets/sprites/ui/icon_bell.png` (???뚯씪)
+- `assets/sprites/ui/panel_9.png` (???뚯씪)
+- `assets/sprites/ui/panel_corner.png` (???뚯씪)
+- `assets/sprites/ui/button_9.png` (???뚯씪)
+- `assets/sprites/ui/button_primary_9.png` (???뚯씪)
+- `assets/sprites/ui/card_9.png` (???뚯씪)
+- `assets/sprites/ui/title_plate_9.png` (???뚯씪)
+- `assets/sprites/ui/chip_9.png` (???뚯씪)
+- `assets/sprites/ui/merchant.png` (???뚯씪)
+
+??紐⑸줉???녿뒗 ?뚯씪? 留뚮뱾嫄곕굹 怨좎튂吏 ?딅뒗??
+
+## 蹂댄샇 寃??寃곌낵 (Claude媛 誘몃━ ?뺤씤??
+- `python3 scripts/protected.py <???뚯씪??` ??嫄몃┛ ?뚯씪 ?놁쓬 (紐⑤몢 ???뚯씪)
+- ??寃?щ뒗 Claude媛 ?덈떎. Codex???ㅼ떆 ?뚮━吏 ?딅뒗??
+
+## ?섎㈃ ???섎뒗 ??
+- 踰붿쐞 諛??뚯씪 ?섏젙쨌??젣 (?뱁엳 `src/`, `tests/`, `art/references/`, `art/rubric.md`, ?대? ?덈뒗 `assets/sprites/`)
+- 寃뚯엫 肄붾뱶??洹몃┝???곌껐?섎뒗 ?묒뾽 (?대? ?섏뼱 ?덈떎: ?뚯씪???덉쑝硫?肄붾뱶 洹몃┝ ????대떎)
+- ??μ냼??Python ?ㅽ겕由쏀듃 ?ㅽ뻾 (寃?щ뒗 Claude媛 ?묒뾽 ?꾩뿉 ?쒕떎)
+- git commit / push
+- 紐??덈뒗???덈떎怨?蹂닿퀬?섍린
+
+## ?앸굹硫????뺤떇?쇰줈 蹂닿퀬
+```
+寃곌낵: ?듦낵 | ?ㅽ뙣 | 紐??뚮┝   ????以??섎굹留?
+諛붾??뚯씪:
+- 寃쎈줈 ??臾댁뾿??
+吏곸젒 ?뺤씤??寃?
+- ?? 1諛걔?諛곕줈 以꾩뿬 蹂닿퀬 ?ㅻ（???뺤씤, ?붾젅??諛????놁쓬, 9議곌컖 媛?대뜲 ?⑥깋
+洹몃━??????諛⑸쾿:
+- ?대?吏 ?앹꽦 / 肄붾뱶 / ????(臾댁뾿???대뼸寃? ?붾젅??留욎텛湲곕? ?대뼸寃??덈뒗吏)
+紐???寃?/ 嫄깆젙?섎뒗 寃?
+- ??
+```
+- ??μ냼??Python 寃?щ? 紐??뚮┛ 寃껊쭔?쇰줈??`紐??뚮┝`???꾨땲?? 寃?щ뒗 Claude媛 ?쒕떎.
+
+## Claude媛 諛쏆? ??????
+1. `git status` ??諛붾??뚯씪????踰붿쐞肉먯씤吏
+2. `python3 scripts/check_sprites.py --group "UI" --sheet work/2026-11-30-UI洹몃┝/sheet-08.png` ???ш린쨌?щ챸 諛곌꼍쨌???샕룻쓲由?媛?μ옄由?
+3. 寃뚯엫 ?붾㈃ ?ㅽ겕由곗꺑 (`tests/screens_proto.gd`): 濡쒕퉬쨌戮묎린쨌?곸젏쨌?대━??李승룹쟾??媛뺥솕?먯꽌 吏곸젒 蹂몃떎 (9議곌컖???섏뼱????源⑥?吏 ?딅뒗吏)
+4. **洹몃┝ 猷⑦봽** (`.claude/skills/art-loop/SKILL.md`): 泥섏쓬 蹂대뒗 寃?좎옄 2紐낆씠 `art/rubric.md` 濡?"AI ??쨌"洹몃┝泥??댁슱由? 梨꾩젏 ????쑝硫??ㅼ떆 吏??
+5. `python3 scripts/test.py --stage all`
+6. ?ъ슜?먯뿉寃?蹂댁뿬 二쇨퀬 "寃?щ뒗 ?듦낵, 誘몄닠 ?먮떒? ?ъ슜??紐? ???덈씫??諛쏆? ??而ㅻ컠
+# ?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪 / ??뼱?곕㈃ ???섎뒗 ?뚯씪 (??以꾩뿉 ?섎굹, glob 媛??
+# Claude쨌Codex???ш린 ?곹엺 ?뚯씪????뼱?곗? ?딅뒗?? 怨좎퀜???섎㈃ 諛붽? ?댁슜???쒖븞留??쒕떎.
+art/references/*
+art/rubric.md
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content 'C:/Users/pc/.codex/skills/.system/imagegen/SKILL.md'" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 419ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural ??candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup ??product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup ??app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram ??diagrams/infographics with structured layout and text.
+- scientific-educational ??classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing ??campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual ??slide, chart, workflow, and data-heavy business visuals.
+- logo-brand ??logo/mark exploration, vector-friendly.
+- illustration-story ??comics, children?셲 book art, narrative scenes.
+- stylized-concept ??style-driven concept art, 3D/stylized renders.
+- historical-scene ??period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization ??translate/replace in-image text, preserve layout.
+- identity-preserve ??try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit ??remove/replace a specific element (including interior swaps).
+- lighting-weather ??time-of-day/season/atmosphere changes only.
+- background-extraction ??transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer ??apply reference style while changing subject/scene.
+- compositing ??multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render ??drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --porcelain; Get-Command node,magick,ffmpeg -ErrorAction SilentlyContinue | Select-Object Name,Source' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ exited 1 in 3205ms:
+
+Name     Source                          
+----     ------                          
+node.exe C:\Program Files\nodejs\node.exe
+
+
+
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+codex
+현재 작업 트리는 깨끗하고, 허용된 8장은 보호 목록에 없습니다. 이미지 편집 스킬을 적용하되, 원본 픽셀 위치와 투명도는 고정하고 몸통·옷·안장 천의 색만 조정하는 방식으로 진행하겠습니다.
+
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+원본을 확대해 보니 ★5의 갈색·금색 면이 갑옷과 옷을 넓게 덮고 있습니다. 생성한 편집 시안처럼 이 면을 유약으로 바꾸고, 원본의 관·후광·장식선은 남기겠습니다. 기마병은 말 몸을 회색으로 유지하며 안장 천을 조정합니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'gold|유약|glaze' 'work/2026-12-01-모션외형' -g '*.ps1' -g '*.js' -g '*.py' -g '*13b*' -g '*check*'; rg -n '4a0f42|GLAZE|glaze.*color' src/game" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 158ms:
+work/2026-12-01-모션외형\handoff-13b.md:1:# Codex 작업 지시서 — 13번 고치기: ★1 유약 넣기 · ★5 금장식 줄이기 (병사 6종)
+work/2026-12-01-모션외형\handoff-13b.md:9:2. work/2026-12-01-모션외형/sheet-spec.md — 움직임 시트 공통 규격 (**아래 "유약·금 비율" 규칙이 새로 들어갔다**)
+work/2026-12-01-모션외형\handoff-13b.md:17:  — A = "13번은 1·2번만 다시: 창병 ★1 유약 넣기, ★5 금장식 줄이기"
+work/2026-12-01-모션외형\handoff-13b.md:19:## Claude가 찾은 문제 (게임에서 유약 3색으로 바꿔 칠해 본 결과)
+work/2026-12-01-모션외형\handoff-13b.md:20:1. **창병 ★1 은 유약이 거의 없어 청자·진사·흑유 세 장이 똑같은 회색**으로 보인다 → 어느 유약인지 구분이 안 된다
+work/2026-12-01-모션외형\handoff-13b.md:21:2. **★5 는 금장식이 유약 자리를 덮어** 세 유약이 다 금색으로 보인다 → 유약 구분이 안 된다
+work/2026-12-01-모션외형\handoff-13b.md:25:| 병사 | ★1 유약 | ★5 유약 | ★5 금 |
+work/2026-12-01-모션외형\handoff-13b.md:35:- **★1:** `spear_s1.png`, `cavalry_s1.png` — 몸통·옷에 유약(자홍 열쇠색 4단)을 넣어 **유약이 25% 이상**이 되게. 갓 구운 인형 느낌(단순)은 그대로
+work/2026-12-01-모션외형\handoff-13b.md:36:  - 기마병은 말 안장 천(말 등의 천)을 유약으로 칠해도 된다. 말 몸은 지금처럼 회색 도자기
+work/2026-12-01-모션외형\handoff-13b.md:38:  - **유약 30% 이상, 금 12% 이하.** 금은 관·후광 고리·테두리·긴츠기(금 이음) 가는 선·무기 끝 빛에만
+work/2026-12-01-모션외형\handoff-13b.md:39:  - 몸통·옷의 큰 면은 유약 색으로 남긴다 (금으로 덮지 않는다). ★4 보다 화려한 것은 금 장식선·관·후광으로
+work/2026-12-01-모션외형\handoff-13b.md:48:- 고친 8장 각각: 서 있기 첫 칸의 유약 % · 금 % (위 표와 같은 방법: 자홍 열쇠색 = 유약, 노란 금빛 = 금)
+work/2026-12-01-모션외형\handoff-13b.md:49:- 칸 수 12 · 크기 768×64 · 발 아래에서 4px · 반투명 점 0 · 색 수 (유약 열쇠색 제외) 32 이하
+work/2026-12-01-모션외형\handoff-13b.md:71:- 경로 — 무엇을 (유약 % → %, 금 % → %)
+src/game\kiln_scene.gd:3289:		text(Vector2(526 + i * 30, 126), PD.GLAZE_NAME[e], C[e].lightened(0.3), 12, 28.0, HORIZONTAL_ALIGNMENT_CENTER)
+src/game\kiln_scene.gd:3322:	text(Vector2(x, y + 34), fit("%s %s %s" % [PD.GLAZE_NAME["water"], PD.PROMO_ADJ[ing], PD.ROLE_NAME_KILN[r]], 240.0), C["accent"])
+src/game\kiln_scene.gd:3352:		text(box.position + Vector2(41, 15), PD.GLAZE_NAME[e], C[e].lightened(0.3))
+src/game\kiln_scene.gd:3546:		lines = [[Vector2(96, 26), "%s %s · ★3" % [PD.GLAZE_NAME[e], PD.ROLE_NAME_KILN[r]], C[e].lightened(0.3), 12],
+src/game\pixel_art.gd:25:const GLAZE := {
+src/game\pixel_art.gd:312:	var gl: Dictionary = GLAZE.get(element, GLAZE["fire"])
+src/game\proto_base.gd:1428:const GLAZE_KEY := [Color("4a0f42"), Color("8a1a7a"), Color("c62aa8"), Color("f27ae0")]
+src/game\proto_base.gd:1429:const GLAZE_RAMP := {
+src/game\proto_base.gd:1444:	if src != null and GLAZE_RAMP.has(element):
+src/game\proto_base.gd:1451:			var ramp: Array = GLAZE_RAMP[element]
+src/game\proto_base.gd:1459:					for i in GLAZE_KEY.size():
+src/game\proto_base.gd:1460:						var d: float = absf(GLAZE_KEY[i].v - c.v)
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 src/game/proto_base.gd | Select-Object -Skip 1427 -First 40' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 377ms:
+const GLAZE_KEY := [Color("4a0f42"), Color("8a1a7a"), Color("c62aa8"), Color("f27ae0")]
+const GLAZE_RAMP := {
+	"water": [Color("23443a"), Color("3f6b56"), Color("6b9878"), Color("c4dcc0")],   # 청자 비취
+	"fire": [Color("3e1412"), Color("7a2a24"), Color("b8463a"), Color("eca08a")],    # 진사 구리빛
+	"earth": [Color("140e0c"), Color("2e221c"), Color("54402f"), Color("a88a68")],   # 흑유 + 기름 광택
+}
+var _sheet_cache := {}
+
+
+## 유약 열쇠색(자홍)을 유약 색으로 바꿔 칠한 텍스처 (한 번 만들어 둔다)
+func glazed_sheet(name: String, element: String) -> Texture2D:
+	var key := name + "|" + element
+	if _sheet_cache.has(key):
+		return _sheet_cache[key]
+	var src := tex(name)
+	var out: Texture2D = src
+	if src != null and GLAZE_RAMP.has(element):
+		var img := src.get_image()
+		if img != null:
+			img = img.duplicate()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			var ramp: Array = GLAZE_RAMP[element]
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.a < 0.05 or c.s < 0.35 or c.h < 0.76 or c.h > 0.96:
+						continue
+					var best := 0
+					var bd := 99.0
+					for i in GLAZE_KEY.size():
+						var d: float = absf(GLAZE_KEY[i].v - c.v)
+						if d < bd:
+							bd = d
+							best = i
+					var nc: Color = ramp[best]
+					nc.a = c.a
+					img.set_pixel(x, y, nc)
+			out = ImageTexture.create_from_image(img)
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+context compacted
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+서 있기 첫 칸은 8장 모두 유약·금 비율 기준을 충족했습니다. 이제 공격을 포함한 12칸 전체의 색 비율과 원본 실루엣 유지 여부를 확인하고, GIF와 비교 시트를 만들고 있습니다.
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 work/2026-12-01-모션외형/sheet-spec.md' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 358ms:
+# 움직임 시트 공통 규격 (지시서 12~16이 함께 따른다)
+
+## 한 장 = 한 줄 12칸 (왼쪽부터)
+| 칸 | 동작 | 설명 |
+|---|---|---|
+| 0–1 | 서 있기 | 숨 쉬듯 아주 작게 (몸통 1px 오르내림, 옷자락·술 1px) |
+| 2–7 | **걷기 6칸** | 진짜 걸음: 다리가 번갈아 앞뒤로 (접촉 → 내려앉음 → 지나감 → 들어올림 ×2). 팔·무기도 반대로 흔들림. 네 발 짐승은 네 발 걸음 순서, 나는 것(주작·청룡)은 날갯짓·몸 물결, 바퀴(화차)는 바퀴가 구르고 병사가 민다 |
+| 8–10 | 공격 3칸 | 준비(뒤로 당김) → 때림(가장 멀리 뻗음, 동작선) → 돌아옴. 무기마다 다르게: 창=찌르기, 도끼=내려찍기, 활=시위 당기고 놓기, 무당=방울 흔들기, 화차=불 뿜기 |
+| 11 | 맞음 | 뒤로 움찔 (몸 2px 뒤로 기울고 눈 질끈) |
+
+- 칸 크기: 병사·작은 도깨비 **64×64**, 큰 것(덩치·거인·대장 5종) **96×96**. 그림 크기 = (칸 × 12) × 칸 (예: 768×64)
+- 발 위치: 모든 칸에서 **아래에서 4px 위**에 발이 닿는다 (걸을 때 들린 발만 위로). 가로로는 칸 가운데
+- 칸마다 몸통 위치가 흔들리지 않게 (걷기에서 몸이 칸 밖으로 미끄러지지 않게, 제자리 걸음)
+- 병사는 **오른쪽**, 도깨비는 **왼쪽**을 본다
+- 투명 배경, 외곽선 먹갈색 1px, 빛은 왼쪽 위 한 방향, 한 장에 색 32개 이하 (유약 열쇠색 제외)
+- 픽셀 아트: 흐림·안티에일리어싱 없음. 1배 크기에서 실루엣만 보고도 무엇인지 알 것
+
+## 유약 열쇠색 (병사만)
+병사 몸의 **유약 부분**(옷·몸통·투구의 유약)은 아래 자홍색 4단으로만 칠한다. 게임이 유약(물 청자 / 불 진사 / 땅 흑유)에 맞춰 바꿔 칠한다.
+- 가장 어두움 `#4a0f42` · 어두움 `#8a1a7a` · 밝음 `#c62aa8` · 가장 밝음(광택) `#f27ae0`
+- 유약이 아닌 곳(얼굴의 회색 도자기, 쇠 무기, 나무, 끈, 금 장식, 털)은 그 재료 색으로
+- 자홍 계열 색을 유약 말고 다른 데 쓰지 않는다 (게임이 바꿔 칠해 버린다)
+
+## 별 1~5 외형 (병사마다 5장, 별이 오를수록 확실히 달라 보이게)
+| 별 | 단계 | 더해지는 것 |
+|---|---|---|
+| ★1 | 갓 구운 인형 | 단순한 무기, 맨머리 또는 천 두건, 유약 얇게(몸 일부만), 받침 작게 |
+| ★2 | 단련 | 몸 전체 유약, 투구·모자, 무기 손잡이 장식, 허리띠 |
+| ★3 | 정예 | 어깨·가슴 갑옷 판, 무기가 크고 정교, 매듭 장식·술 |
+| ★4 | 명장 | 망토·깃발·등 장식, 갑옷 가장자리 구리 테, 무기에 유약 무늬 |
+| ★5 | 전설 | 금 이음(긴츠기) 금빛 균열선이 몸에 흐름, 왕관형 투구·후광 고리, 무기 끝이 빛남 (금색은 ★5 에만) |
+- **유약·금 비율 (2026-12-01 13번 확인 뒤 더함):** 게임은 유약 부분을 청자·진사·흑유로 바꿔 칠해 유약을 구분한다. 그래서
+  - **★1 도 유약이 몸의 25% 이상** (회색 맨 흙만으로 두지 않는다 — 셋이 똑같아 보인다)
+  - **★5 는 유약 30% 이상, 금 12% 이하.** 금은 관·후광 고리·테두리·긴츠기 가는 선·무기 끝에만. 몸통·옷 큰 면은 유약으로 남긴다
+- 같은 병사의 5장은 **같은 얼굴·같은 체형·같은 무기 종류** (커지고 화려해질 뿐 다른 병사로 보이면 안 된다)
+- 별이 오를수록 실루엣이 조금씩 커진다 (★1 몸 높이 약 40px → ★5 약 52px, 64칸 안)
+
+## 병사마다 반드시 보여야 할 것 (이름 듣고 "맞네" 할 만큼)
+| 역할 | 이름 | 한눈에 보일 것 |
+|---|---|---|
+| spear | 창병 | 몸보다 긴 창(1.5배), 전립(벙거지 모자), 한 발 앞으로 내민 자세 |
+| archer | 궁수 | 반달처럼 휜 각궁, 등 뒤 화살통과 깃, 활 쥔 팔 |
+| shield | 방패병 | 몸을 거의 가리는 큰 둥근 방패(등패) + 짧은 칼, 넓고 낮은 몸 |
+| axe | 도끼병 | 양손 큰 도끼(날이 머리만 함), 굵은 팔, 다부진 몸 |
+| cavalry | 기마병 | 도자기 말에 탄 기병 (말 포함 가로로 김), 말 갈기, 기병 창 |
+| slinger | 투석병 | 머리 위로 돌리는 무릿매(끈 + 돌), 허리 돌주머니 |
+| healer | 무당 | 넓은 소매 무복(색동 소매 끝), 방울과 부채, 고깔 |
+| cannon | 화차 | 바퀴 달린 화차(신기전 발사틀, 구멍 여러 개) + 뒤에서 미는 병사 |
+| twin | 쌍검무사 | 양손에 칼 두 자루, 낮고 날렵한 자세, 머리띠 |
+| general | 장수 | 두정갑 갑옷, 투구 위 붉은 상모(깃털 술), 지휘검 |
+| sniper | 신궁 | 키만 한 장궁, 두건 망토, 한쪽 눈 감고 조준 |
+| haetae | 해치 | 외뿔·곱슬 갈기의 사자 같은 신수(네 발), 도자기 석상 느낌 |
+| cheoyong | 처용 | 크고 둥근 처용탈 얼굴, 사모에 꽃 장식, 넓은 소매로 춤추는 자세 |
+| dragon | 청룡 | 몸이 긴 동양 용, 사슴뿔·수염, 발톱 넷, 구름 |
+| baekho | 백호 | 줄무늬 호랑이(네 발), 큰 앞발 |
+| jujak | 주작 | 긴 꼬리 깃이 늘어진 불새, 펼친 날개 |
+| hyeonmu | 현무 | 등딱지 큰 거북 + 몸에 감긴 뱀 |
+
+## 도깨비 (유약 없음, 원래 색)
+기존 그림(`assets/sprites/enemy/<종류>.png`)의 디자인·색을 지키고 움직임만 더한다. 먹빛 남색·회청색 + 노란 눈 (진사 빨강 금지).
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+$preview = Join-Path (Get-Location) '"'work/2026-12-01-모션외형/preview-13b'
+"'$bitmap = [System.Drawing.Bitmap]::new((Join-Path $preview '"'comparison-unlabelled.png'))
+"'$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+$font = [System.Drawing.Font]::new('"'Consolas',14)
+"'$brush = [System.Drawing.Brushes]::White
+$graphics.DrawString('"'BEFORE', "'$font, $brush, 220, 20)
+$graphics.DrawString('"'AFTER', "'$font, $brush, 512, 20)
+$names = @('"'spear_s1','cavalry_s1','spear_s5','archer_s5','shield_s5','axe_s5','cavalry_s5','slinger_s5')
+for ("'$i=0; $i -lt $names.Count; $i++) { $graphics.DrawString($names[$i],$font,$brush,10,(176+$i*272)) }
+$bitmap.Save((Join-Path (Get-Location) '"'work/2026-12-01-모션외형/sheet-13b.png'),[System.Drawing.Imaging.ImageFormat]::Png)
+"'$graphics.Dispose()
+$bitmap.Dispose()
+$font.Dispose()
+foreach ($name in $names) {
+  $gif = [System.Drawing.Image]::FromFile((Join-Path $preview ($name+'"'.gif')))
+  "'$source = [System.Drawing.Bitmap]::new((Join-Path (Get-Location) ('"'assets/sprites/unit/'+"'$name+'"'.png')))
+  "'$frameCount = $gif.GetFrameCount([System.Drawing.Imaging.FrameDimension]::Time)
+  $mismatch = 0
+  for ($f=0; $f -lt $frameCount; $f++) {
+    [void]$gif.SelectActiveFrame([System.Drawing.Imaging.FrameDimension]::Time,$f)
+    $decoded = [System.Drawing.Bitmap]::new($gif)
+    for ($y=0; $y -lt 64; $y++) {
+      for ($x=0; $x -lt 64; $x++) {
+        $want = $source.GetPixel($x+$f*64,$y)
+        $got = $decoded.GetPixel($x*4+2,$y*4+2)
+        if ($want.A -ne $got.A -or ($want.A -ne 0 -and $want.ToArgb() -ne $got.ToArgb())) { $mismatch++ }
+      }
+    }
+    $decoded.Dispose()
+  }
+  Write-Output "$name GIF=$($gif.Width)x$($gif.Height) frames=$frameCount pixel_mismatches=$mismatch"
+  $gif.Dispose()
+  $source.Dispose()
+}' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 3324ms:
+spear_s1 GIF=256x256 frames=12 pixel_mismatches=0
+cavalry_s1 GIF=256x256 frames=12 pixel_mismatches=0
+spear_s5 GIF=256x256 frames=12 pixel_mismatches=0
+archer_s5 GIF=256x256 frames=12 pixel_mismatches=0
+shield_s5 GIF=256x256 frames=12 pixel_mismatches=0
+axe_s5 GIF=256x256 frames=12 pixel_mismatches=0
+cavalry_s5 GIF=256x256 frames=12 pixel_mismatches=0
+slinger_s5 GIF=256x256 frames=12 pixel_mismatches=0
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --porcelain
+ git diff --stat' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 216ms:
+ M assets/sprites/unit/archer_s5.png
+ M assets/sprites/unit/axe_s5.png
+ M assets/sprites/unit/cavalry_s1.png
+ M assets/sprites/unit/cavalry_s5.png
+ M assets/sprites/unit/shield_s5.png
+ M assets/sprites/unit/slinger_s5.png
+ M assets/sprites/unit/spear_s1.png
+ M assets/sprites/unit/spear_s5.png
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/preview-13b/"
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/sheet-13b.png"
+ assets/sprites/unit/archer_s5.png  | Bin 14182 -> 12333 bytes
+ assets/sprites/unit/axe_s5.png     | Bin 12830 -> 10895 bytes
+ assets/sprites/unit/cavalry_s1.png | Bin 6981 -> 6495 bytes
+ assets/sprites/unit/cavalry_s5.png | Bin 12042 -> 10631 bytes
+ assets/sprites/unit/shield_s5.png  | Bin 12668 -> 10645 bytes
+ assets/sprites/unit/slinger_s5.png | Bin 13132 -> 11439 bytes
+ assets/sprites/unit/spear_s1.png   | Bin 7552 -> 6730 bytes
+ assets/sprites/unit/spear_s5.png   | Bin 11095 -> 10194 bytes
+ 8 files changed, 0 insertions(+), 0 deletions(-)
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+96칸 모두 실루엣과 발 위치가 원본과 같고, 반투명 픽셀도 없습니다. 청자·진사·흑유 색상 미리보기에서도 옷과 갑옷의 유약 면이 구분됩니다. 밝은 금빛까지 넓게 계산한 경우도 12%를 넘지 않도록 일부 동작의 두꺼운 장식선을 조금 더 줄이고 있습니다.
+
+mcp: node_repl/js started
+mcp: node_repl/js (failed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node work/2026-12-01-모션외형/preview-13b/verify-13b.mjs | Out-Null
+if ($LASTEXITCODE -ne 0) { throw '"'Sprite validation failed' }
+Write-Output 'Saved PNG validation: PASS'
+Add-Type -AssemblyName System.Drawing
+"'$names = @('"'spear_s1','cavalry_s1','spear_s5','archer_s5','shield_s5','axe_s5','cavalry_s5','slinger_s5')
+foreach ("'$name in $names) {
+  $gif = [System.Drawing.Image]::FromFile((Join-Path (Get-Location) ('"'work/2026-12-01-모션외형/preview-13b/'+"'$name+'"'.gif')))
+  "'$source = [System.Drawing.Bitmap]::new((Join-Path (Get-Location) ('"'assets/sprites/unit/'+"'$name+'"'.png')))
+  "'$frameCount = $gif.GetFrameCount([System.Drawing.Imaging.FrameDimension]::Time)
+  $mismatch = 0
+  for ($f=0; $f -lt $frameCount; $f++) {
+    [void]$gif.SelectActiveFrame([System.Drawing.Imaging.FrameDimension]::Time,$f)
+    $decoded = [System.Drawing.Bitmap]::new($gif)
+    for ($y=0; $y -lt 64; $y++) {
+      for ($x=0; $x -lt 64; $x++) {
+        $want = $source.GetPixel($x+$f*64,$y)
+        $got = $decoded.GetPixel($x*4+2,$y*4+2)
+        if ($want.A -ne $got.A -or ($want.A -ne 0 -and $want.ToArgb() -ne $got.ToArgb())) { $mismatch++ }
+      }
+    }
+    $decoded.Dispose()
+  }
+  if ($frameCount -ne 12 -or $mismatch -ne 0) { throw "$name GIF mismatch" }
+  Write-Output "$name GIF: 12 frames, 0 mismatches"
+  $gif.Dispose()
+  $source.Dispose()
+}' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 2107ms:
+Saved PNG validation: PASS
+spear_s1 GIF: 12 frames, 0 mismatches
+cavalry_s1 GIF: 12 frames, 0 mismatches
+spear_s5 GIF: 12 frames, 0 mismatches
+archer_s5 GIF: 12 frames, 0 mismatches
+shield_s5 GIF: 12 frames, 0 mismatches
+axe_s5 GIF: 12 frames, 0 mismatches
+cavalry_s5 GIF: 12 frames, 0 mismatches
+slinger_s5 GIF: 12 frames, 0 mismatches
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git -c core.quotePath=false status --porcelain
+ git diff --check' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 258ms:
+ M assets/sprites/unit/archer_s5.png
+ M assets/sprites/unit/axe_s5.png
+ M assets/sprites/unit/cavalry_s1.png
+ M assets/sprites/unit/cavalry_s5.png
+ M assets/sprites/unit/shield_s5.png
+ M assets/sprites/unit/slinger_s5.png
+ M assets/sprites/unit/spear_s1.png
+ M assets/sprites/unit/spear_s5.png
+?? work/2026-12-01-모션외형/handoff-13b.report.md
+?? work/2026-12-01-모션외형/preview-13b/
+?? work/2026-12-01-모션외형/sheet-13b.png
+
+codex
+결과: 통과
+
+바뀐 파일: `assets/sprites/unit/` 아래 8장. 수치는 서 있기 첫 칸 기준입니다.
+
+| 파일 | 유약 % 전→후 | 금 % 전→후 |
+|---|---:|---:|
+| spear_s1.png | 12.17→28.15 | 2.49→2.05 |
+| cavalry_s1.png | 23.63→31.42 | 0→0 |
+| spear_s5.png | 4.24→40.21 | 21.42→7.10 |
+| archer_s5.png | 26.18→48.61 | 16.43→9.30 |
+| shield_s5.png | 10.22→58.15 | 28.04→8.79 |
+| axe_s5.png | 21.72→50.39 | 23.78→8.33 |
+| cavalry_s5.png | 16.28→34.22 | 6.81→3.49 |
+| slinger_s5.png | 10.64→39.45 | 27.89→9.88 |
+
+★1의 금색 판정에는 나무색이 일부 포함됩니다.
+
+직접 확인한 것:
+- 96칸 전체 비율 충족, 원본 실루엣·발 위치 유지.
+- 768×64·12칸·하단 여백 4px·반투명 0·유약 제외 색 9~12개.
+- GIF 8개, 전후 비교 시트, 유약 3색 미리보기 확인.
+
+그리는 데 쓴 방법: 이미지 생성 편집 시안을 참고해 원본 픽셀에 코드로 재색칠했습니다.
+
+못 한 것 / 걱정되는 것: 실제 게임 실행과 저장소 Python 검사는 수행하지 않았습니다. **검사는 통과, 재미·미술 판단은 사용자 몫.**
+
+[비교 시트](C:/Users/pc/AppData/Local/Temp/claude/88e192392aed1043/2b06f93e-c052-419e-a008-6039605e33ac/scratchpad/wt-cc/work/2026-12-01-모션외형/sheet-13b.png) · [GIF 폴더](C:/Users/pc/AppData/Local/Temp/claude/88e192392aed1043/2b06f93e-c052-419e-a008-6039605e33ac/scratchpad/wt-cc/work/2026-12-01-모션외형/preview-13b/) · [상세 보고서](C:/Users/pc/AppData/Local/Temp/claude/88e192392aed1043/2b06f93e-c052-419e-a008-6039605e33ac/scratchpad/wt-cc/work/2026-12-01-모션외형/handoff-13b.report.md)
+tokens used
+113,009
+결과: 통과
+
+바뀐 파일: `assets/sprites/unit/` 아래 8장. 수치는 서 있기 첫 칸 기준입니다.
+
+| 파일 | 유약 % 전→후 | 금 % 전→후 |
+|---|---:|---:|
+| spear_s1.png | 12.17→28.15 | 2.49→2.05 |
+| cavalry_s1.png | 23.63→31.42 | 0→0 |
+| spear_s5.png | 4.24→40.21 | 21.42→7.10 |
+| archer_s5.png | 26.18→48.61 | 16.43→9.30 |
+| shield_s5.png | 10.22→58.15 | 28.04→8.79 |
+| axe_s5.png | 21.72→50.39 | 23.78→8.33 |
+| cavalry_s5.png | 16.28→34.22 | 6.81→3.49 |
+| slinger_s5.png | 10.64→39.45 | 27.89→9.88 |
+
+★1의 금색 판정에는 나무색이 일부 포함됩니다.
+
+직접 확인한 것:
+- 96칸 전체 비율 충족, 원본 실루엣·발 위치 유지.
+- 768×64·12칸·하단 여백 4px·반투명 0·유약 제외 색 9~12개.
+- GIF 8개, 전후 비교 시트, 유약 3색 미리보기 확인.
+
+그리는 데 쓴 방법: 이미지 생성 편집 시안을 참고해 원본 픽셀에 코드로 재색칠했습니다.
+
+못 한 것 / 걱정되는 것: 실제 게임 실행과 저장소 Python 검사는 수행하지 않았습니다. **검사는 통과, 재미·미술 판단은 사용자 몫.**
+
+[비교 시트](C:/Users/pc/AppData/Local/Temp/claude/88e192392aed1043/2b06f93e-c052-419e-a008-6039605e33ac/scratchpad/wt-cc/work/2026-12-01-모션외형/sheet-13b.png) · [GIF 폴더](C:/Users/pc/AppData/Local/Temp/claude/88e192392aed1043/2b06f93e-c052-419e-a008-6039605e33ac/scratchpad/wt-cc/work/2026-12-01-모션외형/preview-13b/) · [상세 보고서](C:/Users/pc/AppData/Local/Temp/claude/88e192392aed1043/2b06f93e-c052-419e-a008-6039605e33ac/scratchpad/wt-cc/work/2026-12-01-모션외형/handoff-13b.report.md)

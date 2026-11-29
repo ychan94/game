@@ -1,0 +1,1356 @@
+OpenAI Codex v0.172.0
+--------
+workdir: C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a22773-c39d-7371-b665-17981f648546
+--------
+user
+# Codex 작업 지시서 — 사신 강림 컷신: 신수 한 마리씩 4장
+
+- 날짜: 2026-12-01
+- 작업 폴더: work/2026-12-01-모션외형/
+- 지시서 번호: 17
+
+## 먼저 읽을 것
+1. AGENTS.md
+2. **기준 그림(이 그림체 그대로): `assets/sprites/fx/cutin_guardians.png`** 와 다른 합동 컷신 `cutin_tide.png` 등 (지시서 16 결과 — 사용자가 이 그림체를 골랐다)
+3. `assets/sprites/unit/{dragon,baekho,jujak,hyeonmu}_s5.png` — 신수 생김새
+4. work/2026-12-01-모션외형/NOTES.md
+
+## 목표 (사용자 말 그대로)
+> "사람 컷신이 들어가니까 더 좋네. 나머지 합동 공격도 이런 디자인으로 해주고, 병사들마다 합동공격 디자인이나 병사 조합도 다르니까, 거기에 맞춰서 정해진 유닛들이 나타나도록 컷신을 수정해줘."
+
+해석(참고용): 합동 기술 '사신 강림'은 청룡·백호·주작·현무 중 **둘(이상)**만 있으면 나간다. 지금 컷신은 늘 넷이 다 나온다.
+게임(Claude가 이미 만들어 둠)은 실제 싸운 신수가 2~3마리면 **신수 한 마리씩 그린 컷신을 나란히 붙여** 보여 준다 (넷이면 지금 cutin_guardians.png).
+
+## 만들 것 (4장)
+| 파일 | 크기 | 내용 |
+|---|---|---|
+| `assets/sprites/fx/cutin_guardian_dragon.png` | 280×220 | 청룡 — 푸른 비늘, 사슴뿔·수염, 구름과 물결을 휘감고 앞으로 달려듦 |
+| `assets/sprites/fx/cutin_guardian_baekho.png` | 280×220 | 백호 — 흰 털에 검은 줄무늬, 앞발을 치켜들고 포효 |
+| `assets/sprites/fx/cutin_guardian_jujak.png` | 280×220 | 주작 — 붉은 불새, 날개를 활짝 펴고 불꽃 꼬리 |
+| `assets/sprites/fx/cutin_guardian_hyeonmu.png` | 280×220 | 현무 — 거북 등딱지 + 몸에 감긴 뱀, 뱀이 입을 벌림 |
+
+- 그림체·색감·선 굵기는 `cutin_guardians.png` 와 **똑같이** (같은 화가가 그린 연작처럼). 배경은 그 신수의 기운(청룡 물·구름, 백호 바람, 주작 불, 현무 물·바위) + 어두운 남색
+- 신수는 **가운데 세로로 꽉 차게** — 게임이 3마리일 때는 칸이 좁아져 가운데를 잘라 쓴다 (가로 가운데 186px 안에 머리·몸 핵심이 들어가게)
+- 두 장을 나란히 붙였을 때 어색하지 않게: 한쪽 가장자리에 큰 물체가 잘리지 않게, 빛·폭발은 가운데 쪽으로
+- 글자·로고 없음, 꽉 찬 그림(투명 없음)
+
+## 그리는 방법 (사용자가 정한 것)
+- [x] 이미지 생성 후 코드로 다듬기 — 사용자가 handoff-01 에서 정함
+- 생성할 때 `cutin_guardians.png` 를 기준 그림으로 함께 넣는다. 색 수는 지시서 16 컷신과 같은 수준(64 이하)
+- 미리보기: 두 장·세 장 붙인 모습 `work/2026-12-01-모션외형/sheet-17.png` (청룡+백호, 주작+현무, 청룡+주작+현무)
+
+## 고쳐도 되는 범위
+- 위 4장 (모두 새 파일)
+- `work/2026-12-01-모션외형/sheet-17.png`, `work/2026-12-01-모션외형/handoff-17.report.md`
+
+이 목록에 없는 파일은 만들거나 고치지 않는다.
+
+## 보호 검사 결과 (Claude가 미리 확인함)
+- 4장 모두 새 파일 → 걸린 파일 없음
+
+## 하면 안 되는 일
+- 범위 밖 파일 수정·삭제, 게임 코드 수정, 저장소 Python 스크립트 실행, git commit / push, 기준 그림 수정, 못 했는데 했다고 보고하기
+
+## 끝나면 이 형식으로 보고
+```
+결과: 통과 | 실패 | 못 돌림
+바뀐 파일:
+직접 확인한 것: (크기·색 수·두 장/세 장 붙인 모습)
+그리는 데 쓴 방법:
+못 한 것 / 걱정되는 것:
+```
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\pc\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+기준 컷신과 신수 외형을 확인한 뒤, 이미지 생성 스킬로 같은 그림체의 개별 컷신 4장을 만들겠습니다. 지정된 파일만 저장하고 두 장·세 장 조합도 직접 확인하겠습니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content AGENTS.md; Get-Content PROTECTED.txt; Get-Content 'C:/Users/pc/.codex/skills/.system/imagegen/SKILL.md'; Get-Content 'work/2026-12-01-모션외형/NOTES.md'; git status --porcelain" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 359ms:
+# AGENTS.md
+
+紐⑤뱺 ?먯씠?꾪듃(Claude, Codex ????洹쒖튃? ???뚯씪 ??怨녹뿉留??대떎. CLAUDE.md ?????뚯씪??遺덈윭?ㅺ린留??쒕떎.
+
+## 媛??癒쇱? 吏??寃?
+
+1. **理쒖떊 吏?쒓? ???뚯씪蹂대떎 ?곗꽑?쒕떎.** ?ъ슜?먭? 吏湲???붿뿉????留먯씠 ???뚯씪怨??ㅻⅤ硫??ъ슜?먯쓽 留먯쓣 ?곕Ⅴ怨? 洹??댁슜???꾨옒 "?묒뾽 硫붾え" 洹쒖튃?濡??곷뒗??
+2. **?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪? ??뼱?곗? ?딅뒗??** 怨좎튂湲??꾩뿉 `python3 scripts/protected.py <?뚯씪...>` 濡??뺤씤?쒕떎. 嫄몃━硫?諛붽? ?댁슜???쒖븞留??섍퀬 ?먮?吏 ?딅뒗?? (`PROTECTED.txt`, 留덉?留?而ㅻ컠???ъ슜?먭? ???뚯씪, ?묒뾽 ?쒖옉 ???대? 而ㅻ컠 ????蹂寃쎌씠 ?덈뜕 ?뚯씪)
+   - **Codex????寃?щ? 吏곸젒 ?뚮━吏 ?딅뒗??** Claude媛 吏?쒖꽌瑜??곌린 ?꾩뿉 ?뚮━怨?寃곌낵瑜?吏?쒖꽌???곷뒗?? Codex??吏?쒖꽌??"怨좎퀜???섎뒗 踰붿쐞" 諛뽮낵 `PROTECTED.txt` ???곹엺 ?뚯씪??嫄대뱶由ъ? ?딅뒗 寃껋쑝濡???洹쒖튃??吏?⑤떎.
+3. **?먮룞 寃???듦낵???щ?쨌誘몄닠 ?뱀씤???꾨땲??** ?뚯뒪?맞룸큸쨌痢≪젙???듦낵?대룄 "寃?щ뒗 ?듦낵, ?щ?쨌誘몄닠 ?먮떒? ?ъ슜??紐??대씪怨?留먰븳?? ?ㅼ뒪濡?"?щ컡??, "?덉걯??, "?꾩꽦"?대씪怨?寃곕줎 ?댁? ?딅뒗??
+
+## ?묒뾽 硫붾え
+
+- ?묒뾽留덈떎 ?대뜑瑜?留뚮뱺?? `work/<YYYY-MM-DD>-<?묒뾽?대쫫>/` (洹몃┝ 猷⑦봽??`work/art-<?묒뾽>/`)
+- 洹??덉쓽 `NOTES.md` ???묒뾽 以??덈줈 ?뺥븳 寃껋쓣 **?좎쭨? ?ъ슜??留?洹몃?濡?* ?곷뒗??
+  ```
+  - 2026-11-26 "蹂댁뒪 泥대젰? 吏湲덈낫??2?좊쭔 ??떠 以?
+    ??src/core/data.gd ECHO_HP 議곗젙
+  ```
+- ?묒뾽 ?쒖옉 ??`git status --porcelain` 寃곌낵瑜?NOTES.md ??遺숈뿬 ?붾떎 (?대? ?덈뜕 ?ъ슜??蹂寃쎌쓣 援щ텇?섎젮怨?.
+- ?묒뾽 硫붾え???곸? 寃껋씠 ?щ윭 ?묒뾽??怨꾩냽 ?곗씪 洹쒖튃?대㈃, ?ъ슜?먯뿉寃?臾쇱뼱蹂??????뚯씪濡???릿??
+
+## ??븷 ?섎늻湲?
+
+- **洹몃┝???꾩슂???묒뾽? Codex?먭쾶 ?섍릿??* ??`.claude/skills/codex-handoff/SKILL.md`
+  - 吏?쒖꽌: 癒쇱? ?쎌쓣 寃?/ 紐⑺몴(?ъ슜??留?洹몃?濡? / 怨좎퀜???섎뒗 踰붿쐞 / ?섎㈃ ???섎뒗 ??
+  - Codex 蹂닿퀬 泥?以? `寃곌낵: ?듦낵` | `寃곌낵: ?ㅽ뙣` | `寃곌낵: 紐??뚮┝`
+  - Claude??諛붾??뚯씪쨌蹂댄샇 ?뚯씪쨌寃??룸젋?붾? **吏곸젒 ?ㅼ떆 ?뺤씤???ㅼ뿉留?* 而ㅻ컠?쒕떎.
+- 肄붾뱶쨌?뚯뒪?맞룹륫?뺤? Claude媛 吏곸젒 ?쒕떎.
+- Codex??而ㅻ컠쨌?몄떆?섏? ?딅뒗??
+- Codex??????μ냼??Python ?ㅽ겕由쏀듃(寃??룻뀒?ㅽ듃쨌痢≪젙)瑜??뚮━吏 ?딅뒗?? Windows??Codex ?곌린 紐⑤뱶?먯꽌??Python???????녿떎. 寃?щ뒗 Claude媛 Codex ?묒뾽 ?꾪썑???쒕떎. Codex媛 寃?щ? 紐??뚮┛ 寃껊쭔?쇰줈??`紐??뚮┝`???꾨땲??
+
+## ?꾨줈?앺듃 援ъ“
+
+吏湲? **KILNBORN** ?섎굹 (2026-11-28 ?ъ슜?먭? ?뺥븳 寃뚯엫 ?대쫫. ?덉쟾 ?대쫫 "媛留덉쓽 蹂묒궗" ??肄붾뱶쨌臾몄꽌 二쇱꽍???⑥븘 ?덉쑝硫?媛숈? 寃뚯엫) (2026-11-30 ?ъ슜?? "寃뚯엫? 媛留?蹂묒궗留??섍퀬 ??愿??寃뚯엫? ?놁씠"). ?쒖옉?섎㈃ `src/game/kiln_scene` 泥??붾㈃?쇰줈 諛붾줈 媛꾨떎.
+吏???쒗뿕??**AFTERSELF (媛??** ??蹂대쪟 (`docs/湲고쉷??md`, `src/core/`). Godot 4.7, ?꾩뿉???대젮?ㅻ낫??2D ?쎌? ?꾪듃(???32횞32).
+
+| ?꾩튂 | ?댁슜 |
+|---|---|
+| `src/proto/` | 媛留덉쓽 蹂묒궗 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `battle.gd` ?꾪닾 쨌 `kiln.gd` 媛留?쨌 `kiln_run.gd` ????梨뺥꽣쨌戮묎린쨌?곸젏쨌?꾩쭅) 쨌 `meta.gd` ?꾩닠 媛뺥솕쨌湲곕줉 |
+| `src/core/` | (蹂대쪟) AFTERSELF 洹쒖튃 (?붾㈃怨?臾닿?). `data.gd` ?섏튂 쨌 `world.gd` 諛??섎굹???꾪닾 쨌 `run.gd` ?????먮쫫 쨌 `habits.gd` ?듦? 湲곕줉 쨌 `echo.gd` ?댁젣????쨌 `save.gd` ???ъ씠 ???|
+| `src/game/` | ?붾㈃쨌?낅젰. `kiln_scene` 紐⑤뱺 ?붾㈃ 쨌 `proto_base` 怨듯넻 ?곗텧쨌UI 遺??쨌 `pixel_art.gd` ?꾩떆 ?꾪듃 쨌 `launcher` 諛붾줈 kiln ?쇰줈 쨌 `main` (蹂대쪟) AFTERSELF. 洹쒖튃???쎌뼱??洹몃━湲곕쭔 ?쒕떎 |
+| `assets/` | 寃뚯엫???ㅼ뼱媛??洹몃┝쨌湲瑗?(湲瑗? 蹂몃Ц Pretendard 쨌 ?쒕ぉ ?꾪쁽, 紐⑤몢 OFL. 媛덈Т由щ뒗 ?덈퉬). 洹몃┝? `assets/sprites/` ??紐⑸줉 `art/sprite_list.json`, ?ㅻ챸 `docs/洹몃┝-紐⑸줉.md`. ?뚯씪???덉쑝硫?寃뚯엫???곌퀬, ?놁쑝硫??꾪삎?쇰줈 洹몃┛??|
+| `tests/` | Godot ?뚯뒪??(`test_p0.gd`, `test_p1.gd`, `test_boss.gd`), 遊? ?깅뒫 痢≪젙(`bench.gd`), ?ㅽ겕由곗꺑(`screens.gd`) |
+| `art/` | 洹몃┝ 猷⑦봽??湲곗? 洹몃┝쨌湲곗???(寃뚯엫?????ㅼ뼱媛? |
+
+- 洹쒖튃? `src/proto/`(吏湲? 쨌 `src/core/`(蹂대쪟) ?먮쭔 ?대떎. ?붾㈃ 肄붾뱶?먯꽌 洹쒖튃??諛붽씀吏 ?딅뒗??(?뚯뒪?맞룸큸???붾㈃ ?놁씠 洹쒖튃???뚮━湲??뚮Ц).
+- ?섏튂(諛몃윴????`src/proto/data.gd`(吏湲? ??怨녹뿉?쒕쭔 諛붽씔??
+- **洹몃━湲?痢?(HD-2D)**: ?붾㈃? 1280횞800 ?쇰줈 洹몃━怨??ㅽ뻾 以묒뿉 canvas_items 濡?諛붽퓞), ?쎌? 洹몃┝? ?먮졆?섍쾶, 鍮쎛룹븞媛쒕뒗 遺?쒕읇寃? 痢? `bg` 諛붾떏 ??`back` 洹몃┝?먃룸뮮鍮쎛룹븞媛???湲곕낯(罹먮┃?걔톃I) ??`glow` 鍮?媛???쇳빀) ??`front` ???덇컻쨌諛??됯컧쨌鍮꾨꽕??(`src/game/glow_layer.gd`, `proto_base.gd` ??`draw_layer`). ?꾪닾媛 蹂댁씪 ??湲곕낯痢듭? ?붾㈃ ?꾩껜瑜?移좏븯吏 ?딅뒗??(`draw_screen_bg`).
+- **?댄럺???좊땲硫붿씠??*: `assets/sprites/fx/<?대쫫>.png` (?뺤궗媛곹삎 ?λ㈃??媛濡???以? ???덉쑝硫?`play_fx` 濡??ъ깮, ?놁쑝硫?肄붾뱶 ?④낵.
+- **?듭슱?섏? ?딆? ??* (?ъ슜???붿껌): ?덉쟾 援ш컙? 諛섎뱶??蹂댄넻 ?댁긽 쨌 ?뺣쪧? ?붾㈃???レ옄濡?쨌 ?ㅽ뙣?섎㈃ ?뚰렪/議곌컖 쨌 3媛?紐⑥씠硫??뺤젙 蹂댁긽. ??洹쒖튃??源⑤뒗 蹂寃쎌? ?ъ슜?먯뿉寃?癒쇱? 臾삳뒗??
+- `work/`, `reports/`, `docs/`, `scripts/`, `perf/`, `art/` ?먮뒗 `.gdignore` 媛 ?덉뼱 Godot 媛 ?쎌? ?딅뒗??
+
+## ?ㅽ뻾 ?섍꼍
+
+- ??臾몄꽌??`python3` 紐낅졊? Windows?먯꽌 `python3` ?????섎㈃ `python` ?쇰줈 諛붽퓭 ?ㅽ뻾?쒕떎 (媛숈? 寃?.
+- Godot: `scripts/godot_cmd.py` 媛 李얜뒗??(?섍꼍 蹂??`GODOT` ??PATH ??`godot` ??Windows 湲곕낯 ?꾩튂??`*_console.exe`). 紐?李얠쑝硫??섍꼍 蹂??`GODOT` ???ㅽ뻾 ?뚯씪 寃쎈줈瑜??ｋ뒗?? Windows??李??녿뒗 ?ㅽ뻾???꾪빐 `_console.exe` 瑜??대떎.
+- ?붾㈃ ?뺤씤(?ㅽ겕由곗꺑): `godot --path . --script res://tests/screens_proto.gd -- <????대뜑>` (吏???쒗뿕?먯? `screens.gd`) (?붾㈃???덈뒗 ?섍꼍?먯꽌. ?쒕쾭?먯꽌??Xvfb ?꾩슂). ?붾㈃??諛붽씀硫??ㅽ겕由곗꺑??吏곸젒 ?댁뼱 ?뺤씤?쒕떎.
+- Codex??`codex exec` (Codex CLI)濡?遺瑜몃떎. git ??μ냼 ?대뜑 ?덉뿉?쒕쭔 ?ㅽ뻾?쒕떎.
+  ?곌린 ?묒뾽? `--sandbox workspace-write`, ?쎄린留??섎㈃ `--sandbox read-only` (Codex CLI 0.172 湲곗?. `--full-auto` ???놁쓬).
+
+## ?먮룞 ?뚯뒪??
+
+| ?④퀎 | ??| ?꾩튂 |
+|---|---|---|
+| P0 | 源⑥?硫?寃뚯엫?????섎뒗 寃?(?쒖옉쨌?대룞쨌怨듦꺽쨌二쎌쓬?믩찓?꾨━쨌媛숈? ?쒕뱶 媛숈? 寃곌낵) | `tests/test_p0.gd` |
+| P1 | 寃뚯엫 ?꾨컲. 媛留덉쓽 蹂묒궗(媛留??뺣쪧쨌?뚰렪쨌?⑸룞 湲곗닠쨌戮묎린쨌梨뺥꽣쨌?ㅽ궗쨌吏꾩쁺쨌?곸젏쨌洹좏삎) `tests/test_proto.gd` `tests/test_kiln_run.gd` + AFTERSELF `tests/test_p1.gd` | `tests/test_proto.gd`, `tests/test_kiln_run.gd`, `tests/test_p1.gd` |
+| boss | ?댁젣???섍? ?듦?쨌鍮뚮뱶瑜??곕씪 ?섎뒗吏 + 遺꾩꽍?쒕? ?쎈뒗 遊?`reader`)???щ윭 ?댁젣???섏? ?몄? ??源쇰뒗吏쨌嫄몃┛ ?쒓컙쨌?껋? 泥대젰 | `tests/test_boss.gd` ??`reports/boss/` |
+
+```bash
+python3 scripts/test.py              # 諛붾??뚯씪??留욌뒗 ?④퀎留?
+python3 scripts/test.py --dry-run    # 臾댁뾿???뚮┫吏留?
+python3 scripts/test.py --stage all  # ?꾨?
+```
+
+- ?뚯씪 ???④퀎 ?곌껐? `test_map.json`. ???대뜑쨌?뚯씪??留뚮뱾硫??ш린??洹쒖튃??異붽??쒕떎.
+- 寃뚯엫 洹쒖튃(`src/core/*.gd`)??怨좎튂硫?boss ?④퀎媛 媛숈씠 ?덈떎: Claude媛 怨좎튇 吏곹썑(`.claude/hooks/after_edit.py`) + 而ㅻ컠 ??`.githooks/pre-commit`).
+- ?뚯뒪???⑥닔??`test_` 濡??쒖옉?섍퀬, ?앷퉴吏 媛硫?`return true`. ?뺤씤? `check(議곌굔, "?ㅻ챸")`.
+- 遊뉕낵 ?댁젣???섎뒗 媛숈? ?먮뇤(`echo.gd` ??`Brain`)瑜??곌퀬, ?뚮젅?댁뼱 議곗옉(?대룞쨌議곗?쨌怨듦꺽쨌援щⅤ湲?留??몃떎. 寃뚯엫 ?대? 媛믪쓣 吏곸젒 諛붽씀吏 ?딅뒗??
+- ?뚯뒪?몃? ?듦낵?쒗궎?ㅺ퀬 ?뚯뒪?몃굹 遊?湲곗????먯뒯?섍쾶 怨좎튂吏 ?딅뒗?? 怨좎퀜???섎㈃ ?댁쑀瑜??ъ슜?먯뿉寃?癒쇱? 留먰븳??
+
+## ?깅뒫 寃??
+
+議곌굔(??120留덈━ + ?댁젣???? ?쒕뱶 42, 600?꾨젅?? 怨좎젙 ?낅젰)? `tests/bench.gd` 留????곸닔濡?怨좎젙?쒕떎. ?붾㈃ 洹몃━湲곕뒗 鍮쇨퀬 洹쒖튃 怨꾩궛留??곕떎.
+
+1. `python3 perf/bench.py profile` ???⑥닔(?쒖뒪??蹂??꾨젅???쒓컙, 蹂묐ぉ 李얘린
+2. 怨좎튂湲??? `python3 perf/bench.py baseline` ??寃곌낵 吏臾????
+3. 怨좎튇 ?? `python3 perf/bench.py compare` ??諛붽씀湲??꾧낵 寃곌낵媛 媛숈?吏 (?뚭? ?뚯뒪??. ?ㅻⅤ硫??깅뒫 媛쒖꽑?쇰줈 ?몄젙?섏? ?딅뒗??
+4. `python3 perf/bench.py fps --note "臾댁뾿??諛붽엥??` ??FPS ?됯퇏쨌1% ??먯쓣 媛숈? 議곌굔?먯꽌 ?ъ꽌 `perf/records.csv` ???좎쭨? ?④퍡 ?④릿?? 怨좎튂湲??꽷룻썑 ?????곕떎.
+
+- 寃곌낵媛 ?쇰????щ씪?몄빞 ?섎뒗 蹂寃?寃뚯엫 洹쒖튃 蹂寃??대㈃ ?ъ슜?먯뿉寃?留먰븯怨?baseline ???덈줈 ??ν븳 ?댁쑀瑜?NOTES.md ???곷뒗??
+
+## 洹몃┝ 寃??
+
+- Codex媛 洹몃┝???ｌ쑝硫? `python3 scripts/check_sprites.py [--group ?대쫫] [--sheet 鍮꾧탳?쒗듃.png]` ???ш린쨌?щ챸 諛곌꼍쨌????24媛??댄븯)쨌?먮┛ 媛?μ옄由?
+- 洹몃떎???ㅽ겕由곗꺑?쇰줈 寃뚯엫 ?붾㈃?먯꽌 吏곸젒 蹂몃떎. 洹몃┝泥??먮떒? ?ъ슜??紐?
+
+## 洹몃┝ 猷⑦봽
+
+??`.claude/skills/art-loop/SKILL.md`, ?꾧뎄 `scripts/art_loop.py`, 湲곕낯媛?`art/loop_config.json`
+
+- ?뚯감留덈떎 `work/art-<?묒뾽>/round_NN/` ?ㅻ깄??
+- ? ???덈뒗 寃??≫떚, ?딄릿 ??? ?ㅽ겕由쏀듃濡??곕떎.
+- "AI ??? "?곕━ 洹몃┝泥댁? ?댁슱由щ뒗吏"??泥섏쓬 蹂대뒗 寃?좎옄 2紐낆씠 `art/rubric.md` ? `art/references/` 留?蹂닿퀬 梨꾩젏 ???됯퇏
+- ?뚯감 ?곹븳(湲곕낯 6), 2???곗냽 ?먯닔媛 ???ㅻⅤ硫?硫덉텛怨??ъ슜?먯뿉寃?鍮꾧탳 ?쒗듃瑜?蹂댁뿬 以??
+
+## 而ㅻ컠
+
+- 而ㅻ컠 ?꾩뿉 `python3 scripts/test.py` 媛 ?듦낵?댁빞 ?쒕떎 (pre-commit ?낆씠 ?먮룞?쇰줈 ?뚮┝).
+- 泥섏쓬 諛쏆? ??μ냼?쇰㈃ `git config core.hooksPath .githooks` 瑜???踰??ㅽ뻾?쒕떎.
+- 而ㅻ컠 硫붿떆吏??臾댁뾿????諛붽엥?붿?, ?뚮┛ 寃?ъ? 寃곌낵瑜??곷뒗??
+# ?ъ슜?먭? 吏곸젒 怨좎튇 ?뚯씪 / ??뼱?곕㈃ ???섎뒗 ?뚯씪 (??以꾩뿉 ?섎굹, glob 媛??
+# Claude쨌Codex???ш린 ?곹엺 ?뚯씪????뼱?곗? ?딅뒗?? 怨좎퀜???섎㈃ 諛붽? ?댁슜???쒖븞留??쒕떎.
+art/references/*
+art/rubric.md
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural ??candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup ??product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup ??app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram ??diagrams/infographics with structured layout and text.
+- scientific-educational ??classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing ??campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual ??slide, chart, workflow, and data-heavy business visuals.
+- logo-brand ??logo/mark exploration, vector-friendly.
+- illustration-story ??comics, children?셲 book art, narrative scenes.
+- stylized-concept ??style-driven concept art, 3D/stylized renders.
+- historical-scene ??period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization ??translate/replace in-image text, preserve layout.
+- identity-preserve ??try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit ??remove/replace a specific element (including interior swaps).
+- lighting-weather ??time-of-day/season/atmosphere changes only.
+- background-extraction ??transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer ??apply reference style while changing subject/scene.
+- compositing ??multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render ??drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+# 紐⑥뀡쨌?명삎쨌沅곴레湲걔룹냼由?룸땳?ㅼ엫 ?뚯감 (2026-12-01)
+
+?쒖옉 ??git status --porcelain: (鍮꾩뼱 ?덉쓬, 1451bab ??
+
+?ъ슜??留?洹몃?濡?
+1. "蹂묒궗???꾧묠鍮꾨뱾??洹몃┝洹몃젮吏??곹깭 洹몃?濡??붾떎媛붾떎 ?吏곸엫?쇰줈 嫄몄뼱?ㅻ뒗 嫄??쒗쁽?대??붾씪怨? 洹몃젃寃??섎㈃ ???? ?뺤떎?섍쾶 嫄룸뒗 紐⑥뀡???깆옣?섎룄濡?嫄룸뒗 紐⑥뀡?ㅼ쓣 ?뺤떎?섍쾶 留뚮뱾?댁꽌 ?ｌ뼱以?"
+2. "蹂묒궗?ㅼ씠 ?뺥솗???대뼸寃??앷릿嫄댁? 援щ텇??????媛꾨떎怨??? ... ?대뼡 蹂묒궗?몄?, ?대뼡 ?좊떅?몄? ?대쫫?ｊ퀬 蹂????뺤떎??留욌꽕 ?앷컖???ㅼ젙?꾨줈 ?붿옄?명빐以? ?꾨???洹몃젃寃??곸슜?댁빞 ??寃?媛숈븘."
+3. "蹂꾩씠 ?ㅻ??뚮쭏???명삎??媛숈씠 蹂?댁빞 ?? 洹몃옒??蹂?1媛쒕???蹂?5媛쒓퉴吏 ?꾨? ?명삎???ㅻⅤ?꾨줉 ?붿옄?명빐以?"
+4. "?⑸룞 怨듦꺽??蹂대땲源??꾨????묎컳? 紐⑥뒿?쇰줈 怨듦꺽?섎뜑?? ... ?ㅽ궗 ?댄럺?몃굹 紐⑥뀡???꾩쟾 ?덈∼怨?吏꾩쭨 沅곴레湲??곕뒗 ??븳 苡뚭컧???ㅼ뼱???쒕떎怨?"
+5. "媛留덉뿉????援쎄퀬 ?섏삱 ???ш? ?댁긽? ?꾨???3踰??대┃?섍퀬 蹂묒궗?ㅼ씠 ?먮뫁?섍퀬 ?섏삱 ???덈룄濡?... ?숈씠 媛덈씪吏덈븣 洹몃깷 ?좊쭔 蹂댁씠?섎뜲, 吏꾩쭨 ?숈씠 媛덈씪吏??蹂댁씠?꾨줉"
+6. "蹂묒궗?ㅼ쓽 ?ㅽ궗?????덉뿉 ???ㅼ뼱?ㅻ뒗 寃?媛숈븘. ... 蹂??깃툒???곕씪??... ?ㅽ궗????媛뺥빐吏??먮굦???ㅻ룄濡??댄럺?몃? ?꾩껜 ?섏젙?댁쨾. ???붿옄?명븯怨?醫뗭? ?먯뀑?쇰줈 留뚮뱾?댁쨾."
+7. "梨뺥꽣留덈떎 ?몃옒媛 ?щ씪???? ?ㅽ궗?대굹 怨듦꺽???곸쨷?????뚮━???덉뼱???섍퀬 ?щ씪????"
+8. "?꾧묠鍮꾧? 怨듦꺽留욎쑝硫?留욌뒗 ?댄럺?몃룄 ?놁씠 洹몃깷 ?놁뼱吏?붾뜲, 留욎? ?④낵 ?댄럺?멸? 蹂댁씠?꾨줉 ?섏젙?댁쨾."
+9. "寃뚯엫 ?쒖옉?????됰꽕?꾩쓣 留뚮뱶?붽쾶 ?ㅼ뼱媛硫?醫뗪쿋?? 洹몃옒??留덉튂 援곗＜ 媛숈? 媛쒕뀗?쇰줈 ?쇱そ ?꾩뿉 ?꾨줈?꾩쿂??蹂댁씠?꾨줉"
+
+?뺥븳 寃?
+- 洹몃┝(1쨌2쨌3쨌4쨌6??洹몃┝ 遺遺?? Codex 吏?쒖꽌 12~16 (AGENTS.md: 洹몃┝? Codex). 洹몃━??諛⑸쾿? handoff-01 ?먯꽌 ?ъ슜?먭? ?뺥븳 "?대?吏 ?앹꽦 ??肄붾뱶濡??ㅻ벉湲?
+- ?쒗듃 洹쒓꺽(sheet-spec.md): ??以?12移?= ???덇린 2 쨌 嫄룰린 6 쨌 怨듦꺽 3 쨌 留욎쓬 1. 蹂묒궗 64횞64, ????96횞96
+- 蹂묒궗 ?좎빟 遺遺꾩? ?먰솉(留덉젨?) ?댁뇿?됱쑝濡?移좏븯怨?寃뚯엫??泥?옄쨌吏꾩궗쨌?묒쑀濡?諛붽퓭 移좏븳????蹂묒궗 17醫?횞 蹂?5 = 85??(?좎빟蹂?3諛곕? 洹몃━吏 ?딆븘????
+- 洹몃┝???ㅺ린 ?꾩뿉??寃뚯엫???쒗듃瑜??쎌쓣 以鍮꾨? ???붾떎 (?놁쑝硫?吏湲?洹몃┝)
+- 肄붾뱶濡?諛붾줈: 5(?ш? ?댁긽 3踰??먮뱶由셋룻쓾 媛덈씪吏?, 7(梨뺥꽣蹂??뚯븙쨌留욌뒗 ?뚮━), 8(留욌뒗 ?댄럺??, 9(?됰꽕?꽷룰뎔二??꾨줈??, 4쨌6 ???곗텧(?⑸룞 湲곗닠留덈떎 ?ㅻⅨ 沅곴레湲??곗텧, 蹂꾩뿉 ?곕씪 而ㅼ????ㅽ궗 ?곗텧)
+
+## ?대쾲??肄붾뱶濡???寃?(Claude)
+- ?쒗듃 ?쎄린: proto_base `unit_sheet` 쨌 `enemy_sheet` 쨌 `glazed_sheet`(?먰솉 ??泥?옄쨌吏꾩궗쨌?묒쑀) 쨌 `sheet_frame`(留욎쓬>怨듦꺽>嫄룰린>???덇린) 쨌 `draw_sheet_frame`
+  ???쒗듃媛 ?덉쑝硫?紐몄쓣 ?듯넻 ?湲곗? ?딄퀬 洹몃┝ 移몄씠 嫄룸뒗?? ?놁쑝硫?吏湲?洹몃┝. ?꾩떆 ?쒗뿕 ?쒗듃濡??뺤씤????吏?좊떎
+- 留욌뒗 ?댄럺?? 怨듦꺽 醫낅쪟留덈떎(移쇱옄援?룰퐘?샕룹땐寃?怨좊━쨌遺댟룸Ъ쨌?? + ?곕윭吏????섏? 踰덉찉쨌癒밸Ъ 議곌컖쨌??(battle.gd hit ?ш굔??src_kind쨌tag쨌star쨌kill)
+- ?ㅽ궗: 蹂꾨쭏???대쫫 湲???됀룻겕湲? 怨좊━ ?? ?? 鍮쏄린?? ?? 踰덉찉쨌?붾뱾由? ?? 湲덈튆 ?뉗궡 + 湲?怨좊━
+- ?⑸룞 沅곴레湲?8醫??곗텧?????ㅻⅤ?? ?댁씪(臾쇰쭏猷?쨌?붿뿼 ??뭾(遺덇린???뚯삤由?쨌?吏 媛瑜닿린(媛덈씪吏?湲?+ 諛붿쐞 媛??쨌吏꾧뎔???⑥꽦(異⑷꺽 怨좊━ + 李?洹몃┝??쨌泥좊꼍吏?鍮???쨌??援욱뙋(?ㅻ갑??泥?+ ?깅텋)쨌紐낃턿 ?쇱젣 ?ш꺽(?붿궡鍮?쨌?ъ떊 媛뺣┝(???좎닔 洹몃┝?? + 議고빀留덈떎 ?ㅻⅨ ?뚮━
+- 媛留? ?ш? ?댁긽 紐⑤몢 3踰??먮뱶由? 湲덉? ?숇뜦???덉뿉?쒕쭔 媛덈씪吏怨??댟룸컼? ?⑤㈃쨌?덈뒗 鍮? ?먮뱶由??뚮쭏??遺?ㅻ윭湲? 3踰덉㎏????洹몃┝??議곌컖議곌컖 源⑥졇 ?좎븘媛硫?"?먮뫁"
+- ?뚮━: 梨뺥꽣留덈떎 ?꾪닾 ?뚯븙쨌蹂댁뒪 ?뚯븙 (battle_1~5, boss_1~5), 留욌뒗 ?뚮━ 6醫끒룹뒪???곸쨷 3醫?+?? ?댁긽 ?낆옣), ?⑸룞 湲곗닠 8醫? ??媛덈씪吏?3?? ?먮뫁
+- 援곗＜: 泥섏쓬 '寃뚯엫 ?쒖옉' ???대쫫 吏볤린(2~8?? 二쇱궗???대쫫), 泥섏쓬 ?붾㈃ ?쇱そ ???꾨줈???꾩옣쨌?대쫫쨌移?샇쨌?ㅼ쓬 移?샇源뚯?), 濡쒕퉬 ?쇱そ ???꾩옣+?대쫫, ??궧 湲곕줉???대쫫, ?섍꼍?ㅼ젙?먯꽌 ?대쫫 諛붽씀湲?
+  移?샇: ?섍릿 諛??⑹쑝濡?留덉쓣 珥뚯옣 ??怨좎쓣 ?섎졊(6) ???깆＜(18) ???곸＜(36) ???援곗＜(60)
+
+## 13踰??뺤씤 ??(2026-12-01)
+- ?ъ슜?? "A濡??댁＜怨?13踰?吏?쒖꽌 ?섏젙蹂?諛붾줈 ?묒꽦?댁쨾."
+  ??12踰??꾧묠鍮?12醫? main ???ｌ쓬. 13踰덉? handoff-13b 濡?怨좎튂湲? 李쎈퀝쨌湲곕쭏蹂??? ?좎빟 25%?? ?? ?ъ꽢 ???좎빟 30%??쨌 湲?12%??
+  ????洹쒖튃??sheet-spec.md ? handoff-14쨌15 ?먮룄 ?ｌ쓬
+- 誘몃━蹂닿린 GIF(preview-12, 18MB)??codex-check ?먮쭔 ?먭퀬 main ?먮뒗 ?ｌ? ?딆쓬 (??μ냼 臾닿쾶)
+
+## 14踰?????(2026-11-29, ?ъ슜??PC)
+- ?ъ젙: 泥섏쓬 ?뚮┛ 14踰???吏?쒖꽌)??硫덉톬?붾뜲 Codex 媛 硫덉텛吏 ?딄퀬 ?앷퉴吏 ?뚯븘 25?μ쓣 ?붿뒪?ъ뿉 ?④?(A). ??吏?쒖꽌濡??ㅼ떆 ?뚮┛ 14踰덉? ??뼱?곗? ?딄퀬 ?꾨낫 GIF 25媛쒕쭔 ?④?(B, preview-14/candidate-*.gif, 4諛?
+- ??媛??ъ슜?먭? 以 HSV 諛⑸쾿): A ???붿감 ?? ?좎빟 19% 쨌 ?? 22% 濡?洹쒖튃 諛? ?섎㉧吏 ?듦낵. B ???꾨? ?듦낵 (Codex 蹂닿퀬)
+- ?ъ슜?? "B candidates (Recommended)" ??B ?꾨낫濡?諛붽씀湲?
+  ??Codex 媛 ?꾨낫 GIF 瑜?64횞64 ?쒗듃濡??섎룎???붿뒪??25?μ쓣 諛붽퓞. A ???ㅽ겕?섏튂?⑤뱶 run14-A/ ??蹂닿?
+
+## 13쨌13b쨌14 main ???ｊ린 (Claude ?ㅼ떆 ?뺤씤, 2026-12-01)
+- 11醫?횞 蹂?5 = 55?? 768횞64쨌12移맞룸컻 4px쨌諛섑닾紐?0. ?? ?좎빟 理쒖? 28.2%(李쎈퀝), ?? ?좎빟 理쒖? 31.1%(?띻?), ?? 湲?理쒓퀬 9.9%(?ъ꽍蹂? ??洹쒖튃 ?듦낵
+- 寃뚯엫 ?붾㈃(codex-check ?ㅽ겕由곗꺑 59???먯꽌 ?湲곗떎쨌?꾪닾???좎빟 3?됱쑝濡??섏샂, ?ㅻ쪟 ?놁쓬
+- ?⑥? ?묒? 寃? ?붿감 誘몃뒗 蹂묒궗媛 1~2px ???덉쓬(寃뚯엫 ?ш린?먯꽌??嫄곗쓽 ??蹂댁엫) ???섏쨷??紐곗븘??怨좎튌吏 ?ъ슜???먮떒
+- ?? ??援щ━ ?뚭? 湲덉깋 踰붿쐞濡?6~9% ?≫옒 ??sheet-spec ?濡?'?? 援щ━ ????臾몄젣 ?꾨떂
+
+## 15 main ???ｊ린 (Claude ?ㅼ떆 ?뺤씤, 2026-12-01)
+- 6醫?횞 蹂?5 = 30?? 768횞64쨌12移맞룸컻 4px쨌諛섑닾紐?0. ?? ?좎빟 理쒖? 30.4%(泥섏슜), ?? ?좎빟 理쒖? 35.1%(諛깊샇), ?? 湲?理쒓퀬 6.9%(諛깊샇)
+- ?댁튂 ?? ?좎빟 24%(洹쒖튃 ?놁쓬, 怨깆뒳 媛덇린媛 紐몄쓣 ??뼱????洹몃┝?쇰줈???댁깋?섏? ?딆쓬), 二쇱옉 二쇳솴 源??앹? 遺덇퐙 ??
+- ?대줈??蹂묒궗 17醫?紐⑤몢 ?吏곸엫 ?쒗듃 (85??
+
+## 16 ?뺤씤 (2026-12-01, Claude)
+- 沅곴레湲?8 쨌 留욌뒗 ?댄럺??6 쨌 蹂?湲곗슫 3 = 17?? ?ш린쨌移맞룻닾紐?諛곌꼍 洹쒓꺽?濡? 議고빀留덈떎 ?ㅻⅨ 紐⑥뼇 ??main ???ｌ쓬
+- 寃뚯엫?먯꽌 媛???쇳빀?쇰줈 洹몃━???뚮몢由??덈뒗 ?쎌? 洹몃┝???섏뼏寃?萸됯컻吏?????洹몃┝?ㅼ? 蹂댄넻 ?욊린濡?諛붽퓞 (proto_base hit_impact 쨌 _ult_spawn 쨌 star_aura). ??~5 蹂묒궗 諛쒕컩 蹂?湲곗슫 異붽?
+- ?⑸룞 而룹떊 8?μ? ?щ엺 ?쇨뎬 + ?몃???留뚰솕 洹몃┝泥???64)??'?꾩옄湲??명삎'쨌吏?쒖꽌 09 洹몃┝泥댁? ?ㅻ쫫 ??main ???ｌ? ?딄퀬 handoff-16b 濡??ㅼ떆 (援щ룄???대━怨?洹몃┝泥는룹뼹援대쭔)
+
+## 而룹떊 (2026-12-01)
+- ?ъ슜?? "?щ엺 而룹떊???ㅼ뼱媛?덇퉴 ??醫뗫꽕. ?섎㉧吏 ?⑸룞 怨듦꺽???대윴 ?붿옄?몄쑝濡??댁＜怨? 蹂묒궗?ㅻ쭏???⑸룞怨듦꺽 ?붿옄?몄씠??蹂묒궗 議고빀???ㅻⅤ?덇퉴, 嫄곌린??留욎떠???뺥빐吏??좊떅?ㅼ씠 ?섑??섎룄濡?而룹떊???섏젙?댁쨾."
+  ??16踰??щ엺 ?쇨뎬 而룹떊 8??main ???ｌ쓬 (handoff-16b ??痍⑥냼쨌??젣)
+  ??8??紐⑤몢 洹?議고빀??蹂묒궗媛 洹몃젮???덉쓬 ?뺤씤. ?ъ떊 媛뺣┝留??좎닔 ?룹씠 ???섏??????ㅼ젣 ?몄슫 ?좎닔 2~3留덈━留??섎???(handoff-17: ?좎닔 ??留덈━??4?? 肄붾뱶 以鍮???
+  ??而룹떊 ?꾨옒 湲?? "李쎈퀝 쨌 諛⑺뙣蹂?쨌 沅곸닔 ?⑸룞 湲곗닠" 泥섎읆 ?ㅼ젣濡???蹂묒궗 ?대쫫
+?? "work/2026-12-01-\353\252\250\354\205\230\354\231\270\355\230\225/preview-16b/sources/"
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 'C:/Users/pc/.codex/skills/.system/imagegen/SKILL.md'" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 308ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 AGENTS.md; Get-Content -Encoding UTF8 PROTECTED.txt; Get-Content -Encoding UTF8 'work/2026-12-01-모션외형/NOTES.md'; git -c core.quotePath=false status --porcelain" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 344ms:
+# AGENTS.md
+
+모든 에이전트(Claude, Codex 등)의 규칙은 이 파일 한 곳에만 쓴다. CLAUDE.md 는 이 파일을 불러오기만 한다.
+
+## 가장 먼저 지킬 것
+
+1. **최신 지시가 이 파일보다 우선한다.** 사용자가 지금 대화에서 한 말이 이 파일과 다르면 사용자의 말을 따르고, 그 내용을 아래 "작업 메모" 규칙대로 적는다.
+2. **사용자가 직접 고친 파일은 덮어쓰지 않는다.** 고치기 전에 `python3 scripts/protected.py <파일...>` 로 확인한다. 걸리면 바꿀 내용을 제안만 하고 손대지 않는다. (`PROTECTED.txt`, 마지막 커밋을 사용자가 한 파일, 작업 시작 때 이미 커밋 안 된 변경이 있던 파일)
+   - **Codex는 이 검사를 직접 돌리지 않는다.** Claude가 지시서를 쓰기 전에 돌리고 결과를 지시서에 적는다. Codex는 지시서의 "고쳐도 되는 범위" 밖과 `PROTECTED.txt` 에 적힌 파일을 건드리지 않는 것으로 이 규칙을 지킨다.
+3. **자동 검사 통과는 재미·미술 승인이 아니다.** 테스트·봇·측정이 통과해도 "검사는 통과, 재미·미술 판단은 사용자 몫"이라고 말한다. 스스로 "재밌다", "예쁘다", "완성"이라고 결론 내지 않는다.
+
+## 작업 메모
+
+- 작업마다 폴더를 만든다: `work/<YYYY-MM-DD>-<작업이름>/` (그림 루프는 `work/art-<작업>/`)
+- 그 안의 `NOTES.md` 에 작업 중 새로 정한 것을 **날짜와 사용자 말 그대로** 적는다.
+  ```
+  - 2026-11-26 "보스 체력은 지금보다 2할만 낮춰 줘"
+    → src/core/data.gd ECHO_HP 조정
+  ```
+- 작업 시작 때 `git status --porcelain` 결과를 NOTES.md 에 붙여 둔다 (이미 있던 사용자 변경을 구분하려고).
+- 작업 메모에 적은 것이 여러 작업에 계속 쓰일 규칙이면, 사용자에게 물어본 뒤 이 파일로 옮긴다.
+
+## 역할 나누기
+
+- **그림이 필요한 작업은 Codex에게 넘긴다** → `.claude/skills/codex-handoff/SKILL.md`
+  - 지시서: 먼저 읽을 것 / 목표(사용자 말 그대로) / 고쳐도 되는 범위 / 하면 안 되는 일
+  - Codex 보고 첫 줄: `결과: 통과` | `결과: 실패` | `결과: 못 돌림`
+  - Claude는 바뀐 파일·보호 파일·검사·렌더를 **직접 다시 확인한 뒤에만** 커밋한다.
+- 코드·테스트·측정은 Claude가 직접 한다.
+- Codex는 커밋·푸시하지 않는다.
+- Codex는 이 저장소의 Python 스크립트(검사·테스트·측정)를 돌리지 않는다. Windows의 Codex 쓰기 모드에서는 Python을 쓸 수 없다. 검사는 Claude가 Codex 작업 전후에 한다. Codex가 검사를 못 돌린 것만으로는 `못 돌림`이 아니다.
+
+## 프로젝트 구조
+
+지금: **KILNBORN** 하나 (2026-11-28 사용자가 정한 게임 이름. 예전 이름 "가마의 병사" — 코드·문서 주석에 남아 있으면 같은 게임) (2026-11-30 사용자: "게임은 가마 병사만 하고 알 관련 게임은 없이"). 시작하면 `src/game/kiln_scene` 첫 화면으로 바로 간다.
+지난 시험판 **AFTERSELF (가제)** 는 보류 (`docs/기획서.md`, `src/core/`). Godot 4.7, 위에서 내려다보는 2D 픽셀 아트(타일 32×32).
+
+| 위치 | 내용 |
+|---|---|
+| `src/proto/` | 가마의 병사 규칙 (화면과 무관). `data.gd` 수치 · `battle.gd` 전투 · `kiln.gd` 가마 · `kiln_run.gd` 한 판(챕터·뽑기·상점·전직) · `meta.gd` 전술 강화·기록 |
+| `src/core/` | (보류) AFTERSELF 규칙 (화면과 무관). `data.gd` 수치 · `world.gd` 방 하나의 전투 · `run.gd` 한 판 흐름 · `habits.gd` 습관 기록 · `echo.gd` 어제의 나 · `save.gd` 판 사이 저장 |
+| `src/game/` | 화면·입력. `kiln_scene` 모든 화면 · `proto_base` 공통 연출·UI 부품 · `pixel_art.gd` 임시 도트 · `launcher` 바로 kiln 으로 · `main` (보류) AFTERSELF. 규칙을 읽어서 그리기만 한다 |
+| `assets/` | 게임에 들어가는 그림·글꼴 (글꼴: 본문 Pretendard · 제목 도현, 모두 OFL. 갈무리는 예비). 그림은 `assets/sprites/` — 목록 `art/sprite_list.json`, 설명 `docs/그림-목록.md`. 파일이 있으면 게임이 쓰고, 없으면 도형으로 그린다 |
+| `tests/` | Godot 테스트 (`test_p0.gd`, `test_p1.gd`, `test_boss.gd`), 봇, 성능 측정(`bench.gd`), 스크린샷(`screens.gd`) |
+| `art/` | 그림 루프용 기준 그림·기준표 (게임에 안 들어감) |
+
+- 규칙은 `src/proto/`(지금) · `src/core/`(보류) 에만 쓴다. 화면 코드에서 규칙을 바꾸지 않는다 (테스트·봇이 화면 없이 규칙을 돌리기 때문).
+- 수치(밸런스)는 `src/proto/data.gd`(지금) 한 곳에서만 바꾼다.
+- **그리기 층 (HD-2D)**: 화면은 1280×800 으로 그리고(실행 중에 canvas_items 로 바꿈), 픽셀 그림은 또렷하게, 빛·안개는 부드럽게. 층: `bg` 바닥 → `back` 그림자·뒷빛·안개 → 기본(캐릭터·UI) → `glow` 빛(가산 혼합) → `front` 앞 안개·밤 색감·비네트 (`src/game/glow_layer.gd`, `proto_base.gd` 의 `draw_layer`). 전투가 보일 때 기본층은 화면 전체를 칠하지 않는다 (`draw_screen_bg`).
+- **이펙트 애니메이션**: `assets/sprites/fx/<이름>.png` (정사각형 장면을 가로 한 줄) 이 있으면 `play_fx` 로 재생, 없으면 코드 효과.
+- **억울하지 않은 운** (사용자 요청): 안전 구간은 반드시 보통 이상 · 확률은 화면에 숫자로 · 실패하면 파편/조각 · 3개 모이면 확정 보상. 이 규칙을 깨는 변경은 사용자에게 먼저 묻는다.
+- `work/`, `reports/`, `docs/`, `scripts/`, `perf/`, `art/` 에는 `.gdignore` 가 있어 Godot 가 읽지 않는다.
+
+## 실행 환경
+
+- 이 문서의 `python3` 명령은 Windows에서 `python3` 이 안 되면 `python` 으로 바꿔 실행한다 (같은 것).
+- Godot: `scripts/godot_cmd.py` 가 찾는다 (환경 변수 `GODOT` → PATH 의 `godot` → Windows 기본 위치의 `*_console.exe`). 못 찾으면 환경 변수 `GODOT` 에 실행 파일 경로를 넣는다. Windows는 창 없는 실행을 위해 `_console.exe` 를 쓴다.
+- 화면 확인(스크린샷): `godot --path . --script res://tests/screens_proto.gd -- <저장 폴더>` (지난 시험판은 `screens.gd`) (화면이 있는 환경에서. 서버에서는 Xvfb 필요). 화면을 바꾸면 스크린샷을 직접 열어 확인한다.
+- Codex는 `codex exec` (Codex CLI)로 부른다. git 저장소 폴더 안에서만 실행한다.
+  쓰기 작업은 `--sandbox workspace-write`, 읽기만 하면 `--sandbox read-only` (Codex CLI 0.172 기준. `--full-auto` 는 없음).
+
+## 자동 테스트
+
+| 단계 | 뜻 | 위치 |
+|---|---|---|
+| P0 | 깨지면 게임이 안 되는 것 (시작·이동·공격·죽음→메아리·같은 시드 같은 결과) | `tests/test_p0.gd` |
+| P1 | 게임 전반. 가마의 병사(가마 확률·파편·합동 기술·뽑기·챕터·스킬·진영·상점·균형) `tests/test_proto.gd` `tests/test_kiln_run.gd` + AFTERSELF `tests/test_p1.gd` | `tests/test_proto.gd`, `tests/test_kiln_run.gd`, `tests/test_p1.gd` |
+| boss | 어제의 나가 습관·빌드를 따라 하는지 + 분석표를 읽는 봇(`reader`)이 여러 어제의 나와 싸움 → 깼는지·걸린 시간·잃은 체력 | `tests/test_boss.gd` → `reports/boss/` |
+
+```bash
+python3 scripts/test.py              # 바뀐 파일에 맞는 단계만
+python3 scripts/test.py --dry-run    # 무엇을 돌릴지만
+python3 scripts/test.py --stage all  # 전부
+```
+
+- 파일 → 단계 연결은 `test_map.json`. 새 폴더·파일을 만들면 여기에 규칙을 추가한다.
+- 게임 규칙(`src/core/*.gd`)을 고치면 boss 단계가 같이 돈다: Claude가 고친 직후(`.claude/hooks/after_edit.py`) + 커밋 전(`.githooks/pre-commit`).
+- 테스트 함수는 `test_` 로 시작하고, 끝까지 가면 `return true`. 확인은 `check(조건, "설명")`.
+- 봇과 어제의 나는 같은 두뇌(`echo.gd` 의 `Brain`)를 쓰고, 플레이어 조작(이동·조준·공격·구르기)만 낸다. 게임 내부 값을 직접 바꾸지 않는다.
+- 테스트를 통과시키려고 테스트나 봇 기준을 느슨하게 고치지 않는다. 고쳐야 하면 이유를 사용자에게 먼저 말한다.
+
+## 성능 검사
+
+조건(적 120마리 + 어제의 나, 시드 42, 600프레임, 고정 입력)은 `tests/bench.gd` 맨 위 상수로 고정한다. 화면 그리기는 빼고 규칙 계산만 잰다.
+
+1. `python3 perf/bench.py profile` — 함수(시스템)별 프레임 시간, 병목 찾기
+2. 고치기 전: `python3 perf/bench.py baseline` — 결과 지문 저장
+3. 고친 뒤: `python3 perf/bench.py compare` — 바꾸기 전과 결과가 같은지 (회귀 테스트). 다르면 성능 개선으로 인정하지 않는다.
+4. `python3 perf/bench.py fps --note "무엇을 바꿨나"` — FPS 평균·1% 저점을 같은 조건에서 재서 `perf/records.csv` 에 날짜와 함께 남긴다. 고치기 전·후 둘 다 잰다.
+
+- 결과가 일부러 달라져야 하는 변경(게임 규칙 변경)이면 사용자에게 말하고 baseline 을 새로 저장한 이유를 NOTES.md 에 적는다.
+
+## 그림 검사
+
+- Codex가 그림을 넣으면: `python3 scripts/check_sprites.py [--group 이름] [--sheet 비교시트.png]` — 크기·투명 배경·색 수(24개 이하)·흐린 가장자리
+- 그다음 스크린샷으로 게임 화면에서 직접 본다. 그림체 판단은 사용자 몫.
+
+## 그림 루프
+
+→ `.claude/skills/art-loop/SKILL.md`, 도구 `scripts/art_loop.py`, 기본값 `art/loop_config.json`
+
+- 회차마다 `work/art-<작업>/round_NN/` 스냅샷
+- 셀 수 있는 것(잡티, 끊긴 선)은 스크립트로 잰다.
+- "AI 티"와 "우리 그림체와 어울리는지"는 처음 보는 검토자 2명이 `art/rubric.md` 와 `art/references/` 만 보고 채점 → 평균
+- 회차 상한(기본 6), 2회 연속 점수가 안 오르면 멈추고 사용자에게 비교 시트를 보여 준다.
+
+## 커밋
+
+- 커밋 전에 `python3 scripts/test.py` 가 통과해야 한다 (pre-commit 훅이 자동으로 돌림).
+- 처음 받은 저장소라면 `git config core.hooksPath .githooks` 를 한 번 실행한다.
+- 커밋 메시지에 무엇을 왜 바꿨는지, 돌린 검사와 결과를 적는다.
+# 사용자가 직접 고친 파일 / 덮어쓰면 안 되는 파일 (한 줄에 하나, glob 가능)
+# Claude·Codex는 여기 적힌 파일을 덮어쓰지 않는다. 고쳐야 하면 바꿀 내용을 제안만 한다.
+art/references/*
+art/rubric.md
+# 모션·외형·궁극기·소리·닉네임 회차 (2026-12-01)
+
+시작 때 git status --porcelain: (비어 있음, 1451bab 위)
+
+사용자 말 그대로:
+1. "병사랑 도깨비들이 그림그려진 상태 그대로 왔다갔다 움직임으로 걸어오는 걸 표현해뒀더라고. 그렇게 하면 안 되. 확실하게 걷는 모션이 등장하도록 걷는 모션들을 확실하게 만들어서 넣어줘."
+2. "병사들이 정확히 어떻게 생긴건지 구분이 잘 안 간다고 해. ... 어떤 병사인지, 어떤 유닛인지 이름듣고 볼 때 확실히 맞네 생각이 들정도로 디자인해줘. 전부다 그렇게 적용해야 할 것 같아."
+3. "별이 오를때마다 외형도 같이 변해야 해. 그래서 별 1개부터 별 5개까지 전부 외형이 다르도록 디자인해줘."
+4. "합동 공격을 보니까 전부다 똑같은 모습으로 공격하더라. ... 스킬 이펙트나 모션이 완전 새롭고 진짜 궁극기 쓰는 듯한 쾌감이 들어야 한다고."
+5. "가마에서 흙 굽고 나올 때 희귀 이상은 전부다 3번 클릭하고 병사들이 두둥하고 나올 수 있도록 ... 흙이 갈라질때 그냥 선만 보이던데, 진짜 흙이 갈라지듯 보이도록"
+6. "병사들의 스킬이 한 눈에 안 들어오는 것 같아. ... 별 등급에 따라서 ... 스킬이 더 강해진 느낌이 들도록 이펙트를 전체 수정해줘. 잘 디자인하고 좋은 에셋으로 만들어줘."
+7. "챕터마다 노래가 달라야 해. 스킬이나 공격이 적중할 때 소리도 있어야 하고 달라야 해."
+8. "도깨비가 공격맞으면 맞는 이펙트도 없이 그냥 없어지는데, 맞은 효과 이펙트가 보이도록 수정해줘."
+9. "게임 시작할 때 닉네임을 만드는게 들어가면 좋겠어. 그래서 마치 군주 같은 개념으로 왼쪽 위에 프로필처럼 보이도록"
+
+정한 것:
+- 그림(1·2·3·4·6의 그림 부분)은 Codex 지시서 12~16 (AGENTS.md: 그림은 Codex). 그리는 방법은 handoff-01 에서 사용자가 정한 "이미지 생성 후 코드로 다듬기"
+- 시트 규격(sheet-spec.md): 한 줄 12칸 = 서 있기 2 · 걷기 6 · 공격 3 · 맞음 1. 병사 64×64, 큰 적 96×96
+- 병사 유약 부분은 자홍(마젠타) 열쇠색으로 칠하고 게임이 청자·진사·흑유로 바꿔 칠한다 → 병사 17종 × 별 5 = 85장 (유약별 3배를 그리지 않아도 됨)
+- 그림이 오기 전에도 게임이 시트를 읽을 준비를 해 둔다 (없으면 지금 그림)
+- 코드로 바로: 5(희귀 이상 3번 두드림·흙 갈라짐), 7(챕터별 음악·맞는 소리), 8(맞는 이펙트), 9(닉네임·군주 프로필), 4·6 의 연출(합동 기술마다 다른 궁극기 연출, 별에 따라 커지는 스킬 연출)
+
+## 이번에 코드로 한 것 (Claude)
+- 시트 읽기: proto_base `unit_sheet` · `enemy_sheet` · `glazed_sheet`(자홍 → 청자·진사·흑유) · `sheet_frame`(맞음>공격>걷기>서 있기) · `draw_sheet_frame`
+  → 시트가 있으면 몸을 통통 튀기지 않고 그림 칸이 걷는다. 없으면 지금 그림. 임시 시험 시트로 확인한 뒤 지웠다
+- 맞는 이펙트: 공격 종류마다(칼자국·꽂힘·충격 고리·불·물·흙) + 쓰러질 때 하얀 번쩍·먹물 조각·넋 (battle.gd hit 사건에 src_kind·tag·star·kill)
+- 스킬: 별마다 이름 글씨 색·크기, 고리 수, ★3 빛기둥, ★4 번쩍·흔들림, ★5 금빛 햇살 + 금 고리
+- 합동 궁극기 8종 연출이 다 다르다: 해일(물마루)·화염 폭풍(불기둥 회오리)·대지 가르기(갈라진 금 + 바위 가시)·진군의 함성(충격 고리 + 창 그림자)·철벽진(빛 돔)·큰 굿판(오방색 천 + 등불)·명궁 일제 사격(화살비)·사신 강림(네 신수 그림자) + 조합마다 다른 소리
+- 가마: 희귀 이상 모두 3번 두드림. 금은 흙덩이 안에서만 갈라지고 틈·밝은 단면·새는 빛, 두드릴 때마다 부스러기. 3번째에 흙 그림이 조각조각 깨져 날아가며 "두둥"
+- 소리: 챕터마다 전투 음악·보스 음악 (battle_1~5, boss_1~5), 맞는 소리 6종·스킬 적중 3종(+★4 이상 웅장), 합동 기술 8종, 흙 갈라짐 3단, 두둥
+- 군주: 처음 '게임 시작' 때 이름 짓기(2~8자, 주사위 이름), 처음 화면 왼쪽 위 프로필(도장·이름·칭호·다음 칭호까지), 로비 왼쪽 위 도장+이름, 랭킹 기록에 이름, 환경설정에서 이름 바꾸기
+  칭호: 넘긴 밤 합으로 마을 촌장 → 고을 수령(6) → 성주(18) → 영주(36) → 대군주(60)
+
+## 13번 확인 뒤 (2026-12-01)
+- 사용자: "A로 해주고 13번 지시서 수정본 바로 작성해줘."
+  → 12번(도깨비 12종) main 에 넣음. 13번은 handoff-13b 로 고치기: 창병·기마병 ★1 유약 25%↑, ★5 여섯 장 유약 30%↑ · 금 12%↓
+  → 이 규칙을 sheet-spec.md 와 handoff-14·15 에도 넣음
+- 미리보기 GIF(preview-12, 18MB)는 codex-check 에만 두고 main 에는 넣지 않음 (저장소 무게)
+
+## 14번 두 판 (2026-11-29, 사용자 PC)
+- 사정: 처음 돌린 14번(옛 지시서)을 멈췄는데 Codex 가 멈추지 않고 끝까지 돌아 25장을 디스크에 남김(A). 새 지시서로 다시 돌린 14번은 덮어쓰지 않고 후보 GIF 25개만 남김(B, preview-14/candidate-*.gif, 4배)
+- 잰 값(사용자가 준 HSV 방법): A 는 화차 ★1 유약 19% · ★5 22% 로 규칙 밖, 나머지 통과. B 는 전부 통과 (Codex 보고)
+- 사용자: "B candidates (Recommended)" — B 후보로 바꾸기
+  → Codex 가 후보 GIF 를 64×64 시트로 되돌려 디스크 25장을 바꿈. A 는 스크래치패드 run14-A/ 에 보관
+
+## 13·13b·14 main 에 넣기 (Claude 다시 확인, 2026-12-01)
+- 11종 × 별 5 = 55장: 768×64·12칸·발 4px·반투명 0. ★1 유약 최저 28.2%(창병), ★5 유약 최저 31.1%(쌍검), ★5 금 최고 9.9%(투석병) → 규칙 통과
+- 게임 화면(codex-check 스크린샷 59장)에서 대기실·전투에 유약 3색으로 나옴, 오류 없음
+- 남은 작은 것: 화차 미는 병사가 1~2px 떠 있음(게임 크기에서는 거의 안 보임) — 나중에 몰아서 고칠지 사용자 판단
+- ★4 의 구리 테가 금색 범위로 6~9% 잡힘 → sheet-spec 대로 '★4 구리 테'라 문제 아님
+
+## 15 main 에 넣기 (Claude 다시 확인, 2026-12-01)
+- 6종 × 별 5 = 30장: 768×64·12칸·발 4px·반투명 0. ★1 유약 최저 30.4%(처용), ★5 유약 최저 35.1%(백호), ★5 금 최고 6.9%(백호)
+- 해치 ★2 유약 24%(규칙 없음, 곱슬 갈기가 몸을 덮어서 — 그림으로는 어색하지 않음), 주작 주황 깃 끝은 불꽃 색
+- 이로써 병사 17종 모두 움직임 시트 (85장)
+
+## 16 확인 (2026-12-01, Claude)
+- 궁극기 8 · 맞는 이펙트 6 · 별 기운 3 = 17장: 크기·칸·투명 배경 규격대로, 조합마다 다른 모양 → main 에 넣음
+- 게임에서 가산 혼합으로 그리니 테두리 있는 픽셀 그림이 하얗게 뭉개짐 → 이 그림들은 보통 섞기로 바꿈 (proto_base hit_impact · _ult_spawn · star_aura). ★3~5 병사 발밑 별 기운 추가
+- 합동 컷신 8장은 사람 얼굴 + 세밀한 만화 그림체(색 64)라 '도자기 인형'·지시서 09 그림체와 다름 → main 에 넣지 않고 handoff-16b 로 다시 (구도는 살리고 그림체·얼굴만)
+
+## 컷신 (2026-12-01)
+- 사용자: "사람 컷신이 들어가니까 더 좋네. 나머지 합동 공격도 이런 디자인으로 해주고, 병사들마다 합동공격 디자인이나 병사 조합도 다르니까, 거기에 맞춰서 정해진 유닛들이 나타나도록 컷신을 수정해줘."
+  → 16번 사람 얼굴 컷신 8장 main 에 넣음 (handoff-16b 는 취소·삭제)
+  → 8장 모두 그 조합의 병사가 그려져 있음 확인. 사신 강림만 신수 넷이 늘 나와서 → 실제 싸운 신수 2~3마리만 나란히 (handoff-17: 신수 한 마리씩 4장, 코드 준비 끝)
+  → 컷신 아래 글씨: "창병 · 방패병 · 궁수 합동 기술" 처럼 실제로 쓴 병사 이름
+?? work/2026-12-01-모션외형/preview-16b/sources/
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Command node,magick -ErrorAction SilentlyContinue | Select-Object Name,Source; Get-ChildItem 'assets/sprites/fx/cutin_guardian_*.png'; Get-Item 'work/2026-12-01-모션외형/sheet-17.png','work/2026-12-01-모션외형/handoff-17.report.md' -ErrorAction SilentlyContinue" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ exited 1 in 2094ms:
+
+Name     Source                          
+----     ------                          
+node.exe C:\Program Files\nodejs\node.exe
+
+
+
+codex
+기준 컷신은 굵은 먹선과 제한된 색을 쓰는 목판화풍입니다. 네 신수도 이 표현을 따르고, 3마리 조합에서 잘리는 양옆을 고려해 머리와 몸통을 중앙에 모으겠습니다.
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+네 장의 원본이 생성됐습니다. 이제 280×220으로 줄이고 기준 컷신의 팔레트에 맞춰 정리한 뒤, 중앙 186px만 남겨도 각 신수를 알아볼 수 있는지 확인하겠습니다.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing; $b=[Drawing.Bitmap]::FromFile((Join-Path $pwd '"'assets/sprites/fx/cutin_guardians.png')); "'$c=[Collections.Generic.HashSet[int]]::new(); for($y=0;$y -lt $b.Height;$y++){for($x=0;$x -lt $b.Width;$x++){[void]$c.Add($b.GetPixel($x,$y).ToArgb())}}; [pscustomobject]@{Width=$b.Width;Height=$b.Height;Colors=$c.Count}; $b.Dispose()' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 508ms:
+
+Width Height Colors
+----- ------ ------
+  560    220     64
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Add-Type -AssemblyName System.Drawing
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+public class Cutin17 {
+ public static Color[] Palette(string path) {
+  var set=new HashSet<int>(); var list=new List<Color>();
+  using(var b=new Bitmap(path)) for(int y=0;y<b.Height;y++) for(int x=0;x<b.Width;x++) {
+   var c=b.GetPixel(x,y); if(set.Add(c.ToArgb())) list.Add(c);
+  }
+  return list.ToArray();
+ }
+ public static void Make(string source,string dest,Color[] palette) {
+  using(var src=new Bitmap(source))
+  using(var small=new Bitmap(280,220,PixelFormat.Format24bppRgb)) {
+   using(var g=Graphics.FromImage(small)) {
+    g.Clear(Color.FromArgb(24,29,34));
+    g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+    g.PixelOffsetMode=PixelOffsetMode.HighQuality;
+    using(var ia=new ImageAttributes()) {
+     ia.SetWrapMode(WrapMode.TileFlipXY);
+     g.DrawImage(src,new Rectangle(0,0,280,220),0,0,src.Width,src.Height,GraphicsUnit.Pixel,ia);
+    }
+   }
+   for(int y=0;y<220;y++) for(int x=0;x<280;x++) {
+    Color c=small.GetPixel(x,y); double best=double.MaxValue; Color chosen=palette[0];
+    foreach(var p in palette) {
+     int dr=c.R-p.R,dg=c.G-p.G,db=c.B-p.B;
+     double d=2*dr*dr+4*dg*dg+3*db*db;
+     if(d<best){best=d;chosen=p;}
+    }
+    small.SetPixel(x,y,Color.FromArgb(chosen.R,chosen.G,chosen.B));
+   }
+   small.Save(dest,ImageFormat.Png);
+  }
+ }
+}
+'@
+"'$pal=[Cutin17]::Palette((Join-Path $pwd '"'assets/sprites/fx/cutin_guardians.png'))
+[Cutin17]::Make('C:\\Users\\pc\\.codex\\generated_images\\01a22773-c39d-7371-b665-17981f648546\\exec-22f0a83a-a694-487e-9812-c8126efaf9cb.png', (Join-Path "'$pwd '"'assets/sprites/fx/cutin_guardian_dragon.png'), "'$pal)
+[Cutin17]::Make('"'C:\\Users\\pc\\.codex\\generated_images\\01a22773-c39d-7371-b665-17981f648546\\exec-8610c68d-12b5-411a-adc7-64af00826df6.png', (Join-Path "'$pwd '"'assets/sprites/fx/cutin_guardian_baekho.png'), "'$pal)
+[Cutin17]::Make('"'C:\\Users\\pc\\.codex\\generated_images\\01a22773-c39d-7371-b665-17981f648546\\exec-b1b662ef-a54b-4ae4-81d4-9b0866f76fe2.png', (Join-Path "'$pwd '"'assets/sprites/fx/cutin_guardian_jujak.png'), "'$pal)
+[Cutin17]::Make('"'C:\\Users\\pc\\.codex\\generated_images\\01a22773-c39d-7371-b665-17981f648546\\exec-b8d6f4b5-656f-4dbd-ad3a-ba99973c2310.png', (Join-Path "'$pwd '"'assets/sprites/fx/cutin_guardian_hyeonmu.png'), "'$pal)
+$canvas=[Drawing.Bitmap]::new(600,814)
+$g=[Drawing.Graphics]::FromImage($canvas)
+$g.Clear([Drawing.Color]::FromArgb(14,19,26))
+$font=[Drawing.Font]::new('"'Malgun Gothic',11)
+"'$brush=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(229,219,198))
+$g.DrawString('"'17 | 사신 강림 · 개별 컷신 조합', "'$font,$brush,20,12)
+$g.DrawString('"'청룡 + 백호  |  280 × 220 각각', "'$font,$brush,20,43)
+$g.DrawString('"'주작 + 현무  |  280 × 220 각각', "'$font,$brush,20,296)
+$g.DrawString('"'청룡 + 주작 + 현무  |  중앙 186px 크롭', "'$font,$brush,20,549)
+$imgs=@{}
+foreach($name in @('"'dragon','baekho','jujak','hyeonmu')) {"'$imgs[$name]=[Drawing.Bitmap]::FromFile((Join-Path $pwd "assets/sprites/fx/cutin_guardian_$name.png"))}
+$g.DrawImageUnscaled($imgs.dragon,20,70)
+$g.DrawImageUnscaled($imgs.baekho,300,70)
+$g.DrawImageUnscaled($imgs.jujak,20,323)
+$g.DrawImageUnscaled($imgs.hyeonmu,300,323)
+$g.DrawImage($imgs.dragon,[Drawing.Rectangle]::new(21,576,186,220),[Drawing.Rectangle]::new(47,0,186,220),[Drawing.GraphicsUnit]::Pixel)
+$g.DrawImage($imgs.jujak,[Drawing.Rectangle]::new(207,576,186,220),[Drawing.Rectangle]::new(47,0,186,220),[Drawing.GraphicsUnit]::Pixel)
+$g.DrawImage($imgs.hyeonmu,[Drawing.Rectangle]::new(393,576,186,220),[Drawing.Rectangle]::new(47,0,186,220),[Drawing.GraphicsUnit]::Pixel)
+$g.Dispose(); $font.Dispose(); $brush.Dispose()
+$canvas.Save((Join-Path $pwd '"'work/2026-12-01-모션외형/sheet-17.png'),[Drawing.Imaging.ImageFormat]::Png)
+"'$canvas.Dispose()
+foreach($name in $imgs.Keys){$im=$imgs[$name]; $cs=[Collections.Generic.HashSet[int]]::new(); $alpha=0; for($y=0;$y -lt $im.Height;$y++){for($x=0;$x -lt $im.Width;$x++){$p=$im.GetPixel($x,$y);[void]$cs.Add($p.ToArgb());if($p.A -ne 255){$alpha++}}}; [pscustomobject]@{Name=$name;Width=$im.Width;Height=$im.Height;Colors=$cs.Count;NonOpaque=$alpha};$im.Dispose()}
+' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 2774ms:
+
+
+Name      : baekho
+Width     : 280
+Height    : 220
+Colors    : 43
+NonOpaque : 0
+
+Name      : hyeonmu
+Width     : 280
+Height    : 220
+Colors    : 42
+NonOpaque : 0
+
+Name      : dragon
+Width     : 280
+Height    : 220
+Colors    : 41
+NonOpaque : 0
+
+Name      : jujak
+Width     : 280
+Height    : 220
+Colors    : 55
+NonOpaque : 0
+
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git -c core.quotePath=false status --porcelain; git diff --name-only; rg -n 'cutin_guardian_|186|draw_texture_rect_region' src/game/proto_base.gd src/game/kiln_scene.gd" in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 212ms:
+?? assets/sprites/fx/cutin_guardian_baekho.png
+?? assets/sprites/fx/cutin_guardian_dragon.png
+?? assets/sprites/fx/cutin_guardian_hyeonmu.png
+?? assets/sprites/fx/cutin_guardian_jujak.png
+?? work/2026-12-01-모션외형/preview-16b/sources/
+?? work/2026-12-01-모션외형/sheet-17.png
+src/game/kiln_scene.gd:1066:const CLAY_C := Vector2(320, 186)    # 큰 흙덩이(×5) 가운데
+src/game/kiln_scene.gd:2091:		draw_texture_rect_region(fxt, ib.grow(-1), Rect2(fr * fh, 0, fh, fh), C[element].lightened(0.3) if element != "" else Color.WHITE)
+src/game/kiln_scene.gd:3351:			draw_texture_rect_region(fxt, ib.grow(-1), Rect2(clampi(int(n * 0.45), 0, n - 1) * fh, 0, fh, fh), C[e].lightened(0.3))
+src/game/proto_base.gd:126:		ci.draw_texture_rect_region(tx, dst, Rect2(f * fs, 0, fs, fs))
+src/game/proto_base.gd:1515:	draw_texture_rect_region(tx, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), src, tint)
+src/game/proto_base.gd:1529:	draw_texture_rect_region(tx, Rect2(p + Vector2(-sz.x / 2.0, SHEET_FOOT - sz.y * 0.78), sz), Rect2(f * fs, 0, fs, fs), Color(1, 1, 1, 0.9))
+src/game/proto_base.gd:1704:		draw_texture_rect_region(gtx, Rect2(pos + Vector2(-sz.x / 2.0, SHEET_FOOT * k - sz.y), sz), Rect2(0, 0, fs, fs), Color(2.5, 2.5, 2.5) if flash_white else tier_tint(tier))
+src/game/proto_base.gd:1786:		# 사신 강림: 실제로 싸운 신수만 — 신수 한 마리씩 그린 반쪽 컷신을 나란히 (fx/cutin_guardian_<신수>.png)
+src/game/proto_base.gd:1798:			ci.draw_texture_rect_region(ptx, Rect2(-full.x / 2.0 + i * pw, -full.y / 2.0, pw, full.y), src, Color(1, 1, 1, a))
+src/game/proto_base.gd:1833:			ci.draw_texture_rect_region(tx, Rect2(Vector2(-tsz.x * 3.0, -110), Vector2(tsz.x * 6.0, 22 * 6.0)), crop, Color(1.15, 1.15, 1.15, a))
+src/game/proto_base.gd:1864:		var tx := tex("fx/cutin_guardian_" + g)
+
+codex
+4장 모두 280×220, 불투명 배경이며 색 수는 41~55색입니다. 조합 미리보기를 직접 열어 확인했고, 중앙 186px 크롭에서도 머리·몸통과 현무의 뱀·거북이 남습니다. 게임 실행 화면은 확인하지 않았으며, 그림체의 최종 판단은 사용자 몫으로 보고서에 구분해 적겠습니다.
+
+apply patch
+patch: completed
+C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc\work\2026-12-01-모션외형\handoff-17.report.md
+diff --git a/work/2026-12-01-모션외형/handoff-17.report.md b/work/2026-12-01-모션외형/handoff-17.report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7c44247fa943f85d7f880ea24f1b1fe705fc0b7
+--- /dev/null
++++ b/work/2026-12-01-모션외형/handoff-17.report.md
+@@ -0,0 +1,80 @@
++결과: 통과
++
++바뀐 파일:
++- assets/sprites/fx/cutin_guardian_dragon.png
++- assets/sprites/fx/cutin_guardian_baekho.png
++- assets/sprites/fx/cutin_guardian_jujak.png
++- assets/sprites/fx/cutin_guardian_hyeonmu.png
++- work/2026-12-01-모션외형/sheet-17.png
++- work/2026-12-01-모션외형/handoff-17.report.md
++
++직접 확인한 것:
++| 파일 | 크기 | 실제 RGB 색 수 | 불투명하지 않은 픽셀 |
++|---|---|---|---|
++| cutin_guardian_dragon.png | 280×220 | 41 | 0 |
++| cutin_guardian_baekho.png | 280×220 | 43 | 0 |
++| cutin_guardian_jujak.png | 280×220 | 55 | 0 |
++| cutin_guardian_hyeonmu.png | 280×220 | 42 | 0 |
++- 기준 cutin_guardians.png는 560×220, 64색. 최종 4장은 이 기준 그림에서 읽은 64색 팔레트의 부분집합으로 저장했다.
++- 4장 모두 RGB PNG이며 글자·로고·투명 부분 없음.
++- 생성 원본 네 장 및 최종 sheet-17.png를 직접 열어 확인했다.
++- sheet-17.png(600×814)는 청룡+백호, 주작+현무를 각각 280×220 원래 크기로 붙였으며, 세 번째 줄은 청룡+주작+현무 각각 x=47부터 186px를 중앙 크롭하여 558×220으로 붙였다. 크롭 안내는 미리보기 바깥 제목에만 표시했다.
++- 중앙 크롭에서 청룡 머리와 몸통, 주작 머리와 가슴, 현무의 뱀 머리·등딱지·거북 머리가 남아 있음을 확인했다. 세 장 조합에서는 주작 날개 바깥과 청룡의 주변 물결 등 일부가 잘리는 의도된 구성이다.
++- 백호는 흰 털/검은 줄무늬, 포효와 치켜든 앞발을 확인했다.
++- 기준 그림과 기존 추적 파일의 변경 없음(git diff --name-only 결과 비어 있음).
++
++그리는 데 쓴 방법:
++- 내장 image_gen 사용. 각 신수마다 1회씩 총 4회 생성.
++- 매 호출에 assets/sprites/fx/cutin_guardians.png를 그림체 기준으로, 해당 assets/sprites/unit/<신수>_s5.png를 외형 참고로 함께 전달했다. 스프라이트 자홍색은 유약 치환용이므로 실제 색으로 따르지 않도록 명시했다.
++- 생성 후 PowerShell + .NET System.Drawing/C#을 메모리에서 실행하여 280×220 bicubic 축소 후 기준 그림의 64색 중 가중 RGB 거리가 가장 가까운 색으로 매핑했다. 디더링 없이 RGB 불투명 PNG로 저장했다.
++- 저장소 Python 스크립트 실행, 게임 코드 수정, 커밋·푸시 없음.
++
++못 한 것 / 걱정되는 것:
++- 게임을 실행한 렌더·스크린샷, 저장소 검사 스크립트는 실행하지 않았다. 실제 게임의 합성·등장 타이밍 확인은 Claude 후속 확인 대상이다.
++- 기준의 먹선·색감·해칭을 참조했지만 그림체가 '똑같다'는 미술 승인을 대신하지 않는다. 검사는 통과, 재미·미술 판단은 사용자 몫.
++- NOTES.md는 최신 지시서의 허용 범위 밖이므로 수정하지 않고 시작 상태와 작업 메모를 이 보고서에 기록했다.
++
++작업 메모:
++- 지시서 날짜: 2026-12-01 / 실행 환경 날짜: 2026-11-29.
++- 사용자 지시 원문: "이 목록에 없는 파일은 만들거나 고치지 않는다."
++  → 지정된 6개 결과 파일만 저장. 생성 도구 자체의 원본은 기본 저장 위치에 남김.
++- 사용자 목표 원문: "사람 컷신이 들어가니까 더 좋네. 나머지 합동 공격도 이런 디자인으로 해주고, 병사들마다 합동공격 디자인이나 병사 조합도 다르니까, 거기에 맞춰서 정해진 유닛들이 나타나도록 컷신을 수정해줘."
++
++작업 시작 때 git -c core.quotePath=false status --porcelain:
++```text
++?? work/2026-12-01-모션외형/preview-16b/sources/
++```
++위 기존 미추적 디렉터리는 건드리지 않았다.
++
++생성 원본 경로:
++- dragon: C:\Users\pc\.codex\generated_images\01a22773-c39d-7371-b665-17981f648546\exec-22f0a83a-a694-487e-9812-c8126efaf9cb.png
++- baekho: C:\Users\pc\.codex\generated_images\01a22773-c39d-7371-b665-17981f648546\exec-8610c68d-12b5-411a-adc7-64af00826df6.png
++- jujak: C:\Users\pc\.codex\generated_images\01a22773-c39d-7371-b665-17981f648546\exec-b1b662ef-a54b-4ae4-81d4-9b0866f76fe2.png
++- hyeonmu: C:\Users\pc\.codex\generated_images\01a22773-c39d-7371-b665-17981f648546\exec-b8d6f4b5-656f-4dbd-ad3a-ba99973c2310.png
++
++최종 프롬프트 세트(실제 전송문은 공통문 + 해당 Subject):
++```text
++Use case: stylized-concept. Create ONE standalone full-bleed beast cut-in illustration for the game KILNBORN, landscape aspect ratio 280:220. The first reference cutin_guardians.png is the EXACT art direction: match its Japanese/Korean woodblock comic ink drawing, thick dark outlines with fine angular hatching, muted paper-ivory highlights, rough flat ink shapes, dark navy charcoal negative space, restrained palette, crisply drawn scales/fur/feathers. Match the same artist and line-weight after reduction to 280x220. The second reference is unit identity/anatomy only; ignore magenta sprite recolor keys. Do NOT draw cute chibi toys or copy sprite pixel art. Single animal guardian only, no humans, no other guardians. Composition: fill height with a dynamic vertically compact centered beast, keep face and core torso within the central 66 percent of width (x=47..233 at final 280px), head near upper center, torso stacked below; outer sixths only small flowing atmospheric accents, no big edge-cropped objects. All action focus and highlights central. Dark navy atmosphere continues all the way to all four edges, NO frame, NO border, NO lettering, NO logo, NO transparency. Limited flat tones suitable for maximum 64-color quantization, NO gradients, NO photographic or 3D shading, NO smooth digital airbrush.
++```
++
++dragon:
++```text
++Subject: Azure dragon — blue teal scales, long whiskers, branching deer antlers, clawed forelegs; surges forward toward viewer in a compact vertical S coil, elegant long serpentine torso, central snarling head with open mouth. Swirling stylized cream cloud curls and teal waves wrap the body, deep navy outer edges. Use muted blue-green/teal, ivory and charcoal from the dragon in reference, no red explosion.
++```
++
++baekho:
++```text
++Subject: White tiger — ivory white fur with bold black stripes, roaring open mouth, upper central head and broad muscular shoulders, one raised forepaw reaching toward viewer, visible sharp claws. Dynamic compact upright pounce with body below head. Stylized ivory and slate wind curls around the tiger on dark navy; small inward gusts, no giant side explosion. Match ivory and warm grey tiger of reference.
++```
++
++jujak:
++```text
++Subject: Vermilion phoenix — vivid vermilion red firebird with long crest, beaked bird head and central narrow upright body, both wings spread and angled UP within the full canvas rather than horizontally off frame, long layered flame-like tail feather ribbons below. Keep bird head and chest central even when sides are cropped. Scarlet vermilion, burnt orange, small cream highlights, black ink outlines like lower-left phoenix of reference. Dark navy background with flame curls focused around central tail, no other animals.
++```
++
++hyeonmu:
++```text
++Subject: Black tortoise and its entwined snake together constitute ONE guardian: large domed dark green-grey tortoise shell with clear geometric scutes and pale angular maze motifs, tortoise head near lower center facing forward, stout legs. One long olive-grey snake wraps around shell, lifts its neck vertically above center and opens its jaws, with eye and fangs distinct; snake head in upper central region and shell centrally below, two heads clearly readable. Deep navy background, muted olive/grey, ivory accents, teal water curls and low rocks. Match bottom-right tortoise-snake in reference; no dragon horns, no tiger, no phoenix.
++```
++
++
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git -c core.quotePath=false status --porcelain; git diff --name-only' in C:\Users\pc\AppData\Local\Temp\claude\88e192392aed1043\2b06f93e-c052-419e-a008-6039605e33ac\scratchpad\wt-cc
+ succeeded in 174ms:
+?? assets/sprites/fx/cutin_guardian_baekho.png
+?? assets/sprites/fx/cutin_guardian_dragon.png
+?? assets/sprites/fx/cutin_guardian_hyeonmu.png
+?? assets/sprites/fx/cutin_guardian_jujak.png
+?? work/2026-12-01-모션외형/handoff-17.report.md
+?? work/2026-12-01-모션외형/preview-16b/sources/
+?? work/2026-12-01-모션외형/sheet-17.png
+
+codex
+결과: 통과
+
+바뀐 파일: 신수 컷신 4장, [조합 미리보기](work/2026-12-01-모션외형/sheet-17.png), [보고서](work/2026-12-01-모션외형/handoff-17.report.md)
+
+직접 확인한 것: 모두 280×220·41~55색·완전 불투명. 두 장 조합과 중앙 186px 크롭 세 장 조합 확인.
+
+그리는 데 쓴 방법: 기준 그림을 첨부한 이미지 생성 → 코드로 축소·기준 팔레트 적용.
+
+못 한 것 / 걱정되는 것: 게임 실행 확인은 미실시. 검사는 통과, 재미·미술 판단은 사용자 몫.
+tokens used
+63,594
+결과: 통과
+
+바뀐 파일: 신수 컷신 4장, [조합 미리보기](work/2026-12-01-모션외형/sheet-17.png), [보고서](work/2026-12-01-모션외형/handoff-17.report.md)
+
+직접 확인한 것: 모두 280×220·41~55색·완전 불투명. 두 장 조합과 중앙 186px 크롭 세 장 조합 확인.
+
+그리는 데 쓴 방법: 기준 그림을 첨부한 이미지 생성 → 코드로 축소·기준 팔레트 적용.
+
+못 한 것 / 걱정되는 것: 게임 실행 확인은 미실시. 검사는 통과, 재미·미술 판단은 사용자 몫.

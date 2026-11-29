@@ -1,0 +1,341 @@
+﻿ M assets/audio/music/battle.ogg.import
+ M assets/audio/music/battle_1.ogg.import
+ M assets/audio/music/battle_2.ogg.import
+ M assets/audio/music/battle_3.ogg.import
+ M assets/audio/music/battle_4.ogg.import
+ M assets/audio/music/battle_5.ogg.import
+ M assets/audio/music/boss.ogg.import
+ M assets/audio/music/boss_1.ogg.import
+ M assets/audio/music/boss_2.ogg.import
+ M assets/audio/music/boss_3.ogg.import
+ M assets/audio/music/boss_4.ogg.import
+ M assets/audio/music/boss_5.ogg.import
+ M assets/audio/music/lobby.ogg.import
+ M assets/audio/sfx/arrow.ogg.import
+ M assets/audio/sfx/boss_appear.ogg.import
+ M assets/audio/sfx/boss_rain.ogg.import
+ M assets/audio/sfx/boss_roar.ogg.import
+ M assets/audio/sfx/boss_slam.ogg.import
+ M assets/audio/sfx/boss_warn.ogg.import
+ M assets/audio/sfx/card_pick.ogg.import
+ M assets/audio/sfx/chapter_clear.ogg.import
+ M assets/audio/sfx/clay.ogg.import
+ M assets/audio/sfx/clay_crack_1.ogg.import
+ M assets/audio/sfx/clay_crack_2.ogg.import
+ M assets/audio/sfx/clay_crack_3.ogg.import
+ M assets/audio/sfx/click.ogg.import
+ M assets/audio/sfx/coin.ogg.import
+ M assets/audio/sfx/combo.ogg.import
+ M assets/audio/sfx/combo_blaze.ogg.import
+ M assets/audio/sfx/combo_fortress.ogg.import
+ M assets/audio/sfx/combo_guardians.ogg.import
+ M assets/audio/sfx/combo_march.ogg.import
+ M assets/audio/sfx/combo_quake.ogg.import
+ M assets/audio/sfx/combo_rite.ogg.import
+ M assets/audio/sfx/combo_tide.ogg.import
+ M assets/audio/sfx/combo_volley.ogg.import
+ M assets/audio/sfx/confirm.ogg.import
+ M assets/audio/sfx/crack.ogg.import
+ M assets/audio/sfx/crackle.ogg.import
+ M assets/audio/sfx/deny.ogg.import
+ M assets/audio/sfx/die.ogg.import
+ M assets/audio/sfx/die_big.ogg.import
+ M assets/audio/sfx/draft.ogg.import
+ M assets/audio/sfx/equip.ogg.import
+ M assets/audio/sfx/fire.ogg.import
+ M assets/audio/sfx/heal.ogg.import
+ M assets/audio/sfx/hit.ogg.import
+ M assets/audio/sfx/hit_arrow.ogg.import
+ M assets/audio/sfx/hit_big.ogg.import
+ M assets/audio/sfx/hit_blade.ogg.import
+ M assets/audio/sfx/hit_blunt.ogg.import
+ M assets/audio/sfx/hit_earth.ogg.import
+ M assets/audio/sfx/hit_fire.ogg.import
+ M assets/audio/sfx/hit_water.ogg.import
+ M assets/audio/sfx/hurt.ogg.import
+ M assets/audio/sfx/kiln_load.ogg.import
+ M assets/audio/sfx/lose.ogg.import
+ M assets/audio/sfx/pause.ogg.import
+ M assets/audio/sfx/reinforce.ogg.import
+ M assets/audio/sfx/reveal_boom.ogg.import
+ M assets/audio/sfx/reveal_common.ogg.import
+ M assets/audio/sfx/reveal_hero.ogg.import
+ M assets/audio/sfx/reveal_legend.ogg.import
+ M assets/audio/sfx/reveal_mythic.ogg.import
+ M assets/audio/sfx/reveal_rare.ogg.import
+ M assets/audio/sfx/reveal_uncommon.ogg.import
+ M assets/audio/sfx/skill.ogg.import
+ M assets/audio/sfx/skill_earth.ogg.import
+ M assets/audio/sfx/skill_fire.ogg.import
+ M assets/audio/sfx/skill_hit_earth.ogg.import
+ M assets/audio/sfx/skill_hit_fire.ogg.import
+ M assets/audio/sfx/skill_hit_star5.ogg.import
+ M assets/audio/sfx/skill_hit_water.ogg.import
+ M assets/audio/sfx/skill_water.ogg.import
+ M assets/audio/sfx/star_up.ogg.import
+ M assets/audio/sfx/summon.ogg.import
+ M assets/audio/sfx/win.ogg.import
+ M assets/fonts/DoHyeon-Regular.ttf.import
+ M assets/fonts/Pretendard-Bold.otf.import
+ M assets/fonts/Pretendard-Medium.otf.import
+ M assets/sprites/enemy/armored.png.import
+ M assets/sprites/enemy/armored_sheet.png.import
+ M assets/sprites/enemy/brute.png.import
+ M assets/sprites/enemy/brute_sheet.png.import
+ M assets/sprites/enemy/chief.png.import
+ M assets/sprites/enemy/chief_sheet.png.import
+ M assets/sprites/enemy/fox.png.import
+ M assets/sprites/enemy/fox_sheet.png.import
+ M assets/sprites/enemy/ghost.png.import
+ M assets/sprites/enemy/ghost_sheet.png.import
+ M assets/sprites/enemy/giant.png.import
+ M assets/sprites/enemy/giant_sheet.png.import
+ M assets/sprites/enemy/goblin.png.import
+ M assets/sprites/enemy/goblin_sheet.png.import
+ M assets/sprites/enemy/gumiho.png.import
+ M assets/sprites/enemy/gumiho_sheet.png.import
+ M assets/sprites/enemy/imp.png.import
+ M assets/sprites/enemy/imp_sheet.png.import
+ M assets/sprites/enemy/imugi.png.import
+ M assets/sprites/enemy/imugi_sheet.png.import
+ M assets/sprites/enemy/king.png.import
+ M assets/sprites/enemy/king_sheet.png.import
+ M assets/sprites/enemy/reaper.png.import
+ M assets/sprites/enemy/reaper_sheet.png.import
+ M assets/sprites/field/battlefield.png.import
+ M assets/sprites/field/grass_a.png.import
+ M assets/sprites/field/grass_b.png.import
+ M assets/sprites/field/house.png.import
+ M assets/sprites/field/house_broken.png.import
+ M assets/sprites/fx/cutin_earth.png.import
+ M assets/sprites/fx/cutin_fire.png.import
+ M assets/sprites/fx/cutin_water.png.import
+ M assets/sprites/fx/death_poof.png.import
+ M assets/sprites/fx/dust.png.import
+ M assets/sprites/fx/earth_crack.png.import
+ M assets/sprites/fx/fire_burst.png.import
+ M assets/sprites/fx/fire_wall.png.import
+ M assets/sprites/fx/hit_spark.png.import
+ M assets/sprites/fx/legend_aura.png.import
+ M assets/sprites/fx/skill_archer.png.import
+ M assets/sprites/fx/skill_axe.png.import
+ M assets/sprites/fx/skill_baekho.png.import
+ M assets/sprites/fx/skill_cannon.png.import
+ M assets/sprites/fx/skill_cavalry.png.import
+ M assets/sprites/fx/skill_cheoyong.png.import
+ M assets/sprites/fx/skill_dragon.png.import
+ M assets/sprites/fx/skill_general.png.import
+ M assets/sprites/fx/skill_haetae.png.import
+ M assets/sprites/fx/skill_healer.png.import
+ M assets/sprites/fx/skill_hyeonmu.png.import
+ M assets/sprites/fx/skill_jujak.png.import
+ M assets/sprites/fx/skill_shield.png.import
+ M assets/sprites/fx/skill_slinger.png.import
+ M assets/sprites/fx/skill_sniper.png.import
+ M assets/sprites/fx/skill_spear.png.import
+ M assets/sprites/fx/skill_twin.png.import
+ M assets/sprites/fx/slash.png.import
+ M assets/sprites/fx/splash.png.import
+ M assets/sprites/fx/water_wave.png.import
+ M assets/sprites/kiln/kiln_body.png.import
+ M assets/sprites/kiln/soldier_archer_earth.png.import
+ M assets/sprites/kiln/soldier_archer_fire.png.import
+ M assets/sprites/kiln/soldier_archer_water.png.import
+ M assets/sprites/kiln/soldier_axe_earth.png.import
+ M assets/sprites/kiln/soldier_axe_fire.png.import
+ M assets/sprites/kiln/soldier_axe_water.png.import
+ M assets/sprites/kiln/soldier_baekho_earth.png.import
+ M assets/sprites/kiln/soldier_baekho_fire.png.import
+ M assets/sprites/kiln/soldier_baekho_water.png.import
+ M assets/sprites/kiln/soldier_bulgasari_earth.png.import
+ M assets/sprites/kiln/soldier_bulgasari_fire.png.import
+ M assets/sprites/kiln/soldier_bulgasari_water.png.import
+ M assets/sprites/kiln/soldier_cannon_earth.png.import
+ M assets/sprites/kiln/soldier_cannon_fire.png.import
+ M assets/sprites/kiln/soldier_cannon_water.png.import
+ M assets/sprites/kiln/soldier_cavalry_earth.png.import
+ M assets/sprites/kiln/soldier_cavalry_fire.png.import
+ M assets/sprites/kiln/soldier_cavalry_water.png.import
+ M assets/sprites/kiln/soldier_cheoyong_earth.png.import
+ M assets/sprites/kiln/soldier_cheoyong_fire.png.import
+ M assets/sprites/kiln/soldier_cheoyong_water.png.import
+ M assets/sprites/kiln/soldier_dragon_earth.png.import
+ M assets/sprites/kiln/soldier_dragon_fire.png.import
+ M assets/sprites/kiln/soldier_dragon_water.png.import
+ M assets/sprites/kiln/soldier_general_earth.png.import
+ M assets/sprites/kiln/soldier_general_fire.png.import
+ M assets/sprites/kiln/soldier_general_water.png.import
+ M assets/sprites/kiln/soldier_haetae_earth.png.import
+ M assets/sprites/kiln/soldier_haetae_fire.png.import
+ M assets/sprites/kiln/soldier_haetae_water.png.import
+ M assets/sprites/kiln/soldier_healer_earth.png.import
+ M assets/sprites/kiln/soldier_healer_fire.png.import
+ M assets/sprites/kiln/soldier_healer_water.png.import
+ M assets/sprites/kiln/soldier_hyeonmu_earth.png.import
+ M assets/sprites/kiln/soldier_hyeonmu_fire.png.import
+ M assets/sprites/kiln/soldier_hyeonmu_water.png.import
+ M assets/sprites/kiln/soldier_jujak_earth.png.import
+ M assets/sprites/kiln/soldier_jujak_fire.png.import
+ M assets/sprites/kiln/soldier_jujak_water.png.import
+ M assets/sprites/kiln/soldier_shield_earth.png.import
+ M assets/sprites/kiln/soldier_shield_fire.png.import
+ M assets/sprites/kiln/soldier_shield_water.png.import
+ M assets/sprites/kiln/soldier_slinger_earth.png.import
+ M assets/sprites/kiln/soldier_slinger_fire.png.import
+ M assets/sprites/kiln/soldier_slinger_water.png.import
+ M assets/sprites/kiln/soldier_sniper_earth.png.import
+ M assets/sprites/kiln/soldier_sniper_fire.png.import
+ M assets/sprites/kiln/soldier_sniper_water.png.import
+ M assets/sprites/kiln/soldier_spear_earth.png.import
+ M assets/sprites/kiln/soldier_spear_fire.png.import
+ M assets/sprites/kiln/soldier_spear_water.png.import
+ M assets/sprites/kiln/soldier_twin_earth.png.import
+ M assets/sprites/kiln/soldier_twin_fire.png.import
+ M assets/sprites/kiln/soldier_twin_water.png.import
+ M assets/sprites/ui/button_9.png.import
+ M assets/sprites/ui/button_primary_9.png.import
+ M assets/sprites/ui/card_9.png.import
+ M assets/sprites/ui/chip_9.png.import
+ M assets/sprites/ui/icon_armor.png.import
+ M assets/sprites/ui/icon_bell.png.import
+ M assets/sprites/ui/icon_blade.png.import
+ M assets/sprites/ui/icon_charm.png.import
+ M assets/sprites/ui/icon_clay.png.import
+ M assets/sprites/ui/icon_ember.png.import
+ M assets/sprites/ui/icon_fire.png.import
+ M assets/sprites/ui/icon_gourd.png.import
+ M assets/sprites/ui/icon_pearl.png.import
+ M assets/sprites/ui/icon_scale.png.import
+ M assets/sprites/ui/icon_scroll.png.import
+ M assets/sprites/ui/icon_shard.png.import
+ M assets/sprites/ui/icon_ticket.png.import
+ M assets/sprites/ui/icon_whetstone.png.import
+ M assets/sprites/ui/merchant.png.import
+ M assets/sprites/ui/panel_9.png.import
+ M assets/sprites/ui/panel_corner.png.import
+ M assets/sprites/ui/title_bg.png.import
+ M assets/sprites/ui/title_plate_9.png.import
+ M assets/sprites/unit/archer_s1.png.import
+ M assets/sprites/unit/archer_s2.png.import
+ M assets/sprites/unit/archer_s3.png.import
+ M assets/sprites/unit/archer_s4.png.import
+ M assets/sprites/unit/archer_s5.png.import
+ M assets/sprites/unit/axe_s1.png.import
+ M assets/sprites/unit/axe_s2.png.import
+ M assets/sprites/unit/axe_s3.png.import
+ M assets/sprites/unit/axe_s4.png.import
+ M assets/sprites/unit/axe_s5.png.import
+ M assets/sprites/unit/baekho_s1.png.import
+ M assets/sprites/unit/baekho_s2.png.import
+ M assets/sprites/unit/baekho_s3.png.import
+ M assets/sprites/unit/baekho_s4.png.import
+ M assets/sprites/unit/baekho_s5.png.import
+ M assets/sprites/unit/cannon_s1.png.import
+ M assets/sprites/unit/cannon_s2.png.import
+ M assets/sprites/unit/cannon_s3.png.import
+ M assets/sprites/unit/cannon_s4.png.import
+ M assets/sprites/unit/cannon_s5.png.import
+ M assets/sprites/unit/cavalry_s1.png.import
+ M assets/sprites/unit/cavalry_s2.png.import
+ M assets/sprites/unit/cavalry_s3.png.import
+ M assets/sprites/unit/cavalry_s4.png.import
+ M assets/sprites/unit/cavalry_s5.png.import
+ M assets/sprites/unit/cheoyong_s1.png.import
+ M assets/sprites/unit/cheoyong_s2.png.import
+ M assets/sprites/unit/cheoyong_s3.png.import
+ M assets/sprites/unit/cheoyong_s4.png.import
+ M assets/sprites/unit/cheoyong_s5.png.import
+ M assets/sprites/unit/dragon_s1.png.import
+ M assets/sprites/unit/dragon_s2.png.import
+ M assets/sprites/unit/dragon_s3.png.import
+ M assets/sprites/unit/dragon_s4.png.import
+ M assets/sprites/unit/dragon_s5.png.import
+ M assets/sprites/unit/general_s1.png.import
+ M assets/sprites/unit/general_s2.png.import
+ M assets/sprites/unit/general_s3.png.import
+ M assets/sprites/unit/general_s4.png.import
+ M assets/sprites/unit/general_s5.png.import
+ M assets/sprites/unit/haetae_s1.png.import
+ M assets/sprites/unit/haetae_s2.png.import
+ M assets/sprites/unit/haetae_s3.png.import
+ M assets/sprites/unit/haetae_s4.png.import
+ M assets/sprites/unit/haetae_s5.png.import
+ M assets/sprites/unit/healer_s1.png.import
+ M assets/sprites/unit/healer_s2.png.import
+ M assets/sprites/unit/healer_s3.png.import
+ M assets/sprites/unit/healer_s4.png.import
+ M assets/sprites/unit/healer_s5.png.import
+ M assets/sprites/unit/hyeonmu_s1.png.import
+ M assets/sprites/unit/hyeonmu_s2.png.import
+ M assets/sprites/unit/hyeonmu_s3.png.import
+ M assets/sprites/unit/hyeonmu_s4.png.import
+ M assets/sprites/unit/hyeonmu_s5.png.import
+ M assets/sprites/unit/jujak_s1.png.import
+ M assets/sprites/unit/jujak_s2.png.import
+ M assets/sprites/unit/jujak_s3.png.import
+ M assets/sprites/unit/jujak_s4.png.import
+ M assets/sprites/unit/jujak_s5.png.import
+ M assets/sprites/unit/shield_s1.png.import
+ M assets/sprites/unit/shield_s2.png.import
+ M assets/sprites/unit/shield_s3.png.import
+ M assets/sprites/unit/shield_s4.png.import
+ M assets/sprites/unit/shield_s5.png.import
+ M assets/sprites/unit/slinger_s1.png.import
+ M assets/sprites/unit/slinger_s2.png.import
+ M assets/sprites/unit/slinger_s3.png.import
+ M assets/sprites/unit/slinger_s4.png.import
+ M assets/sprites/unit/slinger_s5.png.import
+ M assets/sprites/unit/sniper_s1.png.import
+ M assets/sprites/unit/sniper_s2.png.import
+ M assets/sprites/unit/sniper_s3.png.import
+ M assets/sprites/unit/sniper_s4.png.import
+ M assets/sprites/unit/sniper_s5.png.import
+ M assets/sprites/unit/spear_s1.png.import
+ M assets/sprites/unit/spear_s2.png.import
+ M assets/sprites/unit/spear_s3.png.import
+ M assets/sprites/unit/spear_s4.png.import
+ M assets/sprites/unit/spear_s5.png.import
+ M assets/sprites/unit/twin_s1.png.import
+ M assets/sprites/unit/twin_s2.png.import
+ M assets/sprites/unit/twin_s3.png.import
+ M assets/sprites/unit/twin_s4.png.import
+ M assets/sprites/unit/twin_s5.png.import
+ M project.godot
+ M reports/boss/history.csv
+?? assets/sprites/fx/combo_blaze.png
+?? assets/sprites/fx/combo_fortress.png
+?? assets/sprites/fx/combo_guardians.png
+?? assets/sprites/fx/combo_march.png
+?? assets/sprites/fx/combo_quake.png
+?? assets/sprites/fx/combo_rite.png
+?? assets/sprites/fx/combo_tide.png
+?? assets/sprites/fx/combo_volley.png
+?? assets/sprites/fx/cutin_blaze.png
+?? assets/sprites/fx/cutin_fortress.png
+?? assets/sprites/fx/cutin_guardians.png
+?? assets/sprites/fx/cutin_march.png
+?? assets/sprites/fx/cutin_quake.png
+?? assets/sprites/fx/cutin_rite.png
+?? assets/sprites/fx/cutin_tide.png
+?? assets/sprites/fx/cutin_volley.png
+?? assets/sprites/fx/hit_arrow.png
+?? assets/sprites/fx/hit_blade.png
+?? assets/sprites/fx/hit_blunt.png
+?? assets/sprites/fx/hit_earth.png
+?? assets/sprites/fx/hit_fire.png
+?? assets/sprites/fx/hit_water.png
+?? assets/sprites/fx/star_aura_3.png
+?? assets/sprites/fx/star_aura_4.png
+?? assets/sprites/fx/star_aura_5.png
+?? work/2026-11-28-로고/render-project/
+?? work/2026-11-28-로고/runtime-user/
+?? work/2026-11-28-표지/render-project/
+?? work/2026-11-30-UI그림/final-run2-backup/
+?? work/2026-12-01-모션외형/handoff-16.log
+?? work/2026-12-01-모션외형/handoff-16.report.md
+?? work/2026-12-01-모션외형/preview-12/
+?? work/2026-12-01-모션외형/preview-13/
+?? work/2026-12-01-모션외형/preview-14/
+?? work/2026-12-01-모션외형/preview-15/
+?? work/2026-12-01-모션외형/preview-16/
+?? work/2026-12-01-모션외형/sheet-16.png

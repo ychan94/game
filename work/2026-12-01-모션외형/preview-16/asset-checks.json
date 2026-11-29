@@ -1,0 +1,1917 @@
+﻿[
+    {
+        "file":  "combo_tide.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  12,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  168768,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  251,
+                                 "bounds":  [
+                                                33,
+                                                100,
+                                                97,
+                                                113
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  619,
+                                 "bounds":  [
+                                                22,
+                                                94,
+                                                107,
+                                                115
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  1342,
+                                 "bounds":  [
+                                                13,
+                                                73,
+                                                108,
+                                                116
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  2554,
+                                 "bounds":  [
+                                                6,
+                                                52,
+                                                106,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  3859,
+                                 "bounds":  [
+                                                16,
+                                                28,
+                                                117,
+                                                109
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  5473,
+                                 "bounds":  [
+                                                11,
+                                                20,
+                                                113,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  5561,
+                                 "bounds":  [
+                                                8,
+                                                30,
+                                                122,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  4125,
+                                 "bounds":  [
+                                                5,
+                                                40,
+                                                113,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  2814,
+                                 "bounds":  [
+                                                19,
+                                                45,
+                                                113,
+                                                108
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  989,
+                                 "bounds":  [
+                                                26,
+                                                65,
+                                                101,
+                                                107
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  253,
+                                 "bounds":  [
+                                                37,
+                                                84,
+                                                87,
+                                                106
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "combo_blaze.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  12,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  173629,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  118,
+                                 "bounds":  [
+                                                43,
+                                                83,
+                                                82,
+                                                109
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  422,
+                                 "bounds":  [
+                                                38,
+                                                66,
+                                                88,
+                                                109
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  1465,
+                                 "bounds":  [
+                                                35,
+                                                47,
+                                                93,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  2610,
+                                 "bounds":  [
+                                                19,
+                                                22,
+                                                107,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  3656,
+                                 "bounds":  [
+                                                14,
+                                                18,
+                                                110,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  4128,
+                                 "bounds":  [
+                                                18,
+                                                15,
+                                                112,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  4683,
+                                 "bounds":  [
+                                                13,
+                                                11,
+                                                115,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  3396,
+                                 "bounds":  [
+                                                12,
+                                                14,
+                                                114,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  1688,
+                                 "bounds":  [
+                                                18,
+                                                22,
+                                                109,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  698,
+                                 "bounds":  [
+                                                29,
+                                                41,
+                                                100,
+                                                109
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  115,
+                                 "bounds":  [
+                                                42,
+                                                62,
+                                                84,
+                                                107
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "combo_quake.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  11,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  168603,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  469,
+                                 "bounds":  [
+                                                30,
+                                                100,
+                                                99,
+                                                109
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  674,
+                                 "bounds":  [
+                                                23,
+                                                99,
+                                                106,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  993,
+                                 "bounds":  [
+                                                18,
+                                                93,
+                                                112,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  1540,
+                                 "bounds":  [
+                                                13,
+                                                72,
+                                                114,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  2432,
+                                 "bounds":  [
+                                                11,
+                                                55,
+                                                114,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  3348,
+                                 "bounds":  [
+                                                10,
+                                                46,
+                                                114,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  6584,
+                                 "bounds":  [
+                                                8,
+                                                26,
+                                                116,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  6109,
+                                 "bounds":  [
+                                                13,
+                                                27,
+                                                115,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  3381,
+                                 "bounds":  [
+                                                19,
+                                                40,
+                                                108,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  1765,
+                                 "bounds":  [
+                                                29,
+                                                55,
+                                                100,
+                                                109
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  710,
+                                 "bounds":  [
+                                                41,
+                                                72,
+                                                87,
+                                                107
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "combo_march.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  13,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  181319,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  128,
+                                 "bounds":  [
+                                                44,
+                                                97,
+                                                84,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  586,
+                                 "bounds":  [
+                                                38,
+                                                77,
+                                                90,
+                                                114
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  1071,
+                                 "bounds":  [
+                                                35,
+                                                53,
+                                                93,
+                                                115
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  1634,
+                                 "bounds":  [
+                                                29,
+                                                35,
+                                                102,
+                                                116
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  1899,
+                                 "bounds":  [
+                                                22,
+                                                31,
+                                                105,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  2289,
+                                 "bounds":  [
+                                                16,
+                                                30,
+                                                111,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  2558,
+                                 "bounds":  [
+                                                11,
+                                                29,
+                                                115,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  2746,
+                                 "bounds":  [
+                                                7,
+                                                23,
+                                                120,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  1661,
+                                 "bounds":  [
+                                                13,
+                                                28,
+                                                114,
+                                                114
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  573,
+                                 "bounds":  [
+                                                27,
+                                                46,
+                                                101,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  144,
+                                 "bounds":  [
+                                                40,
+                                                67,
+                                                86,
+                                                107
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "combo_fortress.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  10,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  185217,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  4,
+                                 "bounds":  [
+                                                58,
+                                                109,
+                                                68,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  126,
+                                 "bounds":  [
+                                                40,
+                                                99,
+                                                88,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  363,
+                                 "bounds":  [
+                                                22,
+                                                95,
+                                                106,
+                                                113
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  1147,
+                                 "bounds":  [
+                                                15,
+                                                77,
+                                                112,
+                                                113
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  1452,
+                                 "bounds":  [
+                                                15,
+                                                44,
+                                                113,
+                                                104
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  1748,
+                                 "bounds":  [
+                                                15,
+                                                33,
+                                                112,
+                                                104
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  2446,
+                                 "bounds":  [
+                                                13,
+                                                30,
+                                                114,
+                                                104
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  2757,
+                                 "bounds":  [
+                                                12,
+                                                28,
+                                                114,
+                                                104
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  1145,
+                                 "bounds":  [
+                                                18,
+                                                29,
+                                                110,
+                                                99
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  164,
+                                 "bounds":  [
+                                                28,
+                                                46,
+                                                98,
+                                                92
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  39,
+                                 "bounds":  [
+                                                42,
+                                                71,
+                                                86,
+                                                91
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "combo_rite.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  23,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  179618,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  333,
+                                 "bounds":  [
+                                                42,
+                                                96,
+                                                86,
+                                                115
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  625,
+                                 "bounds":  [
+                                                30,
+                                                85,
+                                                97,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  1019,
+                                 "bounds":  [
+                                                18,
+                                                71,
+                                                104,
+                                                119
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  1838,
+                                 "bounds":  [
+                                                14,
+                                                63,
+                                                108,
+                                                119
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  2489,
+                                 "bounds":  [
+                                                18,
+                                                45,
+                                                107,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  3055,
+                                 "bounds":  [
+                                                18,
+                                                29,
+                                                109,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  3182,
+                                 "bounds":  [
+                                                19,
+                                                18,
+                                                107,
+                                                111
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  2859,
+                                 "bounds":  [
+                                                19,
+                                                14,
+                                                106,
+                                                106
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  1261,
+                                 "bounds":  [
+                                                25,
+                                                18,
+                                                100,
+                                                100
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  287,
+                                 "bounds":  [
+                                                32,
+                                                36,
+                                                89,
+                                                97
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  42,
+                                 "bounds":  [
+                                                44,
+                                                60,
+                                                79,
+                                                81
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "combo_volley.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  13,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  169831,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  132,
+                                 "bounds":  [
+                                                63,
+                                                39,
+                                                103,
+                                                113
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  413,
+                                 "bounds":  [
+                                                64,
+                                                25,
+                                                110,
+                                                115
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  766,
+                                 "bounds":  [
+                                                47,
+                                                16,
+                                                114,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  2684,
+                                 "bounds":  [
+                                                16,
+                                                12,
+                                                113,
+                                                117
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  3612,
+                                 "bounds":  [
+                                                16,
+                                                12,
+                                                114,
+                                                118
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  4553,
+                                 "bounds":  [
+                                                13,
+                                                14,
+                                                116,
+                                                119
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  4526,
+                                 "bounds":  [
+                                                13,
+                                                16,
+                                                114,
+                                                120
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  4077,
+                                 "bounds":  [
+                                                12,
+                                                19,
+                                                112,
+                                                119
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  3241,
+                                 "bounds":  [
+                                                17,
+                                                31,
+                                                107,
+                                                119
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  1938,
+                                 "bounds":  [
+                                                25,
+                                                50,
+                                                97,
+                                                119
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  835,
+                                 "bounds":  [
+                                                36,
+                                                72,
+                                                85,
+                                                118
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "combo_guardians.png",
+        "width":  1536,
+        "height":  128,
+        "frames":  12,
+        "rgbaColors":  24,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  168398,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  337,
+                                 "bounds":  [
+                                                33,
+                                                45,
+                                                97,
+                                                72
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  1057,
+                                 "bounds":  [
+                                                23,
+                                                34,
+                                                106,
+                                                88
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  2098,
+                                 "bounds":  [
+                                                17,
+                                                26,
+                                                113,
+                                                105
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  3346,
+                                 "bounds":  [
+                                                13,
+                                                24,
+                                                114,
+                                                113
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  3931,
+                                 "bounds":  [
+                                                12,
+                                                19,
+                                                115,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  3916,
+                                 "bounds":  [
+                                                16,
+                                                22,
+                                                113,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  5347,
+                                 "bounds":  [
+                                                14,
+                                                22,
+                                                114,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  6262,
+                                 "bounds":  [
+                                                14,
+                                                18,
+                                                111,
+                                                112
+                                            ]
+                             },
+                             {
+                                 "frame":  9,
+                                 "pixels":  1759,
+                                 "bounds":  [
+                                                20,
+                                                28,
+                                                107,
+                                                110
+                                            ]
+                             },
+                             {
+                                 "frame":  10,
+                                 "pixels":  144,
+                                 "bounds":  [
+                                                33,
+                                                46,
+                                                90,
+                                                100
+                                            ]
+                             },
+                             {
+                                 "frame":  11,
+                                 "pixels":  13,
+                                 "bounds":  [
+                                                45,
+                                                75,
+                                                76,
+                                                96
+                                            ]
+                             },
+                             {
+                                 "frame":  12,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                128,
+                                                128,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_tide.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_blaze.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_quake.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_march.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_fortress.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_rite.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_volley.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "cutin_guardians.png",
+        "width":  560,
+        "height":  220,
+        "frames":  1,
+        "rgbaColors":  64,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  0,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  123200,
+                                 "bounds":  [
+                                                0,
+                                                0,
+                                                559,
+                                                219
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "hit_blade.png",
+        "width":  384,
+        "height":  64,
+        "frames":  6,
+        "rgbaColors":  12,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  23454,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  674,
+                                 "bounds":  [
+                                                9,
+                                                12,
+                                                56,
+                                                56
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  304,
+                                 "bounds":  [
+                                                15,
+                                                15,
+                                                50,
+                                                49
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  105,
+                                 "bounds":  [
+                                                16,
+                                                20,
+                                                47,
+                                                45
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  28,
+                                 "bounds":  [
+                                                21,
+                                                25,
+                                                40,
+                                                42
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  11,
+                                 "bounds":  [
+                                                25,
+                                                26,
+                                                37,
+                                                30
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                64,
+                                                64,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "hit_arrow.png",
+        "width":  384,
+        "height":  64,
+        "frames":  6,
+        "rgbaColors":  13,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  24042,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  250,
+                                 "bounds":  [
+                                                19,
+                                                16,
+                                                53,
+                                                47
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  153,
+                                 "bounds":  [
+                                                18,
+                                                17,
+                                                49,
+                                                46
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  86,
+                                 "bounds":  [
+                                                17,
+                                                18,
+                                                45,
+                                                44
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  37,
+                                 "bounds":  [
+                                                26,
+                                                18,
+                                                47,
+                                                41
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  8,
+                                 "bounds":  [
+                                                29,
+                                                24,
+                                                37,
+                                                32
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                64,
+                                                64,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "hit_blunt.png",
+        "width":  384,
+        "height":  64,
+        "frames":  6,
+        "rgbaColors":  13,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  21125,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  1458,
+                                 "bounds":  [
+                                                7,
+                                                9,
+                                                58,
+                                                52
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  1199,
+                                 "bounds":  [
+                                                6,
+                                                17,
+                                                55,
+                                                50
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  487,
+                                 "bounds":  [
+                                                6,
+                                                17,
+                                                53,
+                                                50
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  248,
+                                 "bounds":  [
+                                                10,
+                                                16,
+                                                57,
+                                                49
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  59,
+                                 "bounds":  [
+                                                12,
+                                                21,
+                                                51,
+                                                46
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                64,
+                                                64,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "hit_fire.png",
+        "width":  384,
+        "height":  64,
+        "frames":  6,
+        "rgbaColors":  10,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  22713,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  867,
+                                 "bounds":  [
+                                                10,
+                                                10,
+                                                56,
+                                                55
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  570,
+                                 "bounds":  [
+                                                11,
+                                                13,
+                                                50,
+                                                49
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  286,
+                                 "bounds":  [
+                                                14,
+                                                14,
+                                                47,
+                                                48
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  124,
+                                 "bounds":  [
+                                                21,
+                                                18,
+                                                45,
+                                                43
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  16,
+                                 "bounds":  [
+                                                23,
+                                                26,
+                                                38,
+                                                37
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                64,
+                                                64,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "hit_water.png",
+        "width":  384,
+        "height":  64,
+        "frames":  6,
+        "rgbaColors":  9,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  22292,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  1154,
+                                 "bounds":  [
+                                                8,
+                                                12,
+                                                60,
+                                                53
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  671,
+                                 "bounds":  [
+                                                7,
+                                                18,
+                                                56,
+                                                52
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  318,
+                                 "bounds":  [
+                                                7,
+                                                21,
+                                                54,
+                                                51
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  119,
+                                 "bounds":  [
+                                                16,
+                                                22,
+                                                50,
+                                                45
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  22,
+                                 "bounds":  [
+                                                21,
+                                                29,
+                                                44,
+                                                42
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                64,
+                                                64,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "hit_earth.png",
+        "width":  384,
+        "height":  64,
+        "frames":  6,
+        "rgbaColors":  11,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  21775,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  1447,
+                                 "bounds":  [
+                                                8,
+                                                8,
+                                                57,
+                                                55
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  795,
+                                 "bounds":  [
+                                                10,
+                                                12,
+                                                53,
+                                                52
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  379,
+                                 "bounds":  [
+                                                11,
+                                                15,
+                                                50,
+                                                50
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  167,
+                                 "bounds":  [
+                                                15,
+                                                17,
+                                                49,
+                                                48
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  13,
+                                 "bounds":  [
+                                                23,
+                                                24,
+                                                41,
+                                                39
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  0,
+                                 "bounds":  [
+                                                64,
+                                                64,
+                                                -1,
+                                                -1
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "star_aura_3.png",
+        "width":  768,
+        "height":  96,
+        "frames":  8,
+        "rgbaColors":  6,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  71626,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  265,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  266,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  268,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  270,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  263,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  256,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  257,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  257,
+                                 "bounds":  [
+                                                22,
+                                                60,
+                                                73,
+                                                79
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "star_aura_4.png",
+        "width":  768,
+        "height":  96,
+        "frames":  8,
+        "rgbaColors":  8,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  63015,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  1329,
+                                 "bounds":  [
+                                                13,
+                                                32,
+                                                83,
+                                                84
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  1338,
+                                 "bounds":  [
+                                                12,
+                                                28,
+                                                82,
+                                                84
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  1335,
+                                 "bounds":  [
+                                                13,
+                                                26,
+                                                83,
+                                                84
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  1335,
+                                 "bounds":  [
+                                                12,
+                                                25,
+                                                82,
+                                                84
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  1347,
+                                 "bounds":  [
+                                                13,
+                                                24,
+                                                83,
+                                                84
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  1343,
+                                 "bounds":  [
+                                                13,
+                                                25,
+                                                82,
+                                                84
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  1342,
+                                 "bounds":  [
+                                                13,
+                                                27,
+                                                83,
+                                                84
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  1344,
+                                 "bounds":  [
+                                                12,
+                                                29,
+                                                82,
+                                                84
+                                            ]
+                             }
+                         ]
+    },
+    {
+        "file":  "star_aura_5.png",
+        "width":  768,
+        "height":  96,
+        "frames":  8,
+        "rgbaColors":  8,
+        "partialAlphaPixels":  0,
+        "transparentPixels":  64057,
+        "frameDetails":  [
+                             {
+                                 "frame":  1,
+                                 "pixels":  1207,
+                                 "bounds":  [
+                                                10,
+                                                24,
+                                                85,
+                                                86
+                                            ]
+                             },
+                             {
+                                 "frame":  2,
+                                 "pixels":  1191,
+                                 "bounds":  [
+                                                10,
+                                                27,
+                                                85,
+                                                86
+                                            ]
+                             },
+                             {
+                                 "frame":  3,
+                                 "pixels":  1221,
+                                 "bounds":  [
+                                                11,
+                                                24,
+                                                85,
+                                                86
+                                            ]
+                             },
+                             {
+                                 "frame":  4,
+                                 "pixels":  1208,
+                                 "bounds":  [
+                                                10,
+                                                22,
+                                                85,
+                                                86
+                                            ]
+                             },
+                             {
+                                 "frame":  5,
+                                 "pixels":  1204,
+                                 "bounds":  [
+                                                10,
+                                                23,
+                                                84,
+                                                87
+                                            ]
+                             },
+                             {
+                                 "frame":  6,
+                                 "pixels":  1208,
+                                 "bounds":  [
+                                                10,
+                                                26,
+                                                84,
+                                                87
+                                            ]
+                             },
+                             {
+                                 "frame":  7,
+                                 "pixels":  1223,
+                                 "bounds":  [
+                                                10,
+                                                25,
+                                                84,
+                                                87
+                                            ]
+                             },
+                             {
+                                 "frame":  8,
+                                 "pixels":  1209,
+                                 "bounds":  [
+                                                10,
+                                                25,
+                                                84,
+                                                87
+                                            ]
+                             }
+                         ]
+    }
+]

@@ -1,0 +1,114 @@
+﻿[
+    {
+        "status":  "?? assets/sprites/fx/combo_blaze.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/combo_fortress.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/combo_guardians.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/combo_march.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/combo_quake.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/combo_rite.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/combo_tide.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/combo_volley.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_blaze.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_fortress.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_guardians.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_march.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_quake.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_rite.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_tide.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/cutin_volley.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/hit_arrow.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/hit_blade.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/hit_blunt.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/hit_earth.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/hit_fire.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/hit_water.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/star_aura_3.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/star_aura_4.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? assets/sprites/fx/star_aura_5.png",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? work/2026-12-01-모션외형/handoff-16.report.md",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? work/2026-12-01-모션외형/preview-16/",
+        "direction":  "=\u003e"
+    },
+    {
+        "status":  "?? work/2026-12-01-모션외형/sheet-16.png",
+        "direction":  "=\u003e"
+    }
+]

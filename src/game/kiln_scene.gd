@@ -193,7 +193,7 @@ func _confirm_name() -> void:
 	sfx("confirm")
 	_close_naming()
 	if first and naming_from == "title":
-		show_banner("%s 군주, 마을을 부탁합니다" % n, "", UI["gold"], 90)
+		# 인사는 이름 칸에서 끝낸다 (로비 첫 안내 상자 위에 겹치지 않게 — 2026-12-01 첫 1분 시험에서 찾음)
 		_new_run()
 		_save_run()
 

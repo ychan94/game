@@ -513,6 +513,10 @@ func start_night():
 	draft_offer = []
 	b.reinforce_ok = can_reinforce()
 	b.draft_every = D.DRAFT_KILLS if chapter >= D.DRAFT_FROM_CHAPTER else 0
+	if chapter == 1 and night == 1:
+		b.ember_need = D.EMBER_NEED_FIRST   # 첫 밤은 돌격 덩치가 오기 전에 한 번 찰 만큼
+	# 가마 불씨 위력: 그 밤 도깨비 체력 배율만큼 (챕터가 올라도 쓸모 있게)
+	b.ember_power = D.EMBER_BASE * chapter_info()["hp"] * (1.0 + D.NIGHT_HP_GROWTH * (mini(night, D.KILN_NIGHTS - 1) - 1))
 	b.draft_next = D.DRAFT_KILLS
 	b.village_hp = village_hp
 	b.combo_id = combo

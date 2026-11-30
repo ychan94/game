@@ -1089,6 +1089,27 @@ func _start_battle() -> void:
 
 
 ## 전투 중 끌기: 병사에서 손가락까지 점선 + 도착 표시, 이동 중인 병사의 목적지
+## 가마 불씨 게이지 (전장 아래 왼쪽) + 가득 차면 마우스 자리에 떨어질 원
+func _draw_ember_gauge() -> void:
+	if battle == null or not ("ember" in battle) or battle.pending != "":
+		return
+	var r := Rect2(8, 330, 156, 20)
+	var ready: bool = battle.ember_ready()
+	var k: float = float(battle.ember) / maxf(1.0, battle.ember_need)
+	rrect(r, Color(0.06, 0.04, 0.06, 0.85))
+	draw_rect(Rect2(r.position + Vector2(24, 13), Vector2(124, 4)), Color("3a2430"))
+	var fc: Color = Color(1.0, 0.55 + 0.25 * sin(t * 0.2), 0.2) if ready else Color(1.0, 0.5, 0.2)
+	draw_rect(Rect2(r.position + Vector2(24, 13), Vector2(124 * k, 4)), fc)
+	draw_icon("fire", r.position + Vector2(4, 2), 1.0)
+	text(r.position + Vector2(24, 11), "준비! 전장을 누르거나 F" if ready else "가마 불씨 %d/%d" % [battle.ember, battle.ember_need], UI["gold"] if ready else UI["muted"], 12)
+	if ready:
+		rline(r.grow(1), Color(1.0, 0.7, 0.3, 0.6 + 0.4 * sin(t * 0.25)))
+		var mp: Vector2 = get_local_mouse_position()
+		if Rect2(FIELD_OFFSET, Vector2(640, 260)).has_point(mp) and _unit_at(mp - FIELD_OFFSET) == null:
+			draw_arc(mp, PD.EMBER_RADIUS, 0.0, TAU, 40, Color(1.0, 0.6, 0.25, 0.7), 1.5)
+			draw_arc(mp, 4.0, 0.0, TAU, 12, Color(1.0, 0.8, 0.4, 0.9), 1.5)
+
+
 func _draw_move_hint() -> void:
 	for u in battle.units:
 		if u.team == "ally" and u.alive and u.move_t > 0:
@@ -1336,12 +1357,27 @@ func _tip_input() -> void:
 		tip_sid = -1
 	var mp: Vector2 = get_local_mouse_position() - FIELD_OFFSET
 	var down: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	if pressed(KEY_F) and battle != null and battle.ember_ready():
+		battle.cast_ember(battle.ember_best_spot())   # F: 도깨비가 가장 몰린 곳에
+	if down and not mouse_was and battle != null and battle.ember_ready() and Rect2(Vector2.ZERO, Vector2(640, 260)).has_point(mp):
+		# 불씨가 차 있으면: 빈 곳이나 도깨비 곁을 누르면 불씨 (아군만 홀로 선 곳은 그대로 정보창·끌기)
+		var u0 = _unit_at(mp)
+		var near_foe := false
+		for e in battle.units:
+			if e.alive and e.team == "enemy" and e.pos.distance_to(mp) <= 30.0:
+				near_foe = true
+				break
+		if u0 == null or near_foe:
+			battle.cast_ember(mp)
+			mouse_was = down
+			return
 	if down and not mouse_was and battle != null:
 		var u = _unit_at(mp)
 		drag_id = u.id if u != null else -1
 		drag_from = mp
 		if u == null:
 			tip_sid = -1
+
 	if not down and mouse_was and drag_id >= 0 and battle != null:
 		if mp.distance_to(drag_from) < 6.0:
 			tip_sid = unit_sid.get(drag_id, -1)
@@ -1479,6 +1515,7 @@ func _draw() -> void:
 				_draw_tip_for_unit()
 			if state == "battle":
 				_draw_move_hint()
+				_draw_ember_gauge()
 				if battle.pending == "draft":
 					_draw_draft()
 				elif battle.pending == "reinforce":

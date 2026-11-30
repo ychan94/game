@@ -34,6 +34,7 @@ class U:
 	var regen := 0.0         # 장비(약 호리병): 초당 최대 체력의 몇 할을 회복
 	var armor := 0.0         # 적: 한 대마다 이만큼 피해를 깎는다
 	var sneak := false       # 적: 아군을 피해 마을로 파고든다
+	var charger := false     # 적: 첫 밤 돌격 덩치 (병사는 쫓지 않고, 가마 불씨에 크게 맞는다)
 	var boss_dmg := 0.0      # 아군: 대장에게 주는 피해 +
 	var star := 1            # 아군: 별 (화면 표시)
 	var heavy := false       # 적: 밀리지 않는다 (대장·거인·원귀)
@@ -100,7 +101,12 @@ var village_guard := 0.0       # 전술 강화: 마을이 받는 피해 감소
 var boss_casts: Array = []      # 최종 보스 스킬 예고 [{id, unit, t, warn, pos: [Vector2..], radius}] — 화면이 경고 원을 그린다
 var _hit_tag := ""               # 화면용: 지금 피해가 스킬("skill")·합동 기술("combo")에서 왔나
 var _hit_elem := ""
-var _kb_pending := {}             # 이번 스킬·합동 기술에 맞은 적 (끝난 뒤 한 번 밀어낸다)
+var _kb_pending := {}
+## 가마 불씨 (2026-12-01 "D"): 도깨비를 잡을 때마다 차고, 가득 차면 누른 자리에 불덩이 (떨어지는 데 EMBER_FALL 프레임)
+var ember := 0
+var ember_need: int = D.EMBER_NEED
+var ember_power: float = D.EMBER_BASE
+var ember_drops: Array = []       # 떨어지는 중 [{pos, t}]             # 이번 스킬·합동 기술에 맞은 적 (끝난 뒤 한 번 밀어낸다)
 var _summons: Array = []        # 이번 프레임에 대장이 부른 부하 [[종류, 자리, 능력치]]
 
 
@@ -209,6 +215,7 @@ func add_enemy(kind: String, y: float, stat_override := {}) -> U:
 	u.armor = s.get("armor", 0.0)
 	u.heavy = s.get("heavy", false)
 	u.sneak = s.get("sneak", false)
+	u.charger = s.get("charger", false)
 	if s.get("final", false):
 		u.name = "최종 보스 · " + u.name
 	if u.sneak:
@@ -236,6 +243,7 @@ func step() -> void:
 	_synergy()
 	_move_waves()
 	_tick_boss_casts()
+	_tick_embers()
 	for u in units:
 		if u.alive:
 			_act(u)
@@ -351,6 +359,59 @@ func _tick_boss_casts() -> void:
 	boss_casts = keep
 
 
+## 가마 불씨 ------------------------------------------------------------
+func ember_ready() -> bool:
+	return ember >= ember_need and not done
+
+
+## 누른 자리에 불씨를 떨어뜨린다 (가득 찼을 때만). 화면 밖·마을 뒤는 전장 안으로 당긴다
+func cast_ember(pos: Vector2) -> bool:
+	if not ember_ready():
+		return false
+	ember = 0
+	var p := Vector2(clampf(pos.x, VILLAGE_X + 20.0, FIELD.size.x - 10.0), clampf(pos.y, 10.0, FIELD.size.y - 10.0))
+	ember_drops.append({"pos": p, "t": D.EMBER_FALL})
+	events.append({"kind": "ember_cast", "pos": p})
+	return true
+
+
+## 도깨비가 가장 많이 몰린 자리 (봇·F 키)
+func ember_best_spot() -> Vector2:
+	var best := Vector2(400, 130)
+	var bn := -1
+	for a in units:
+		if not (a.alive and a.team == "enemy") or a.pos.x > FIELD.size.x - 10.0:
+			continue
+		var n := 0
+		for b in units:
+			if b.alive and b.team == "enemy" and a.pos.distance_to(b.pos) <= D.EMBER_RADIUS:
+				n += 1
+		if n > bn:
+			bn = n
+			best = a.pos
+	return best
+
+
+func _tick_embers() -> void:
+	var keep: Array = []
+	for d in ember_drops:
+		d["t"] -= 1
+		if d["t"] > 0:
+			keep.append(d)
+			continue
+		_hit_tag = "skill"
+		_hit_elem = "fire"
+		for u in units:
+			if u.alive and u.team == "enemy" and u.pos.distance_to(d["pos"]) <= D.EMBER_RADIUS + u.radius:
+				_hurt(u, ember_power * (D.EMBER_CHARGER_MUL if u.charger else 1.0), null, true)
+				u.burn_t = D.BURN_FRAMES
+		_apply_knockback(D.COMBO_KNOCKBACK)
+		_hit_tag = ""
+		_hit_elem = ""
+		events.append({"kind": "ember", "pos": d["pos"], "radius": D.EMBER_RADIUS})
+	ember_drops = keep
+
+
 ## 고르기가 끝나면 다시 돌린다
 func resume() -> void:
 	pending = ""
@@ -445,7 +506,12 @@ func _act(u: U) -> void:
 			_attack(u, target)
 		elif spd > 0.0 and (target.pos.distance_to(u.home) < D.ALLY_LEASH + D.ALLY_AGGRO or target.tgt == u):
 			u.idle_t = 0
-			u.pos += (target.pos - u.pos).normalized() * spd
+			# 적 정면 한 점으로 몰리지 않게: 왼쪽 위·가운데·아래로 나눠 붙는다. 제 줄에서 너무 멀리는 안 간다 (나를 때리는 적은 예외)
+			var slot := Vector2(-(target.radius + u.radius) * 0.7, ((u.id % 3) - 1) * (target.radius + 4.0))
+			var dest: Vector2 = target.pos + slot
+			if target.tgt != u:
+				dest.y = clampf(dest.y, u.home.y - D.ALLY_LANE_RANGE, u.home.y + D.ALLY_LANE_RANGE)
+			u.pos += (dest - u.pos).normalized() * minf(spd, u.pos.distance_to(dest))
 			u.pos.x = minf(u.pos.x, ALLY_MAX_X)
 		else:
 			u.idle_t += 1
@@ -475,7 +541,11 @@ func _pick_target(u: U):
 		if u.team == "ally" and t.pos.x > VISIBLE_X:
 			continue   # 아직 화면 밖
 		var d: float = u.pos.distance_to(t.pos)
+		if u.team == "ally" and t.charger and d > t.radius + u.radius + 30.0:
+			continue   # 돌격 덩치는 병사가 쫓거나 쏘지 않는다 (곁에 오면 때린다) — 가마 불씨로 막는 적
 		var score: float = d + D.ALLY_CROWD_COST * maxi(0, crowd.get(t.id, 0) - (1 if t.radius > 12.0 else 0))
+		if u.team == "ally" and u.range < 60.0:
+			score += absf(t.pos.y - u.home.y) * D.ALLY_LANE_W   # 제 줄(배치한 높이)의 적을 먼저 (2026-12-01 "근접 유닛들이 몰려다니는")
 		if score < bd:
 			bd = score
 			best = t
@@ -624,6 +694,7 @@ func _hurt(t: U, amount: float, src, show: bool) -> void:
 		events.append({"kind": "death", "pos": t.pos, "team": t.team, "big": t.kind in ["brute", "giant"] or t.kind in D.BOSSES or t.tier == "legend", "unit": t.id, "who": t.kind, "element": t.element})
 		if t.team == "enemy":
 			stats["kills"] += 1
+			ember = mini(ember_need, ember + 1)
 
 
 ## 요변·전설 하나가 혼자 쓰는 특수기 (주변 70px)

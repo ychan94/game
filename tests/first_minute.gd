@@ -163,6 +163,11 @@ func _run() -> void:
 			"battle":
 				if k.battle != null and k.battle.pending != "":
 					k._pending_input()
+				elif k.battle != null and k.battle.ember_ready() and not seen_first.has("ember"):
+					seen_first["ember"] = f
+					note("가마 불씨 가득 → 도깨비가 몰린 곳을 누름")
+					click_at(k.battle.ember_best_spot() + k.FIELD_OFFSET)
+					wait = 30
 			"prologue":
 				if k.battle != null and k.battle.stats["synergies"] > 0 and not seen_first.has("pro_combo"):
 					seen_first["pro_combo"] = f

@@ -44,6 +44,8 @@ func play(seed_value: int, heat: int, max_chapter := 1) -> Dictionary:
 		var b = run.start_night()
 		while not b.done and b.frame < 60 * 90:
 			b.step()
+			if b.ember_ready():
+				b.cast_ember(b.ember_best_spot())   # 봇도 가마 불씨를 쓴다 (가장 몰린 곳)
 			# 봇도 고르기에 답한다 (2026-11-28 전술 뽑기·원군): 첫 카드 / 가장 센 대기실 병사 3명
 			if b.pending == "draft":
 				run.roll_draft()
@@ -1310,4 +1312,34 @@ func test_event_match_unique() -> bool:
 		seen[k] = true
 	check(dup.is_empty(), "사건 칸이 겹치지 않는다 %s" % str(dup))
 	check(seen.has("synergy") and seen.has("shot") and seen.has("hit"), "합동 기술·화살·맞음 칸이 있다")
+	return true
+
+
+
+## 가마 불씨: 잡을 때마다 차고, 가득 차면 누른 자리에 떨어져 반경 안 도깨비만 맞는다 (2026-12-01 "D")
+func test_kiln_ember() -> bool:
+	var b = Battle.new(5, [])
+	b.spawn_queue = []
+	b.ember_power = 50.0
+	check(not b.cast_ember(Vector2(400, 130)), "가득 차지 않으면 못 쓴다")
+	var near = b.add_enemy("goblin", 130.0)
+	near.pos = Vector2(400, 130)
+	near.max_hp = 200.0
+	near.hp = 200.0
+	var far = b.add_enemy("goblin", 30.0)
+	far.pos = Vector2(400, 30)
+	far.max_hp = 200.0
+	far.hp = 200.0
+	b.ember = b.ember_need
+	check(b.ember_ready(), "도깨비 %d마리면 가득" % PD.EMBER_NEED)
+	check(b.cast_ember(Vector2(400, 130)) and b.ember == 0, "쓰면 게이지가 비고")
+	check(near.hp == 200.0, "바로 터지지 않고 떨어지는 동안 기다린다")
+	for i in PD.EMBER_FALL + 1:
+		b.step()
+	check(near.hp < 200.0 and near.burn_t > 0, "떨어진 자리의 도깨비는 맞고 불탄다")
+	check(far.hp == 200.0, "반경 밖은 안 맞는다")
+	var k0: int = b.ember
+	near.hp = 1.0
+	b._hurt(near, 5.0, null, false)
+	check(b.ember == k0 + 1, "도깨비를 잡으면 게이지가 찬다")
 	return true

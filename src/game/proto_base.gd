@@ -222,16 +222,8 @@ func draw_glow(ci: CanvasItem) -> void:
 		var col: Color = C.get(a["element"], C["imp"]) if a["team"] == "ally" else Color(0.45, 0.6, 1.0)
 		col.a = 0.55
 		glow(ci, p, 10.0, col)
+	# 아군 둘레 빛(보호막·공격력·방패 벽·요변)은 뺐다 (2026-12-01 "유닛 주변에 아직도 광채") → 체력 바 옆 작은 표시
 	for u in battle.units:
-		if u.team == "ally" and u.shield_hp > 0.0:
-			glow(ci, u.pos + o + Vector2(0, -8), 30.0, Color(0.55, 0.8, 1.0, 0.22 + 0.06 * sin(t * 0.2)))
-		if u.team == "ally" and u.buff_t > 0:
-			glow(ci, u.pos + o + Vector2(0, 16), 24.0, Color(1.0, 0.5, 0.25, 0.35), 0.4)
-		if u.team == "ally" and u.guard_t > 0:
-			glow(ci, u.pos + o + Vector2(0, -8), 26.0, Color(0.8, 0.8, 0.6, 0.2))
-		if u.team == "ally" and u.tier == "legend":
-			var lc := Color(1.0, 0.95, 0.82, 0.20 + 0.06 * sin(t * 0.1))
-			glow(ci, u.pos + o + Vector2(0, -10), 40.0, lc)
 		if u.burn_t > 0:
 			glow(ci, u.pos + o, 12.0, Color(1.0, 0.45, 0.15, 0.35))
 
@@ -761,6 +753,12 @@ func step_battle() -> void:
 		return
 	battle.step()
 	for u in battle.units:
+		if u.team == "enemy" and u.name == "돌격 덩치" and not boss_seen.has(u.id):
+			boss_seen[u.id] = true
+			show_banner("돌격 덩치가 마을로 달려온다!", "병사를 무시하고 돌진 — 가마 불씨(전장 누르기 · F)로 막아라", C["danger"], 120)
+			shake = maxf(shake, 5.0)
+			sfx("boss_warn", 0.8)
+	for u in battle.units:
 		if u.team == "enemy" and u.kind in PD.BOSSES and not boss_seen.has(u.id):
 			boss_seen[u.id] = true
 			var sk_names: Array = u.bskills.map(func(z): return PD.BOSS_SKILLS[z]["name"]) if "bskills" in u else []
@@ -846,6 +844,25 @@ func step_battle() -> void:
 				sfx("reinforce")
 			"tactic":
 				sfx("card_pick")
+			"ember_cast":
+				# 가마 불씨: 하늘에서 불덩이가 떨어진다
+				arrows.append({"from": e["pos"] + Vector2(-70, -200), "to": e["pos"], "t": PD.EMBER_FALL, "life": PD.EMBER_FALL, "element": "fire", "team": "ally", "cannon": true})
+				sfx("fire", 0.7)
+			"ember":
+				var ep: Vector2 = e["pos"]
+				if not play_fx("fire_burst", ep, 3.2, true):
+					burst(ep + FIELD_OFFSET, Color(1.0, 0.6, 0.2), 40, 5.0, 3.0)
+				burst(ep + FIELD_OFFSET, Color(1.0, 0.85, 0.4), 30, 4.0, 2.5)
+				for i in 14:
+					ult_parts.append({"pos": ep, "vel": Vector2.from_angle(i * TAU / 14.0) * randf_range(2.0, 4.0) + Vector2(0, -1.5), "t": 0, "life": 26,
+						"size": randf_range(8.0, 14.0), "color": Color(1.0, 0.55, 0.15), "shape": "fire", "grav": -0.03})
+				rings.append({"pos": ep, "r0": 8.0, "r1": e["radius"] + 20.0, "t": 0, "life": 18, "color": Color(1.0, 0.7, 0.3)})
+				light(ep, e["radius"] + 40.0, Color(1.0, 0.55, 0.2, 0.9), 20)
+				do_flash(Color(1.0, 0.6, 0.25), 8)
+				shake = maxf(shake, 9.0)
+				hitstop = maxi(hitstop, 3)
+				sfx("boss_slam", 0.9)
+				sfx("skill_hit_fire", 0.8)
 			"boss_warn":
 				sfx("boss_warn", 0.7)
 				floats.append({"pos": e["pos"] + FIELD_OFFSET + Vector2(-24, -44), "text": e["name"] + "!", "color": Color(1.0, 0.55, 0.4), "size": 16, "t": 50, "life": 50})
@@ -1329,9 +1346,6 @@ func _draw_star_mark(pos: Vector2, k: float, star: int, behind: bool) -> void:
 	var silver := Color(0.82, 0.86, 0.95)
 	var gold := Color(1.0, 0.8, 0.35)
 	if behind:
-		if star >= 3:
-			var gc: Color = silver if star == 3 else gold
-			glow(self, pos + Vector2(0, -5) * k, (14.0 + 2.0 * star) * k, Color(gc.r, gc.g, gc.b, 0.16 + 0.05 * (star - 3)))
 		var rc: Color = silver if star < 4 else gold
 		draw_set_transform(pos + Vector2(0, 12) * k, 0.0, Vector2(1.0, 0.3))
 		draw_arc(Vector2.ZERO, 9.0 * k, 0.0, TAU, 24, Color(rc.r, rc.g, rc.b, 0.75), maxf(1.0, k * 0.8))
@@ -1378,11 +1392,8 @@ func draw_backlight(pos: Vector2, element: String, scale_k: float, base := Vecto
 
 ## 요변·전설: 금빛이 은은하게 번지고 반짝이 셋이 맴돈다 / 상품: 반짝이 하나
 ## 요변은 링·반짝이 없이 '빛만 더 난다' (사용자 요청): 그림을 밝게 + 부드러운 빛 (빛은 glow 층)
-func tier_tint(tier: String) -> Color:
-	if tier == "legend":
-		var k := 1.28 + 0.07 * sin(t * 0.08)
-		return Color(k, k, k * 0.96)
-	return Color.WHITE
+func tier_tint(_tier: String) -> Color:
+	return Color.WHITE   # 요변을 밝게 칠하던 빛은 뺐다 (요변은 체력 바 옆 금빛 마름모)
 
 
 func _draw_tier_aura(_pos: Vector2, _tier: String, _scale_k: float) -> void:
@@ -2695,6 +2706,16 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 	draw_rect(Rect2(bp, Vector2(28 * clampf(u.hp / u.max_hp, 0.0, 1.0), 3)), C["good"])
 	if u.shield_hp > 0.0:
 		draw_rect(Rect2(bp, Vector2(28 * clampf(u.shield_hp / u.max_hp, 0.0, 1.0), 1)), Color(0.7, 0.9, 1.0))
+	# 상태 표시 (빛 대신): 보호막 = 체력 바 위 하늘색 줄(위) · 공격력↑ 주황 ▲ · 방패 벽 회색 ◆ · 요변 금빛 ◆
+	var mx: float = bp.x + 30.0
+	if u.buff_t > 0:
+		draw_colored_polygon(PackedVector2Array([Vector2(mx, bp.y + 4), Vector2(mx + 5, bp.y + 4), Vector2(mx + 2.5, bp.y - 1)]), Color(1.0, 0.6, 0.25))
+		mx += 6.0
+	if u.guard_t > 0:
+		draw_colored_polygon(PackedVector2Array([Vector2(mx + 2.5, bp.y - 1), Vector2(mx + 5, bp.y + 1.5), Vector2(mx + 2.5, bp.y + 4), Vector2(mx, bp.y + 1.5)]), Color(0.85, 0.85, 0.75))
+		mx += 6.0
+	if u.tier == "legend":
+		draw_colored_polygon(PackedVector2Array([Vector2(mx + 2.5, bp.y - 1), Vector2(mx + 5, bp.y + 1.5), Vector2(mx + 2.5, bp.y + 4), Vector2(mx, bp.y + 1.5)]), UI["gold"])
 	if not u.skills.is_empty():
 		var full: float = D_SKILL_CD(u)
 		var k2: float = clampf(1.0 - float(u.skill_t[0]) / full, 0.0, 1.0)

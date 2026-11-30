@@ -331,11 +331,22 @@ const COMBOS := {
 	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 2.8, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
 	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 4.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +60%"},
 }
+const EMBER_NEED := 20             # 가마 불씨: 도깨비 20마리 잡으면 가득
+const EMBER_NEED_FIRST := 10       # 첫 판 첫 밤은 10마리
+const EMBER_BASE := 70.0           # 불씨 피해 (챕터·밤 도깨비 체력 배율을 곱한다)
+const EMBER_RADIUS := 52.0         # 불씨가 터지는 반경
+const EMBER_FALL := 18             # 하늘에서 떨어지는 데 걸리는 프레임
 const ENEMY_RUSH_X := 470.0        # 이 x 보다 오른쪽(화면 끝)에서는 도깨비가 달려 들어온다
 const ENEMY_RUSH_SPEED := 3.0      # 그때 속도 (프레임당 px)
+const FIRST_NIGHT_CHARGER_AT := 520   # 첫 밤 돌격 덩치가 나오는 프레임 (밤 시작 약 9초)
+const FIRST_NIGHT_CHARGER_HP := 6.5   # 덩치 체력 ×6.5 (병사는 쫓지 않아 대개 마을에 닿는다 — 불씨 한 번이면 거의 쓰러진다)
+const EMBER_CHARGER_MUL := 6.0     # 가마 불씨는 돌격 덩치에게 6배
+const FIRST_NIGHT_CHARGER_SPEED := 1.6
 const FIRST_SPAWN := 15            # 밤 첫 도깨비가 나오는 프레임 (예전 60)
-const ALLY_SPREAD := 20.0          # 아군끼리 이만큼은 떨어져 선다 (겹치지 않게)
-const ALLY_CROWD_COST := 28.0      # 근접 병사가 목표를 고를 때: 이미 붙은 아군 한 명마다 이만큼 먼 것처럼
+const ALLY_SPREAD := 20.0          # 아군끼리 이만큼은 떨어져 선다 (병사 그림 폭 ≈ 30px, 겹쳐 보이지 않게)
+const ALLY_CROWD_COST := 40.0      # 근접 병사가 목표를 고를 때: 이미 붙은 아군 한 명마다 이만큼 먼 것처럼
+const ALLY_LANE_W := 0.6           # 제 줄(배치 높이)에서 위아래로 1px 멀 때마다 이만큼 먼 것처럼
+const ALLY_LANE_RANGE := 90.0      # 쫓아가도 제 줄에서 위아래로 이만큼까지만
 const SKILL_KNOCKBACK := 8.0       # 스킬에 맞으면 밀려나는 거리 (2026-12-01 "스킬 타격감")
 const COMBO_KNOCKBACK := 16.0      # 합동 기술에 맞으면
 const HIT_STAGGER := 8             # 맞고 움찔하는 프레임
@@ -419,7 +430,7 @@ const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
 const CHAPTERS := [
 	{"name": "마을 어귀", "new": "", "boss": "chief", "hp": 1.0, "boss_hp": 1.0},
 	{"name": "여우골 숲", "new": "fox", "boss": "gumiho", "hp": 2.4, "boss_hp": 0.8},
-	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 8.0, "boss_hp": 0.65},
+	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 9.0, "boss_hp": 0.65},
 	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 18.0, "boss_hp": 0.65},
 	{"name": "도깨비 성", "new": "giant", "boss": "king", "hp": 20.0, "boss_hp": 0.65},
 ]
@@ -468,6 +479,9 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 		plan.append([f2, "imp", st.call("imp")])
 	for f3 in brutes:
 		plan.append([f3, "brute", st.call("brute")])
+	if n == 1 and big_army:
+		# 첫 밤 긴장 (2026-12-01 "E"): 병사를 무시하고 마을로 곧장 돌진하는 단단한 덩치 한 마리 — 가마 불씨를 쓸 자리
+		plan.append([FIRST_NIGHT_CHARGER_AT, "brute", {"hp": ENEMIES["brute"]["hp"] * FIRST_NIGHT_CHARGER_HP * ch_mul, "sneak": true, "heavy": true, "charger": true, "name": "돌격 덩치", "speed": ENEMIES["brute"]["speed"] * FIRST_NIGHT_CHARGER_SPEED}])
 	for i in (ARMY_RUSH + (n - 1) * 4) if big_army else (WAVE_RUSH + (n - 1) * 2):
 		plan.append([1150 + i * 12, "goblin", st.call("goblin")])
 	plan.sort_custom(func(a, b): return a[0] < b[0])

@@ -67,12 +67,25 @@ var pause_ask := ""      # "title": 처음 화면으로 갈지 묻는 중
 var pause_settings := false
 var start_ask := false
 var sac_pick: Array = []   # 가마 강화: 바칠 병사
+var sac_row := 0           # 가마 강화: 맨 위에 보이는 줄
+var wheel := 0             # 마우스 휠 (이번 프레임)
+const SAC_COLS := 7
+const SAC_ROWS := 5
+const SAC_PICK_COL := Color("4ff0d8")   # 고른 병사 테두리 (등급 색과 겹치지 않게)
 var name_edit: LineEdit = null   # 군주 이름 입력칸
 var naming_from := "title"   # 처음 화면: 저장된 판이 있을 때 이어하기 / 새로 시작
 var draft_shown_t := 0   # 전술 카드가 나온 때 (솟아오르는 연출)
 # 환경설정 (판과 무관, 이 컴퓨터에 저장)
 const OPT_FILE := "user://kiln_settings.cfg"
 var opt := {"music": 0.7, "sound": 0.7, "fullscreen": false, "speed": 1, "shake": true, "numbers": true, "tutorial": true}
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and state == "kiln_up":
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			wheel -= 1
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			wheel += 1
 
 
 func _ready() -> void:
@@ -362,7 +375,16 @@ func _kiln_up_input() -> void:
 	if clicked("lobby") or pressed(KEY_ESCAPE):
 		state = "gacha"
 		return
-	for sd in _sac_list().slice(0, 40):
+	var rows_all: int = (_sac_list().size() + SAC_COLS - 1) / SAC_COLS
+	var max_row: int = maxi(0, rows_all - SAC_ROWS)
+	if clicked("sac_up"):
+		sac_row -= 1
+	if clicked("sac_dn"):
+		sac_row += 1
+	sac_row += wheel
+	wheel = 0
+	sac_row = clampi(sac_row, 0, max_row)
+	for sd in _sac_list().slice(sac_row * SAC_COLS, (sac_row + SAC_ROWS) * SAC_COLS):
 		if clicked("sac_%d" % sd["id"]):
 			if sac_pick.has(sd["id"]):
 				sac_pick.erase(sd["id"])
@@ -370,8 +392,10 @@ func _kiln_up_input() -> void:
 				sac_pick.append(sd["id"])
 			return
 	if clicked("sac_auto"):
-		# 약한 병사 고르기: 일반·고급 ★1 (합치기 재료가 될 셋은 남기지 않는다 — 많이 쌓인 것만)
-		sac_pick = []
+		# 약한 병사 고르기: 일반·고급 ★1 (이미 골랐으면 모두 풀기)
+		if not sac_pick.is_empty():
+			sac_pick = []
+			return
 		for sd in _sac_list():
 			if sd["star"] == 1 and PD.GRADES.find(PD.ROLE_GRADE[sd["role"]]) <= 1 and sd["tier"] == "normal":
 				sac_pick.append(sd["id"])
@@ -406,8 +430,11 @@ func _draw_kiln_up() -> void:
 		var col: Color = UI["gold"] if cur else (C["text"] if got else UI["muted"])
 		if cur:
 			rrect(Rect2(12, y - 14, 288, 38), Color(0.3, 0.2, 0.1, 0.5))
-		text(Vector2(20, y), "Lv %d  %s" % [i + 1, k["name"]], col)
-		text(Vector2(20, y + 16), fit(k["desc"], 210.0), col if got else C["dim"])
+		var kt := kiln_body_tex(i + 1)
+		if kt != null:
+			draw_texture_rect(kt, Rect2(16, y - 13, 36, 36), false, Color.WHITE if got else Color(0.45, 0.45, 0.5, 0.8))
+		text(Vector2(58, y), "Lv %d  %s" % [i + 1, k["name"]], col)
+		text(Vector2(58, y + 16), fit(k["desc"], 172.0), col if got else C["dim"])
 		text(Vector2(196, y), "정성 %d" % k["need"] if i > 0 else "", UI["muted"] if not got else col, 12, 100.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		text(Vector2(192, y + 16), "✓" if got else "", C["good"], 12, 100.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	var nx: Vector2i = run.kiln_next()
@@ -423,22 +450,38 @@ func _draw_kiln_up() -> void:
 	draw_rect(Rect2(20, 308, 270 * k1, 8), Color(1.0, 0.7, 0.3, 0.5))
 	draw_rect(Rect2(20, 308, 270 * k0, 8), UI["gold"])
 	text(Vector2(20, 336), "최고 단계!" if lv >= PD.KILN_LEVELS.size() else ("바치면 Lv %d %s!" % [lv + 1, PD.KILN_LEVELS[lv]["name"]] if nx.x + gain >= nx.y else "다음 단계까지 정성 %d" % (nx.y - nx.x - gain)), UI["gold"] if lv < PD.KILN_LEVELS.size() and nx.x + gain >= nx.y else UI["muted"])
-	# 오른쪽: 대기실 병사 (약한 병사부터) — 눌러서 고르기
-	panel(Rect2(312, 56, 322, 300), "대기실 병사 — 눌러서 고르기 (부대 병사는 바칠 수 없음)")
+	# 오른쪽: 대기실 병사 (약한 병사부터) — 눌러서 고르기, 휠·▲▼로 넘겨 보기
 	var list: Array = _sac_list()
+	panel(Rect2(312, 56, 322, 300), "대기실 병사 %d명 — 눌러서 고르기" % list.size())
 	hover_sid = -1
-	for i in mini(list.size(), 40):
+	var rows_all: int = (list.size() + SAC_COLS - 1) / SAC_COLS
+	sac_row = clampi(sac_row, 0, maxi(0, rows_all - SAC_ROWS))
+	for li in SAC_COLS * SAC_ROWS:
+		var i: int = sac_row * SAC_COLS + li
+		if i >= list.size():
+			break
 		var sd2: Dictionary = list[i]
-		var r := Rect2(320 + (i % 8) * 39, 76 + (i / 8) * 48, MINI.x, MINI.y)
-		_draw_mini(r, sd2, sac_pick.has(sd2["id"]), "sac_%d" % sd2["id"])
-		if sac_pick.has(sd2["id"]):
-			draw_rect(r, Color(1.0, 0.45, 0.2, 0.22))
-			text(r.position + Vector2(0, 13), "바침", Color("ffb070"), 12, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		var r := Rect2(320 + (li % SAC_COLS) * 39, 76 + (li / SAC_COLS) * 48, MINI.x, MINI.y)
+		_draw_mini(r, sd2, sac_pick.has(sd2["id"]), "sac_%d" % sd2["id"], SAC_PICK_COL)
 	if list.is_empty():
 		text(Vector2(320, 110), "대기실에 병사가 없습니다", UI["muted"])
-	button(Rect2(320, 322, 150, 28), "약한 병사 고르기", "sac_auto", UI["gold"])
-	button(Rect2(476, 322, 150, 28), "가마에 바치기 (+%d)" % gain, "sac_go", Color("ff9a6a"), not sac_pick.is_empty(), true)
-	text(Vector2(0, 384), "고른 병사 %d명 · 바친 병사는 돌아오지 않습니다 · 별이 높을수록 정성이 큽니다 (별 하나 = ×3)" % sac_pick.size(), UI["muted"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
+	# 스크롤 막대
+	var track := Rect2(600, 96, 26, 200)
+	button(Rect2(600, 74, 26, 20), "▲", "sac_up", UI["gold"], sac_row > 0)
+	button(Rect2(600, 298, 26, 20), "▼", "sac_dn", UI["gold"], sac_row < rows_all - SAC_ROWS)
+	draw_rect(Rect2(track.position.x + 10, track.position.y, 6, track.size.y), Color("2a2236"))
+	if rows_all > 0:
+		var vis: float = minf(1.0, float(SAC_ROWS) / rows_all)
+		var top: float = float(sac_row) / maxf(1.0, rows_all)
+		draw_rect(Rect2(track.position.x + 10, track.position.y + track.size.y * top, 6, maxf(10.0, track.size.y * vis)), UI["gold"])
+	# 고른 수
+	var picked_n: int = sac_pick.size()
+	rrect(Rect2(320, 322, 92, 28), Color(0.1, 0.07, 0.1, 0.9))
+	rline(Rect2(320, 322, 92, 28), SAC_PICK_COL if picked_n > 0 else Color("4a4458"))
+	text(Vector2(320, 341), "고른 병사 %d명" % picked_n, SAC_PICK_COL if picked_n > 0 else UI["muted"], 12, 92.0, HORIZONTAL_ALIGNMENT_CENTER)
+	button(Rect2(416, 322, 84, 28), "약한 병사" if picked_n == 0 else "모두 풀기", "sac_auto", UI["gold"])
+	button(Rect2(504, 322, 122, 28), "가마에 바치기 (+%d)" % gain, "sac_go", Color("ff9a6a"), not sac_pick.is_empty(), true)
+	text(Vector2(0, 384), "바친 병사는 돌아오지 않습니다 · 별이 높을수록 정성이 큽니다 (별 하나 = ×3) · 마우스 휠로 넘겨 보기", UI["muted"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_start_ask() -> void:
@@ -2767,13 +2810,19 @@ func _kiln_glow() -> Color:
 func _draw_kiln_body(offset: Vector2, _door_open: float) -> void:
 	var o := offset + _shake_now
 	# 몸체: 그림(kiln/kiln_body)이 있으면 그림, 없으면 벽돌 도형. 문 안·불·빛은 위에 그린다 (불과 빛은 빛 층)
-	var body := tex("kiln/kiln_body")
+	var body := kiln_body_tex(run.kiln_level() if run != null else 1)
 	if body != null:
 		draw_texture_rect(body, Rect2(o + KILN_BODY_RECT.position, KILN_BODY_RECT.size), false)
 	else:
 		_draw_brick_body(o)
 	_draw_door_base(o)
 	_draw_smoke()
+
+
+## 가마 단계별 몸체 그림 (kiln/kiln_body_lv2..5, 없으면 기본 그림)
+func kiln_body_tex(lv: int) -> Texture2D:
+	var t2 := tex("kiln/kiln_body_lv%d" % lv) if lv >= 2 else null
+	return t2 if t2 != null else tex("kiln/kiln_body")
 
 
 func _draw_brick_body(o: Vector2) -> void:
@@ -3348,7 +3397,7 @@ func _barracks_input() -> void:
 
 
 ## 작은 병사 칸 (대기실·부대 공용)
-func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String) -> void:
+func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := Color(-1, 0, 0)) -> void:
 	buttons.append({"rect": r, "id": id})
 	var gc: Color = GRADE_COL[PD.ROLE_GRADE[s["role"]]]
 	var hov: bool = r.has_point(get_local_mouse_position())
@@ -3357,7 +3406,10 @@ func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String) -> void:
 	if not nine("card_9", r, 5, Color.WHITE.lerp(gc, 0.6).lightened(0.1 if hov else 0.0)):
 		rrect(r, UI["lacquer"])
 		rline(r, gc)
-	if picked:
+	if picked and pick_col.r >= 0.0:
+		# 가마 강화: 등급 색과 겹치지 않는 굵은 테두리만
+		draw_rect(r.grow(-1), pick_col, false, 3.0)
+	elif picked:
 		rline(r.grow(1), UI["gold"])
 		rline(r.grow(2), Color(1.0, 0.85, 0.3, 0.5 + 0.4 * sin(t * 0.2)))
 	if s["tier"] == "legend":

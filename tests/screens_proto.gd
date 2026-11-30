@@ -210,6 +210,20 @@ func _all() -> void:
 	k.state = "kiln_up"
 	await _snap("p05i2_kiln_up")
 	k.sac_pick = []
+	# 가마 단계별 외형 (가마 뽑기 화면)
+	var D3 = load("res://src/proto/data.gd")
+	var keep_exp: int = run.kiln_exp
+	for lv in range(1, D3.KILN_LEVELS.size() + 1):
+		run.kiln_exp = D3.KILN_LEVELS[lv - 1]["need"]
+		run._apply_kiln_level()
+		k.state = "gacha"
+		await _snap("p05i3_kiln_lv%d" % lv)
+	k.state = "kiln_up"
+	k.sac_row = 2
+	await _snap("p05i4_kiln_up_lv5")
+	k.sac_row = 0
+	run.kiln_exp = keep_exp
+	run._apply_kiln_level()
 	k.res_pick = -1
 	k.state = "shop"
 	# 합동 기술 고르기

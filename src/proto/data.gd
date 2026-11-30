@@ -322,20 +322,40 @@ const SYNERGY_COUNT := 3         # (예전) 같은 속성 3이면 합동 기술 
 ## pct: 파도가 적 하나에 주는 피해 = 조합에 드는 병사들(부대에 있는 그 종류 모두)의 공격력 합 × pct (2026-11-28 "조합에 들어가는 병사와 유닛의 공격력을 합한 거에 퍼센트 데미지")
 ## bonus: 파도와 함께 오는 효과 (atk 모든 아군 공격력 / shield 보호막 / heal 회복 / stun 기절 / slow 느리게)
 const COMBOS := {
-	"tide": {"name": "해일 진격", "needs": ["spear", "shield", "archer"], "element": "water", "pct": 0.5, "bonus": "slow", "desc": "물마루가 전장을 휩쓸어 적을 밀어내고 느리게 한다"},
-	"blaze": {"name": "화염 폭풍", "needs": ["slinger", "cannon", "archer"], "element": "fire", "pct": 0.65, "bonus": "", "desc": "불길이 전장을 훑고 지나가며 모두 불태운다"},
-	"quake": {"name": "대지 가르기", "needs": ["axe", "shield", "cavalry"], "element": "earth", "pct": 0.5, "bonus": "stun", "desc": "땅을 갈라 적을 1.5초 기절시킨다"},
-	"march": {"name": "진군의 함성", "needs": ["general", "spear", "cavalry"], "element": "fire", "pct": 0.4, "bonus": "atk", "desc": "불 파도와 함께 모든 아군 6초간 공격력 +40%"},
-	"fortress": {"name": "철벽진", "needs": ["shield", "haetae", "hyeonmu"], "element": "earth", "pct": 0.3, "bonus": "shield", "desc": "흙 파도와 함께 모든 아군에게 최대 체력 25% 보호막"},
-	"rite": {"name": "큰 굿판", "needs": ["healer", "cheoyong", "twin"], "element": "water", "pct": 0.4, "bonus": "heal", "desc": "맑은 물결과 함께 모든 아군 체력 40% 회복"},
-	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 0.7, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
-	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 1.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +40%"},
+	"tide": {"name": "해일 진격", "needs": ["spear", "shield", "archer"], "element": "water", "pct": 2.0, "bonus": "slow", "desc": "물마루가 전장을 휩쓸어 적을 밀어내고 느리게 한다"},
+	"blaze": {"name": "화염 폭풍", "needs": ["slinger", "cannon", "archer"], "element": "fire", "pct": 2.6, "bonus": "", "desc": "불길이 전장을 훑고 지나가며 모두 불태운다"},
+	"quake": {"name": "대지 가르기", "needs": ["axe", "shield", "cavalry"], "element": "earth", "pct": 2.0, "bonus": "stun", "desc": "땅을 갈라 적을 2.5초 기절시킨다"},
+	"march": {"name": "진군의 함성", "needs": ["general", "spear", "cavalry"], "element": "fire", "pct": 1.6, "bonus": "atk", "desc": "불 파도와 함께 모든 아군 6초간 공격력 +60%"},
+	"fortress": {"name": "철벽진", "needs": ["shield", "haetae", "hyeonmu"], "element": "earth", "pct": 1.2, "bonus": "shield", "desc": "흙 파도와 함께 모든 아군에게 최대 체력 40% 보호막"},
+	"rite": {"name": "큰 굿판", "needs": ["healer", "cheoyong", "twin"], "element": "water", "pct": 1.6, "bonus": "heal", "desc": "맑은 물결과 함께 모든 아군 체력 60% 회복"},
+	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 2.8, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
+	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 4.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +60%"},
 }
-const COMBO_ATK := 0.4             # atk: 공격력 +40%
+const EMBER_NEED := 20             # 가마 불씨: 도깨비 20마리 잡으면 가득
+const EMBER_NEED_FIRST := 10       # 첫 판 첫 밤은 10마리
+const EMBER_BASE := 70.0           # 불씨 피해 (챕터·밤 도깨비 체력 배율을 곱한다)
+const EMBER_RADIUS := 52.0         # 불씨가 터지는 반경
+const EMBER_FALL := 18             # 하늘에서 떨어지는 데 걸리는 프레임
+const ENEMY_RUSH_X := 470.0        # 이 x 보다 오른쪽(화면 끝)에서는 도깨비가 달려 들어온다
+const ENEMY_RUSH_SPEED := 3.0      # 그때 속도 (프레임당 px)
+const FIRST_NIGHT_CHARGER_AT := 520   # 첫 밤 돌격 덩치가 나오는 프레임 (밤 시작 약 9초)
+const FIRST_NIGHT_CHARGER_HP := 6.5   # 덩치 체력 ×6.5 (병사는 쫓지 않아 대개 마을에 닿는다 — 불씨 한 번이면 거의 쓰러진다)
+const EMBER_CHARGER_MUL := 6.0     # 가마 불씨는 돌격 덩치에게 6배
+const FIRST_NIGHT_CHARGER_SPEED := 1.6
+const FIRST_SPAWN := 15            # 밤 첫 도깨비가 나오는 프레임 (예전 60)
+const ALLY_SPREAD := 20.0          # 아군끼리 이만큼은 떨어져 선다 (병사 그림 폭 ≈ 30px, 겹쳐 보이지 않게)
+const ALLY_CROWD_COST := 40.0      # 근접 병사가 목표를 고를 때: 이미 붙은 아군 한 명마다 이만큼 먼 것처럼
+const ALLY_LANE_W := 0.6           # 제 줄(배치 높이)에서 위아래로 1px 멀 때마다 이만큼 먼 것처럼
+const ALLY_LANE_RANGE := 90.0      # 쫓아가도 제 줄에서 위아래로 이만큼까지만
+const SKILL_KNOCKBACK := 8.0       # 스킬에 맞으면 밀려나는 거리 (2026-12-01 "스킬 타격감")
+const COMBO_KNOCKBACK := 16.0      # 합동 기술에 맞으면
+const HIT_STAGGER := 8             # 맞고 움찔하는 프레임
+const COMBO_ATK := 0.6             # atk: 공격력 +60% (2026-12-01 "합동 공격 메리트")
 const COMBO_ATK_FRAMES := 360      # 6초
-const COMBO_SHIELD := 0.25         # shield: 최대 체력 25%
-const COMBO_HEAL := 0.4            # heal: 최대 체력 40%
-const COMBO_STUN := 90             # stun: 1.5초
+const COMBO_SHIELD := 0.4          # shield: 최대 체력 40%
+const COMBO_HEAL := 0.6            # heal: 최대 체력 60%
+const COMBO_STUN := 150            # stun: 2.5초
+const COMBO_STAR_BONUS := 0.25     # 참여 병사 별 평균이 1 오를 때마다 합동 기술 피해 +25%
 
 
 ## 이 병사들(역할 목록)로 합동 기술을 쓸 수 있나
@@ -371,7 +391,7 @@ static func combo_roles(id: String) -> Array:
 ## 합동 기술 설명 (실제 계산과 같은 수치)
 static func combo_dmg_text(id: String) -> String:
 	var c: Dictionary = COMBOS[id]
-	var e: String = {"water": "밀어내고 느리게", "fire": "화상", "earth": "1.5초 기절"}[c["element"]]
+	var e: String = {"water": "밀어내고 느리게", "fire": "화상", "earth": "2.5초 기절"}[c["element"]]
 	return "참여 병사 공격력 합의 %d%% 피해 + %s" % [roundi(c["pct"] * 100.0), e]
 
 
@@ -405,13 +425,33 @@ const ENEMIES := {
 	"king": {"name": "도깨비 왕", "hp": 8000.0, "atk": 60.0, "speed": 0.32, "range": 34.0, "cd": 60, "village": 120.0, "radius": 24.0, "heavy": true, "armor": 5.0, "summon": ["brute", 220]},
 }
 const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
+## 유약 상성 (2026-12-01 "2챕터부터는 ... 조합도 그렇고 클리어 공략할 만한 요소"): 약한 유약 피해 ×1.5, 강한 유약 ×0.6
+const ENEMY_AFFINITY := {
+	"fox": {"weak": "water", "resist": "fire"}, "gumiho": {"weak": "water", "resist": "fire"},
+	"armored": {"weak": "earth", "resist": "water"}, "imugi": {"weak": "earth", "resist": "water"},
+	"ghost": {"weak": "fire", "resist": "earth"}, "reaper": {"weak": "fire", "resist": "earth"},
+	"giant": {"weak": "water", "resist": "earth"}, "king": {"weak": "water", "resist": "earth"},
+}
+const AFFINITY_WEAK := 1.5
+const AFFINITY_RESIST := 0.6
+const GLAZE_SHORT := {"water": "물(청자)", "fire": "불(진사)", "earth": "흙(흑유)"}
+
+
+## 그 챕터의 상성 안내 한 줄 ("" 이면 없음)
+static func chapter_affinity_text(chapter: int) -> String:
+	var ch: Dictionary = CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]
+	var key: String = ch["new"] if ch["new"] != "" else ch["boss"]
+	if not ENEMY_AFFINITY.has(key):
+		return ""
+	var af: Dictionary = ENEMY_AFFINITY[key]
+	return "%s·%s: %s에 약함 · %s에 강함 → %s 병사 추천" % [ENEMIES[key]["name"], ENEMIES[ch["boss"]]["name"], GLAZE_SHORT[af["weak"]], GLAZE_SHORT[af["resist"]], GLAZE_SHORT[af["weak"]]]
 
 ## 챕터: 아침 5번·밤 5번. 다섯째 밤에 대장. hp: 도깨비 체력 배율 (챕터 첫 밤 기준)
 const CHAPTERS := [
 	{"name": "마을 어귀", "new": "", "boss": "chief", "hp": 1.0, "boss_hp": 1.0},
 	{"name": "여우골 숲", "new": "fox", "boss": "gumiho", "hp": 2.4, "boss_hp": 0.8},
-	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 6.8, "boss_hp": 0.65},
-	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 16.0, "boss_hp": 0.65},
+	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 9.0, "boss_hp": 0.65},
+	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 18.0, "boss_hp": 0.65},
 	{"name": "도깨비 성", "new": "giant", "boss": "king", "hp": 20.0, "boss_hp": 0.65},
 ]
 const CHAPTER_NEW_EVERY := 3      # 챕터의 새 적: 도깨비 3마리마다 1마리가 새 적으로
@@ -440,7 +480,7 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	var st := func(kind: String) -> Dictionary:
 		return {} if hp_mul == 1.0 else {"hp": ENEMIES[kind]["hp"] * hp_mul, "atk": ENEMIES[kind]["atk"] * sqrt(ch_mul)}
 	var plan: Array = []
-	var f := 60
+	var f := FIRST_SPAWN
 	var k := 0
 	while f <= 1100:
 		k += 1
@@ -459,6 +499,9 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 		plan.append([f2, "imp", st.call("imp")])
 	for f3 in brutes:
 		plan.append([f3, "brute", st.call("brute")])
+	if n == 1 and big_army:
+		# 첫 밤 긴장 (2026-12-01 "E"): 병사를 무시하고 마을로 곧장 돌진하는 단단한 덩치 한 마리 — 가마 불씨를 쓸 자리
+		plan.append([FIRST_NIGHT_CHARGER_AT, "brute", {"hp": ENEMIES["brute"]["hp"] * FIRST_NIGHT_CHARGER_HP * ch_mul, "sneak": true, "heavy": true, "charger": true, "name": "돌격 덩치", "speed": ENEMIES["brute"]["speed"] * FIRST_NIGHT_CHARGER_SPEED}])
 	for i in (ARMY_RUSH + (n - 1) * 4) if big_army else (WAVE_RUSH + (n - 1) * 2):
 		plan.append([1150 + i * 12, "goblin", st.call("goblin")])
 	plan.sort_custom(func(a, b): return a[0] < b[0])
@@ -491,6 +534,19 @@ static func boss_skills(chapter: int) -> Array:
 	return order.slice(0, n)
 
 
+# ---------- 가마 등급 (2026-12-01 "가마도 등급을 올릴 수 있도록 ... 유닛을 제물로 바쳐서 업그레이드") ----------
+## 정성(제물로 쌓은 값)이 need 이상이면 그 단계. 효과는 앞 단계 것을 모두 가진다
+const KILN_LEVELS := [
+	{"name": "흙가마", "need": 0, "desc": "기본 가마"},
+	{"name": "벽돌가마", "need": 12, "desc": "안전한 불 +1 (불 5까지 절대 안 깨짐)", "safe": 1},
+	{"name": "오름가마", "need": 35, "desc": "상품 확률 +8%", "fine": 0.08},
+	{"name": "청자가마", "need": 80, "desc": "요변 확률 +4%", "legend": 0.04},
+	{"name": "왕실 가마", "need": 160, "desc": "쌍둥이: 구울 때 15% 확률로 같은 병사가 하나 더", "twin": 0.15},
+]
+## 제물 정성: 등급 값 × 3^(별-1) (별 하나 = 같은 병사 셋) × 품질 (상품 1.5 · 요변 2)
+const SACRIFICE_GRADE := {"common": 1, "uncommon": 2, "rare": 4, "hero": 8, "legendary": 16, "mythic": 30}
+const SACRIFICE_TIER := {"normal": 1.0, "fine": 1.5, "legend": 2.0}
+
 # ---------- 데모 ----------
 const VERSION := "0.1.0"
 const DEMO := true                # 처음 화면에 DEMO 표시
@@ -500,7 +556,7 @@ const DEMO_LAST_CHAPTER := 3      # 데모는 챕터 3 최종 보스까지 (2026
 const KILN_NIGHTS := 6            # 챕터마다 밤 6번, 여섯째 밤은 최종 보스 (2026-11-28 "각 챕터별로 6번째 밤 ... 최종 보스")
 const BOSS_STAGE_HP := 1.6        # 최종 보스는 예전 대장보다 체력 ×1.6
 const BOSS_REWARD_MUL := 1.5      # 최종 보스 밤 보상 = 보통 밤의 1.5배 (뽑기권·흙·진주)
-const BOSS_START := 60            # 보스·호위가 나오는 프레임
+const BOSS_START := 15            # 보스·호위가 나오는 프레임
 const BOSS_ESCORTS := 10          # 호위 도깨비 수
 const BOSS_ESCORT_HP := 1.8       # 호위는 다섯째 밤 도깨비보다 단단하다
 const BOSS_ESCORT_KINDS := ["goblin", "new", "goblin", "imp", "new", "brute", "goblin", "new", "imp", "brute"]

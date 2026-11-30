@@ -48,6 +48,7 @@ var chapter_time := 0.0          # 이번 챕터 밤 전투 시간 합 (초) —
 var last_chapter_time := 0.0     # 방금 넘긴 챕터의 시간
 var total_kills := 0
 var nights_cleared := 0
+var kiln_exp := 0                # 가마 정성 (제물로 쌓인다) → 가마 등급
 var last_chapter: int = D.CHAPTERS.size()   # 이 판의 마지막 챕터 (데모는 D.DEMO_LAST_CHAPTER)
 
 
@@ -194,6 +195,46 @@ func can_start_night() -> bool:
 
 
 ## 합동 기술: 지금 부대로 쓸 수 있나 / 고르기 (하나만)
+## 자동 편성 (2026-12-01 "부대 편성할 때, 자동으로 편성되는 기능"):
+## 고른 합동 기술에 필요한 병사(그 역할에서 가장 센)를 먼저, 나머지는 센 순서로 자리만큼. 가마에 들어간 병사는 그대로 둔다
+func soldier_power(s: Dictionary) -> float:
+	return D.STAR_MUL[s["star"]] * D.TIER_MUL[s["tier"]] * (1.0 + D.GRADES.find(D.ROLE_GRADE[s["role"]])) * (1.2 if s.get("promo", "") != "" else 1.0)
+
+
+func auto_army() -> bool:
+	if state != "prep":
+		return false
+	var pool: Array = (army + reserve).filter(func(x): return not is_queued(x["id"]))
+	pool.sort_custom(func(a, b): return soldier_power(a) > soldier_power(b))
+	var pick: Array = []
+	if combo != "":
+		var need: Array = D.COMBOS[combo]["needs"]
+		for r in need:
+			for s in pool:
+				if s["role"] == r and not pick.has(s):
+					pick.append(s)
+					break
+		if D.COMBOS[combo].has("any"):
+			var got := 0
+			for s2 in pool:
+				if got >= D.COMBOS[combo]["any"][1]:
+					break
+				if D.COMBOS[combo]["any"][0].has(s2["role"]) and not pick.has(s2) and not pick.any(func(x): return x["role"] == s2["role"]):
+					pick.append(s2)
+					got += 1
+	for s3 in pool:
+		if pick.size() >= cap():
+			break
+		if not pick.has(s3):
+			pick.append(s3)
+	pick = pick.slice(0, cap())
+	var before: Array = army.map(func(x): return x["id"])
+	var queued: Array = (army + reserve).filter(func(x): return is_queued(x["id"]))
+	army = pick.duplicate()
+	reserve = (pool.filter(func(x): return not pick.has(x)) + queued.filter(func(x): return not pick.has(x)))
+	return before != army.map(func(x): return x["id"])
+
+
 func army_roles() -> Array:
 	var out: Array = []
 	for s in army:
@@ -433,6 +474,10 @@ func fire(bet := false) -> Array:
 				var ns := _add_soldier(q["role"], q["element"], rr["tier"])
 				new_ids.append(ns["id"])
 				r["id"] = ns["id"]
+				# 왕실 가마: 쌍둥이 — 같은 병사가 하나 더
+				if kiln_twin() > 0.0 and rng.randf() < kiln_twin():
+					var tw := _add_soldier(q["role"], q["element"], rr["tier"], 1, true)
+					r["twin"] = tw["id"]
 		else:
 			var s := soldier(q["id"])
 			r["before"] = s["tier"]
@@ -448,6 +493,67 @@ func fire(bet := false) -> Array:
 	if bet:
 		_bet(new_ids)
 	return results
+
+
+# ---------------- 가마 등급 · 제물 ----------------
+func kiln_level() -> int:
+	var lv := 1
+	for i in D.KILN_LEVELS.size():
+		if kiln_exp >= D.KILN_LEVELS[i]["need"]:
+			lv = i + 1
+	return lv
+
+
+## 다음 단계까지 [지금 정성, 다음 단계 필요] (최고 단계면 [need, need])
+func kiln_next() -> Vector2i:
+	var lv := kiln_level()
+	if lv >= D.KILN_LEVELS.size():
+		var top: int = D.KILN_LEVELS[-1]["need"]
+		return Vector2i(top, top)
+	return Vector2i(kiln_exp, D.KILN_LEVELS[lv]["need"])
+
+
+func _kiln_sum(key: String) -> float:
+	var v := 0.0
+	for i in kiln_level():
+		v += float(D.KILN_LEVELS[i].get(key, 0.0))
+	return v
+
+
+func kiln_twin() -> float:
+	return _kiln_sum("twin")
+
+
+## 가마 등급 효과를 가마에 반영 (전술 강화 효과 + 가마 등급)
+func _apply_kiln_level() -> void:
+	kiln.safe_bonus = int(meta.get("safe_heat", 0.0)) + int(_kiln_sum("safe"))
+	kiln.fine_bonus = meta.get("fine_bonus", 0.0) + _kiln_sum("fine")
+	kiln.legend_bonus = meta.get("legend_bonus", 0.0) + _kiln_sum("legend")
+
+
+static func sacrifice_value(s: Dictionary) -> int:
+	return roundi(D.SACRIFICE_GRADE[D.ROLE_GRADE[s["role"]]] * pow(3.0, s["star"] - 1) * D.SACRIFICE_TIER[s["tier"]])
+
+
+## 병사를 가마에 바친다 (대기실 병사만, 가마에 들어간 병사는 안 됨)
+func sacrifice(ids: Array) -> Dictionary:
+	if state != "prep":
+		return {}
+	var lv0 := kiln_level()
+	var gain := 0
+	var n := 0
+	for id in ids:
+		if in_army(id) or is_queued(id):
+			continue
+		var s := soldier(id)
+		if s.is_empty():
+			continue
+		gain += sacrifice_value(s)
+		_remove(id)
+		n += 1
+	kiln_exp += gain
+	_apply_kiln_level()
+	return {"gain": gain, "count": n, "level_up": kiln_level() - lv0}
 
 
 # ---------------- 가마신과 내기 ----------------
@@ -513,6 +619,10 @@ func start_night():
 	draft_offer = []
 	b.reinforce_ok = can_reinforce()
 	b.draft_every = D.DRAFT_KILLS if chapter >= D.DRAFT_FROM_CHAPTER else 0
+	if chapter == 1 and night == 1:
+		b.ember_need = D.EMBER_NEED_FIRST   # 첫 밤은 돌격 덩치가 오기 전에 한 번 찰 만큼
+	# 가마 불씨 위력: 그 밤 도깨비 체력 배율만큼 (챕터가 올라도 쓸모 있게)
+	b.ember_power = D.EMBER_BASE * chapter_info()["hp"] * (1.0 + D.NIGHT_HP_GROWTH * (mini(night, D.KILN_NIGHTS - 1) - 1))
 	b.draft_next = D.DRAFT_KILLS
 	b.village_hp = village_hp
 	b.combo_id = combo

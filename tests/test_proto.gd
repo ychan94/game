@@ -107,3 +107,23 @@ func test_balance_safe_vs_lucky_kiln() -> bool:
 	check(safe["wins"] >= 3, "안전한 군대도 첫 밤은 절반은 지켜야 (억울함 방지): %s" % [safe])
 	check(lucky2["wins"] == 6 and lucky2["hp"] > safe2["hp"] + 20.0, "운 좋은 군대는 둘째 밤에 확실히 낫다: %s vs %s" % [lucky2, safe2])
 	return true
+
+
+## 2챕터부터 공략 요소: 적마다 약한 유약 ×1.5, 강한 유약 ×0.6 (2026-12-01)
+func test_enemy_affinity() -> bool:
+	for kind in PD.ENEMY_AFFINITY:
+		var af: Dictionary = PD.ENEMY_AFFINITY[kind]
+		var dmg := {}
+		for el in ["water", "fire", "earth"]:
+			var b = Battle.new(3)
+			var e = b.add_enemy(kind, 100.0, {"hp": 100000.0, "armor": 0.0})
+			b._hit_elem = el
+			var before: float = e.hp
+			b._hurt(e, 100.0, null, false)
+			dmg[el] = before - e.hp
+		var other: String = ["water", "fire", "earth"].filter(func(x): return x != af["weak"] and x != af["resist"])[0]
+		check(dmg[af["weak"]] > dmg[other] * 1.4, "%s: 약한 유약이 더 아파야 한다" % kind)
+		check(dmg[af["resist"]] < dmg[other] * 0.7, "%s: 강한 유약은 덜 아파야 한다" % kind)
+	for c in range(2, PD.CHAPTERS.size() + 1):
+		check(PD.chapter_affinity_text(c) != "", "챕터 %d 상성 안내" % c)
+	return true

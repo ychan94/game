@@ -44,6 +44,8 @@ func play(seed_value: int, heat: int, max_chapter := 1) -> Dictionary:
 		var b = run.start_night()
 		while not b.done and b.frame < 60 * 90:
 			b.step()
+			if b.ember_ready():
+				b.cast_ember(b.ember_best_spot())   # 봇도 가마 불씨를 쓴다 (가장 몰린 곳)
 			# 봇도 고르기에 답한다 (2026-11-28 전술 뽑기·원군): 첫 카드 / 가장 센 대기실 병사 3명
 			if b.pending == "draft":
 				run.roll_draft()
@@ -1290,4 +1292,109 @@ func test_lord_profile() -> bool:
 	m2.load_saved()
 	check(m2.lord_name == "흙도공" and m2.lord_exp == 20, "군주 이름·경험이 저장된다")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta_lord.cfg"))
+	return true
+
+
+## 화면 사건 처리(match)에 같은 칸이 둘이면 뒤의 것은 실행되지 않는다 (2026-12-01 합동 기술 컷신·화살이 사라졌던 원인)
+func test_event_match_unique() -> bool:
+	var src := FileAccess.get_file_as_string("res://src/game/proto_base.gd")
+	var a := src.find("for e in battle.events:")
+	var b := src.find("# ---------------- 그리기 도우미")
+	check(a > 0 and b > a, "사건 처리 부분을 찾는다")
+	var seen := {}
+	var dup: Array = []
+	var re := RegEx.new()
+	re.compile("(?m)^\\t\\t\\t\"([a-z_]+)\"(?:, \"[a-z_]+\")*:")
+	for m in re.search_all(src.substr(a, b - a)):
+		var k: String = m.get_string(1)
+		if seen.has(k):
+			dup.append(k)
+		seen[k] = true
+	check(dup.is_empty(), "사건 칸이 겹치지 않는다 %s" % str(dup))
+	check(seen.has("synergy") and seen.has("shot") and seen.has("hit"), "합동 기술·화살·맞음 칸이 있다")
+	return true
+
+
+
+## 가마 불씨: 잡을 때마다 차고, 가득 차면 누른 자리에 떨어져 반경 안 도깨비만 맞는다 (2026-12-01 "D")
+func test_kiln_ember() -> bool:
+	var b = Battle.new(5, [])
+	b.spawn_queue = []
+	b.ember_power = 50.0
+	check(not b.cast_ember(Vector2(400, 130)), "가득 차지 않으면 못 쓴다")
+	var near = b.add_enemy("goblin", 130.0)
+	near.pos = Vector2(400, 130)
+	near.max_hp = 200.0
+	near.hp = 200.0
+	var far = b.add_enemy("goblin", 30.0)
+	far.pos = Vector2(400, 30)
+	far.max_hp = 200.0
+	far.hp = 200.0
+	b.ember = b.ember_need
+	check(b.ember_ready(), "도깨비 %d마리면 가득" % PD.EMBER_NEED)
+	check(b.cast_ember(Vector2(400, 130)) and b.ember == 0, "쓰면 게이지가 비고")
+	check(near.hp == 200.0, "바로 터지지 않고 떨어지는 동안 기다린다")
+	for i in PD.EMBER_FALL + 1:
+		b.step()
+	check(near.hp < 200.0 and near.burn_t > 0, "떨어진 자리의 도깨비는 맞고 불탄다")
+	check(far.hp == 200.0, "반경 밖은 안 맞는다")
+	var k0: int = b.ember
+	near.hp = 1.0
+	b._hurt(near, 5.0, null, false)
+	check(b.ember == k0 + 1, "도깨비를 잡으면 게이지가 찬다")
+	return true
+
+
+## 자동 편성: 합동 기술 병사 먼저, 나머지는 센 순서, 자리만큼 (2026-12-01)
+func test_auto_army() -> bool:
+	var run = KilnRun.new(61)
+	for i in 6:
+		run._add_soldier("spear", "fire", "normal", 1, true)
+	run._add_soldier("shield", "water", "normal", 1, true)
+	run._add_soldier("archer", "water", "normal", 1, true)
+	run._add_soldier("general", "fire", "legend", 3, true)
+	run._add_soldier("dragon", "water", "normal", 2, true)
+	run.army = []
+	run.reserve = run.reserve
+	var cap: int = run.cap()
+	run.set_combo("tide")
+	check(run.auto_army(), "편성이 바뀐다")
+	check(run.army.size() == mini(cap, 10), "자리만큼 채운다 (%d)" % run.army.size())
+	var roles: Array = run.army.map(func(s): return s["role"])
+	check(roles.has("shield") and roles.has("archer") and roles.has("spear"), "고른 합동 기술(해일)에 필요한 병사가 들어간다")
+	check(roles.has("general") and roles.has("dragon"), "센 병사가 들어간다")
+	check(run.army.size() + run.reserve.size() == 10, "병사를 잃지 않는다")
+	check(not run.auto_army(), "다시 누르면 그대로")
+	return true
+
+
+## 가마 등급: 대기실 병사를 바쳐 정성 → 단계가 오르고 효과 (안전한 불 +1 ... 왕실 가마 쌍둥이) (2026-12-01)
+func test_kiln_level() -> bool:
+	var run = KilnRun.new(71)
+	check(run.kiln_level() == 1, "처음은 흙가마")
+	var ids: Array = []
+	for i in 12:
+		ids.append(run._add_soldier("spear", "fire", "normal", 1, true)["id"])
+	var a = run._add_soldier("archer", "water", "normal", 1)
+	check(run.in_army(a["id"]), "부대 병사 하나")
+	var r: Dictionary = run.sacrifice(ids + [a["id"]])
+	check(r["count"] == 12 and r["gain"] == 12, "대기실 병사만 바친다 (부대 병사는 안 됨), 일반 ★1 = 정성 1")
+	check(run.kiln_level() == 2 and r["level_up"] == 1, "정성 12 → 벽돌가마")
+	check(run.kiln.safe_bonus >= 1, "벽돌가마: 안전한 불 +1")
+	var hero = run._add_soldier("general", "fire", "legend", 3, true)
+	check(KilnRun.sacrifice_value(hero) == 8 * 9 * 2, "영웅 ★3 요변 = 8 × 9 × 2")
+	run.sacrifice([hero["id"]])
+	check(run.kiln_level() == 4, "청자가마까지 (정성 %d)" % run.kiln_exp)
+	run.kiln_exp = 999
+	run._apply_kiln_level()
+	check(run.kiln_level() == 5 and run.kiln_twin() > 0.0, "왕실 가마: 쌍둥이")
+	var n0: int = run.army.size() + run.reserve.size()
+	var twins := 0
+	for i in 40:
+		run.draw("spear", "fire")
+		var res: Array = run.fire()
+		for x in res:
+			if x.has("twin"):
+				twins += 1
+	check(twins > 0, "구우면 가끔 쌍둥이가 나온다 (%d번)" % twins)
 	return true

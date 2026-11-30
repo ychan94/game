@@ -55,7 +55,8 @@ const RECORDS_KEEP := 5          # 챕터마다 남기는 기록 수
 var embers := 0                  # 불씨
 var levels := {}                 # 칸 → 단계
 var lord_name := ""              # 군주 이름 (2026-12-01 "닉네임 ... 군주 같은 개념으로 왼쪽 위에 프로필")
-var lord_exp := 0                # 넘긴 밤 수의 합 (판이 끝날 때 더한다) → 군주 단계
+var lord_exp := 0
+var prologue_done := false       # 맛보기 전투를 봤나 (처음 한 번)                # 넘긴 밤 수의 합 (판이 끝날 때 더한다) → 군주 단계
 var best := {}                   # 가장 멀리 간 판 {chapter, night, kills, date}
 var records := {}                # "1".."5" → [{time, date, army}] (빠른 순)
 var path := SAVE
@@ -133,6 +134,7 @@ func save() -> void:
 	cf.set_value("meta", "best", best)
 	cf.set_value("meta", "lord_name", lord_name)
 	cf.set_value("meta", "lord_exp", lord_exp)
+	cf.set_value("meta", "prologue_done", prologue_done)
 	cf.set_value("meta", "embers", embers)
 	cf.set_value("meta", "levels", levels)
 	cf.set_value("meta", "records", records)
@@ -149,6 +151,7 @@ func load_saved() -> void:
 	best = cf.get_value("meta", "best", {})
 	lord_name = cf.get_value("meta", "lord_name", "")
 	lord_exp = cf.get_value("meta", "lord_exp", 0)
+	prologue_done = cf.get_value("meta", "prologue_done", false)
 
 
 # ---------------- 군주 (닉네임·단계) ----------------

@@ -50,6 +50,14 @@ func _all() -> void:
 	await _frames(2)
 	await _snap("p00g_naming")
 	k.name_edit.visible = false
+	# 맛보기 전투 (처음 한 번)
+	k._start_prologue()
+	for i in 200:
+		await physics_frame
+	await _snap("p00h_prologue")
+	k.battle = null
+	k.cutin = {}
+	k.ult = {}
 	k.state = "title"
 	k.meta.lord_name = "가마군주"
 	k.meta.lord_exp = 8
@@ -196,6 +204,26 @@ func _all() -> void:
 	k.state = "barracks"
 	k.res_pick = run.reserve[3]["id"]
 	await _snap("p05i_kiln_barracks")
+	# 가마 강화: 대기실 병사를 제물로
+	run.kiln_exp = 20
+	k.sac_pick = [run.reserve[0]["id"], run.reserve[1]["id"], run.reserve[4]["id"]]
+	k.state = "kiln_up"
+	await _snap("p05i2_kiln_up")
+	k.sac_pick = []
+	# 가마 단계별 외형 (가마 뽑기 화면)
+	var D3 = load("res://src/proto/data.gd")
+	var keep_exp: int = run.kiln_exp
+	for lv in range(1, D3.KILN_LEVELS.size() + 1):
+		run.kiln_exp = D3.KILN_LEVELS[lv - 1]["need"]
+		run._apply_kiln_level()
+		k.state = "gacha"
+		await _snap("p05i3_kiln_lv%d" % lv)
+	k.state = "kiln_up"
+	k.sac_row = 2
+	await _snap("p05i4_kiln_up_lv5")
+	k.sac_row = 0
+	run.kiln_exp = keep_exp
+	run._apply_kiln_level()
 	k.res_pick = -1
 	k.state = "shop"
 	# 합동 기술 고르기
@@ -221,6 +249,7 @@ func _all() -> void:
 		await physics_frame
 		if not k.cutin.is_empty() and k.cutin["t"] > 40:
 			break
+	await _snap("p05n0_preview_cutin")
 	await _frames(60)
 	await _snap("p05n_preview_combo")
 	k.pv_close_now()
@@ -270,7 +299,7 @@ func _all() -> void:
 			k.hitstop = k.CUTIN_LEN
 			await _frames(40)
 			await _snap("p06d_kiln_cutin")
-			k.cutin = {"element": "fire", "name": "사신 강림", "count": 2, "who": who, "t": 0, "life": k.CUTIN_LEN, "combo": "guardians", "roles": ["dragon", "jujak"]}
+			k.cutin = {"element": "fire", "name": "사신 강림", "count": 2, "who": who, "t": 0, "life": k.CUTIN_LEN, "combo": "guardians", "roles": ["dragon", "jujak", "hyeonmu"], "elems": {"dragon": "fire", "jujak": "water", "hyeonmu": "earth"}}
 			await _frames(40)
 			await _snap("p06d2_cutin_guardians")
 		if k.battle.pending == "draft" and not got_draft:

@@ -34,6 +34,7 @@ class U:
 	var regen := 0.0         # 장비(약 호리병): 초당 최대 체력의 몇 할을 회복
 	var armor := 0.0         # 적: 한 대마다 이만큼 피해를 깎는다
 	var sneak := false       # 적: 아군을 피해 마을로 파고든다
+	var charger := false     # 적: 첫 밤 돌격 덩치 (병사는 쫓지 않고, 가마 불씨에 크게 맞는다)
 	var boss_dmg := 0.0      # 아군: 대장에게 주는 피해 +
 	var star := 1            # 아군: 별 (화면 표시)
 	var heavy := false       # 적: 밀리지 않는다 (대장·거인·원귀)
@@ -100,6 +101,12 @@ var village_guard := 0.0       # 전술 강화: 마을이 받는 피해 감소
 var boss_casts: Array = []      # 최종 보스 스킬 예고 [{id, unit, t, warn, pos: [Vector2..], radius}] — 화면이 경고 원을 그린다
 var _hit_tag := ""               # 화면용: 지금 피해가 스킬("skill")·합동 기술("combo")에서 왔나
 var _hit_elem := ""
+var _kb_pending := {}
+## 가마 불씨 (2026-12-01 "D"): 도깨비를 잡을 때마다 차고, 가득 차면 누른 자리에 불덩이 (떨어지는 데 EMBER_FALL 프레임)
+var ember := 0
+var ember_need: int = D.EMBER_NEED
+var ember_power: float = D.EMBER_BASE
+var ember_drops: Array = []       # 떨어지는 중 [{pos, t}]             # 이번 스킬·합동 기술에 맞은 적 (끝난 뒤 한 번 밀어낸다)
 var _summons: Array = []        # 이번 프레임에 대장이 부른 부하 [[종류, 자리, 능력치]]
 
 
@@ -208,6 +215,7 @@ func add_enemy(kind: String, y: float, stat_override := {}) -> U:
 	u.armor = s.get("armor", 0.0)
 	u.heavy = s.get("heavy", false)
 	u.sneak = s.get("sneak", false)
+	u.charger = s.get("charger", false)
 	if s.get("final", false):
 		u.name = "최종 보스 · " + u.name
 	if u.sneak:
@@ -235,6 +243,7 @@ func step() -> void:
 	_synergy()
 	_move_waves()
 	_tick_boss_casts()
+	_tick_embers()
 	for u in units:
 		if u.alive:
 			_act(u)
@@ -244,6 +253,7 @@ func step() -> void:
 		events.append({"kind": "summon", "pos": m.pos, "unit": m.id, "who": m.kind})
 	_summons.clear()
 	_spread_enemies()
+	_spread_allies()
 	var keep: Array = []
 	for u in units:
 		if u.alive:
@@ -349,6 +359,59 @@ func _tick_boss_casts() -> void:
 	boss_casts = keep
 
 
+## 가마 불씨 ------------------------------------------------------------
+func ember_ready() -> bool:
+	return ember >= ember_need and not done
+
+
+## 누른 자리에 불씨를 떨어뜨린다 (가득 찼을 때만). 화면 밖·마을 뒤는 전장 안으로 당긴다
+func cast_ember(pos: Vector2) -> bool:
+	if not ember_ready():
+		return false
+	ember = 0
+	var p := Vector2(clampf(pos.x, VILLAGE_X + 20.0, FIELD.size.x - 10.0), clampf(pos.y, 10.0, FIELD.size.y - 10.0))
+	ember_drops.append({"pos": p, "t": D.EMBER_FALL})
+	events.append({"kind": "ember_cast", "pos": p})
+	return true
+
+
+## 도깨비가 가장 많이 몰린 자리 (봇·F 키)
+func ember_best_spot() -> Vector2:
+	var best := Vector2(400, 130)
+	var bn := -1
+	for a in units:
+		if not (a.alive and a.team == "enemy") or a.pos.x > FIELD.size.x - 10.0:
+			continue
+		var n := 0
+		for b in units:
+			if b.alive and b.team == "enemy" and a.pos.distance_to(b.pos) <= D.EMBER_RADIUS:
+				n += 1
+		if n > bn:
+			bn = n
+			best = a.pos
+	return best
+
+
+func _tick_embers() -> void:
+	var keep: Array = []
+	for d in ember_drops:
+		d["t"] -= 1
+		if d["t"] > 0:
+			keep.append(d)
+			continue
+		_hit_tag = "skill"
+		_hit_elem = "fire"
+		for u in units:
+			if u.alive and u.team == "enemy" and u.pos.distance_to(d["pos"]) <= D.EMBER_RADIUS + u.radius:
+				_hurt(u, ember_power * (D.EMBER_CHARGER_MUL if u.charger else 1.0), null, true)
+				u.burn_t = D.BURN_FRAMES
+		_apply_knockback(D.COMBO_KNOCKBACK)
+		_hit_tag = ""
+		_hit_elem = ""
+		events.append({"kind": "ember", "pos": d["pos"], "radius": D.EMBER_RADIUS})
+	ember_drops = keep
+
+
 ## 고르기가 끝나면 다시 돌린다
 func resume() -> void:
 	pending = ""
@@ -412,7 +475,8 @@ func _act(u: U) -> void:
 			_attack(u, target)
 		else:
 			u.tgt = null
-			u.pos.x -= spd
+			# 화면 오른쪽 끝에서는 달려 들어온다 (2026-12-01 첫 1분: 밤 시작 3초 안에 첫 맞붙음)
+			u.pos.x -= maxf(spd, D.ENEMY_RUSH_SPEED) if u.pos.x > D.ENEMY_RUSH_X and spd > 0.0 else spd
 			if target != null and absf(target.pos.y - u.pos.y) > 4.0 and u.pos.distance_to(target.pos) < 120.0:
 				u.pos.y += signf(target.pos.y - u.pos.y) * spd * 0.6
 			if u.pos.x <= VILLAGE_X:
@@ -442,7 +506,12 @@ func _act(u: U) -> void:
 			_attack(u, target)
 		elif spd > 0.0 and (target.pos.distance_to(u.home) < D.ALLY_LEASH + D.ALLY_AGGRO or target.tgt == u):
 			u.idle_t = 0
-			u.pos += (target.pos - u.pos).normalized() * spd
+			# 적 정면 한 점으로 몰리지 않게: 왼쪽 위·가운데·아래로 나눠 붙는다. 제 줄에서 너무 멀리는 안 간다 (나를 때리는 적은 예외)
+			var slot := Vector2(-(target.radius + u.radius) * 0.7, ((u.id % 3) - 1) * (target.radius + 4.0))
+			var dest: Vector2 = target.pos + slot
+			if target.tgt != u:
+				dest.y = clampf(dest.y, u.home.y - D.ALLY_LANE_RANGE, u.home.y + D.ALLY_LANE_RANGE)
+			u.pos += (dest - u.pos).normalized() * minf(spd, u.pos.distance_to(dest))
 			u.pos.x = minf(u.pos.x, ALLY_MAX_X)
 		else:
 			u.idle_t += 1
@@ -460,14 +529,25 @@ func _pick_target(u: U):
 	var sd := INF
 	var strong = null
 	var sh := -1.0
+	var crowd := {}
+	if u.team == "ally" and u.range < 60.0:
+		# 근접 병사는 이미 여럿이 붙은 적을 덜 고른다 (한 점에 몰려 겹치지 않게 — 2026-12-01 "병사들이 겹쳐 보이니까")
+		for o in units:
+			if o.alive and o.team == "ally" and o != u and o.tgt != null and o.range < 60.0:
+				crowd[o.tgt.id] = crowd.get(o.tgt.id, 0) + 1
 	for t in units:
 		if not t.alive or t.team == u.team:
 			continue
 		if u.team == "ally" and t.pos.x > VISIBLE_X:
 			continue   # 아직 화면 밖
 		var d: float = u.pos.distance_to(t.pos)
-		if d < bd:
-			bd = d
+		if u.team == "ally" and t.charger and d > t.radius + u.radius + 30.0:
+			continue   # 돌격 덩치는 병사가 쫓거나 쏘지 않는다 (곁에 오면 때린다) — 가마 불씨로 막는 적
+		var score: float = d + D.ALLY_CROWD_COST * maxi(0, crowd.get(t.id, 0) - (1 if t.radius > 12.0 else 0))
+		if u.team == "ally" and u.range < 60.0:
+			score += absf(t.pos.y - u.home.y) * D.ALLY_LANE_W   # 제 줄(배치한 높이)의 적을 먼저 (2026-12-01 "근접 유닛들이 몰려다니는")
+		if score < bd:
+			bd = score
 			best = t
 		if u.team == "ally" and u.kind == "sniper" and d <= u.range and t.hp > sh:
 			sh = t.hp
@@ -495,7 +575,7 @@ func _pick_target(u: U):
 		# 붙잡은 목표가 살아 있고 너무 멀어지지 않았으면 그대로 (신궁은 사거리 안 가장 강한 적)
 		if u.kind != "sniper" and u.tgt != null and u.tgt.alive and u.pos.distance_to(u.tgt.pos) <= maxf(u.range + 40.0, D.ALLY_AGGRO * 1.3):
 			return u.tgt
-		u.tgt = strong if strong != null else (best if best != null and bd <= maxf(u.range + 40.0, D.ALLY_AGGRO * 1.3) else null)
+		u.tgt = strong if strong != null else (best if best != null and u.pos.distance_to(best.pos) <= maxf(u.range + 40.0, D.ALLY_AGGRO * 1.3) else null)
 		return u.tgt
 	if shield != null:
 		return shield
@@ -582,6 +662,13 @@ func _hurt(t: U, amount: float, src, show: bool) -> void:
 	if not t.alive:
 		return
 	var a := amount
+	# 유약 상성: 그 적이 약한 유약이면 ×1.5, 강한 유약이면 ×0.6
+	if t.team == "enemy" and D.ENEMY_AFFINITY.has(t.kind):
+		var el: String = src.element if src != null else _hit_elem
+		if el == D.ENEMY_AFFINITY[t.kind]["weak"]:
+			a *= D.AFFINITY_WEAK
+		elif el == D.ENEMY_AFFINITY[t.kind]["resist"]:
+			a *= D.AFFINITY_RESIST
 	if src != null and src.boss_dmg > 0.0 and t.kind in D.BOSSES:
 		a *= 1.0 + src.boss_dmg   # 전술 강화 '봉화'
 	if t.kind == "shield" and t.team == "ally":
@@ -600,6 +687,10 @@ func _hurt(t: U, amount: float, src, show: bool) -> void:
 	t.hp -= a
 	if t.team == "enemy":
 		stats["damage"] += a
+		# 스킬·합동 기술 타격감 (2026-12-01): 맞은 적이 살짝 밀려나고 잠깐 움찔한다 (대장·거인은 안 밀림)
+		# (여러 번 베는 스킬이 첫 타에 밀어내 나머지가 빗나가지 않게, 밀기는 스킬이 끝난 뒤 한 번에)
+		if _hit_tag != "" and not t.heavy:
+			_kb_pending[t.id] = t
 	if show:
 		t.hit_flash = 5
 		events.append({"kind": "hit", "pos": t.pos, "amount": a, "team": t.team, "unit": t.id, "from": src.pos if src != null else t.pos,
@@ -610,6 +701,7 @@ func _hurt(t: U, amount: float, src, show: bool) -> void:
 		events.append({"kind": "death", "pos": t.pos, "team": t.team, "big": t.kind in ["brute", "giant"] or t.kind in D.BOSSES or t.tier == "legend", "unit": t.id, "who": t.kind, "element": t.element})
 		if t.team == "enemy":
 			stats["kills"] += 1
+			ember = mini(ember_need, ember + 1)
 
 
 ## 요변·전설 하나가 혼자 쓰는 특수기 (주변 70px)
@@ -647,10 +739,16 @@ func _synergy() -> void:
 	var c: Dictionary = D.COMBOS[combo_id]
 	# 피해: 조합에 드는 병사(살아 있는 그 종류 모두)의 공격력 합 × pct × 전술 강화
 	var atk_sum := 0.0
+	var star_sum := 0.0
+	var star_n := 0
 	for u in units:
 		if u.alive and u.team == "ally" and cr.has(u.kind):
 			atk_sum += u.atk
-	var dmg: float = atk_sum * c["pct"] * combo_pow_mul
+			star_sum += u.star
+			star_n += 1
+	# 참여 병사 별이 높을수록 더 세다 (2026-12-01 "합동 공격을 넣는 메리트")
+	var star_mul: float = 1.0 + D.COMBO_STAR_BONUS * (star_sum / maxf(1.0, star_n) - 1.0)
+	var dmg: float = atk_sum * c["pct"] * combo_pow_mul * star_mul
 	events.append({"kind": "synergy", "element": c["element"], "count": n, "name": c["name"], "combo": combo_id, "dmg": dmg, "atk_sum": atk_sum})
 	waves.append({"element": c["element"], "x": VILLAGE_X, "power": dmg, "bonus": c["bonus"], "combo": true, "id": combo_id})
 	if combo_heal > 0.0:
@@ -671,6 +769,7 @@ func _synergy() -> void:
 func _move_waves() -> void:
 	_hit_tag = "combo"
 	_move_waves_inner()
+	_apply_knockback(D.COMBO_KNOCKBACK)
 	_hit_tag = ""
 	_hit_elem = ""
 
@@ -698,6 +797,31 @@ func _move_waves_inner() -> void:
 
 
 ## 도깨비끼리 겹치지 않게 살짝 밀어낸다
+## 아군끼리도 겹치지 않게 살짝 밀어낸다 (마을 선 앞 · 화면 안에서)
+func _spread_allies() -> void:
+	var al: Array = []
+	for u in units:
+		if u.alive and u.team == "ally":
+			al.append(u)
+	for i in al.size():
+		for j in range(i + 1, al.size()):
+			var a = al[i]
+			var c = al[j]
+			var d: Vector2 = c.pos - a.pos
+			var m: float = D.ALLY_SPREAD
+			var l := d.length()
+			if l < 0.01:
+				d = Vector2(0, 1 if (a.id + c.id) % 2 == 0 else -1)
+				l = 0.01
+			if l < m:
+				var push := d / l * (m - l) * 0.3
+				a.pos -= push
+				c.pos += push
+	for u in al:
+		u.pos.x = clampf(u.pos.x, VILLAGE_X + 6.0, ALLY_MAX_X)
+		u.pos.y = clampf(u.pos.y, 10.0, FIELD.size.y - 10.0)
+
+
 func _spread_enemies() -> void:
 	var es: Array = []
 	for u in units:
@@ -783,7 +907,18 @@ func _nearest_enemies(p: Vector2, n: int, max_d := INF) -> Array:
 func _skill(u: U, role: String) -> void:
 	_hit_tag = "skill"
 	_skill_inner(u, role)
+	_apply_knockback(D.SKILL_KNOCKBACK)
 	_hit_tag = ""
+
+
+## 스킬·합동 기술 타격감: 맞은 적을 살짝 밀고 잠깐 움찔하게 (2026-12-01 "스킬 타격감")
+func _apply_knockback(dist: float) -> void:
+	for id in _kb_pending:
+		var t: U = _kb_pending[id]
+		if t.alive:
+			t.pos.x = minf(t.pos.x + dist, FIELD.size.x)
+			t.stun_t = maxi(t.stun_t, D.HIT_STAGGER)
+	_kb_pending.clear()
 
 
 func _skill_inner(u: U, role: String) -> void:

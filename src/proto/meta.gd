@@ -15,7 +15,7 @@ const NODES := {
 	"repair": {"name": "마을 수리", "branch": "core", "desc": "밤을 넘길 때마다 마을 체력 +5%", "key": "night_repair", "per": 0.05, "max": 2, "cost": [2, 4], "need": "wall"},
 	"beacon": {"name": "봉화", "branch": "core", "desc": "도깨비 대장에게 주는 피해 +15%", "key": "boss_dmg", "per": 0.15, "max": 2, "cost": [3, 5], "need": "repair"},
 	# 부대 (2026-11-28 "부대원 수도 늘려주는 것")
-	"command": {"name": "지휘 한도", "branch": "army", "desc": "부대 자리 +1", "key": "cap", "per": 1.0, "max": 3, "cost": [2, 4, 6], "need": "core"},
+	"command": {"name": "지휘 한도", "branch": "army", "desc": "부대 자리 +1", "key": "cap", "per": 1.0, "max": 12, "cost": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6], "need": "core"},
 	"recruit": {"name": "신병 모집", "branch": "army", "desc": "판을 시작할 때 일반 병사 +1", "key": "start_soldier", "per": 1.0, "max": 2, "cost": [2, 4], "need": "command"},
 	"drill": {"name": "정예 훈련", "branch": "army", "desc": "모든 병사 스킬 위력 +10%", "key": "skill", "per": 0.1, "max": 3, "cost": [2, 3, 5], "need": "recruit"},
 	"mend": {"name": "회복의 기운", "branch": "army", "desc": "모든 병사 초당 체력 0.4% 회복", "key": "regen", "per": 0.004, "max": 2, "cost": [3, 5], "need": "drill"},

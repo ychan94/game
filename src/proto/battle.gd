@@ -151,7 +151,9 @@ func add_ally(role: String, element: String, tier: String, name: String, stat_mu
 	u.skill_pow = 1.0 + mods.get("skill", 0.0)
 	u.cdr = clampf(mods.get("cdr", 0.0), 0.0, 0.6)
 	for r in u.skills:
-		u.skill_t.append(roundi(D.SKILLS[r]["cd"] * D.SKILL_FIRST * (1.0 - u.cdr)))
+		# 같은 병사끼리 첫 스킬이 겹치지 않게 id 로 어긋나게 (난수를 쓰지 않아 같은 시드 = 같은 결과)
+		var spread: float = (float((u.id * 37 + u.skills.find(r) * 11) % 21) / 10.0 - 1.0) * D.SKILL_FIRST_SPREAD
+		u.skill_t.append(maxi(1, roundi(D.SKILLS[r]["cd"] * (D.SKILL_FIRST + spread) * (1.0 - u.cdr))))
 	units.append(u)
 	if home != Vector2.INF:
 		u.home = home
@@ -906,7 +908,13 @@ func _nearest_enemies(p: Vector2, n: int, max_d := INF) -> Array:
 ## 스킬 한 번. lv: ★3 = 1, ★4 = 2, ★5 = 3. 위력 = 1 + 0.5 × lv (비급서는 따로 곱한다)
 func _skill(u: U, role: String) -> void:
 	_hit_tag = "skill"
+	var p0: Vector2 = u.pos
 	_skill_inner(u, role)
+	# 화면이 돌진(창병·기마) 궤적을 그리도록 쓰기 전 자리도 남긴다
+	for i in range(events.size() - 1, -1, -1):
+		if events[i]["kind"] == "skill" and events[i]["unit"] == u.id:
+			events[i]["from"] = p0
+			break
 	_apply_knockback(D.SKILL_KNOCKBACK)
 	_hit_tag = ""
 
@@ -977,7 +985,7 @@ func _skill_inner(u: U, role: String) -> void:
 		"healer":
 			for o in _allies():
 				if o.pos.distance_to(u.pos) <= u.range + 30.0:
-					var amt: float = minf(o.max_hp - o.hp, u.heal * 1.5 * (1.0 + 0.5 * lv) * u.skill_pow)
+					var amt: float = minf(o.max_hp - o.hp, u.heal * 1.7 * (1.0 + 0.5 * lv) * u.skill_pow)
 					o.hp += amt
 					helped.append(o)
 					if lv >= 3:
@@ -1004,11 +1012,11 @@ func _skill_inner(u: U, role: String) -> void:
 				hits.append(t4)
 		"general":
 			for o in _allies():
-				o.buff_t = 300
-				o.buff_val = 0.3 + 0.1 * lv
+				o.buff_t = 420
+				o.buff_val = 0.35 + 0.1 * lv
 				helped.append(o)
 				if lv >= 3:
-					o.haste_t = 300
+					o.haste_t = 420
 		"sniper":
 			var t5 = _nearest_enemies(u.pos, 1, u.range + 40.0)
 			if not t5.is_empty():
@@ -1057,7 +1065,7 @@ func _skill_inner(u: U, role: String) -> void:
 				hits.append(t6)
 		"hyeonmu":
 			for o in _allies():
-				o.shield_hp += o.max_hp * (0.2 + 0.05 * lv) * u.skill_pow
+				o.shield_hp += o.max_hp * (0.3 + 0.07 * lv) * u.skill_pow
 				helped.append(o)
 	# 유약 효과 (청자 느리게 · 진사 화상 · 흑유 기절+보호막 / 돕는 스킬은 회복 · 공격력 · 보호막)
 	match u.element:

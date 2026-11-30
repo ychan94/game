@@ -23,7 +23,8 @@ func bot_merge(run) -> void:
 func bot_prep(run, heat: int) -> void:
 	bot_merge(run)
 	run.set_combo(run.best_combo())
-	while run.can_draw() and run.army.size() + run.queued_new() < run.cap():
+	# 자리가 고정(6명 + 지휘 한도)이므로 사람처럼 남는 흙·뽑기권도 다 뽑아 대기실에 모으고 합쳐서 키운다
+	while run.can_draw() and run.queue.size() < PD.KILN_SLOTS:
 		run.draw()
 	for s in run.army.duplicate():
 		if s["tier"] == "normal" and run.can_refire(s["id"]):
@@ -31,6 +32,7 @@ func bot_prep(run, heat: int) -> void:
 	run.kiln.heat = heat
 	run.fire()
 	bot_merge(run)
+	run.auto_army()
 
 
 ## 봇 한 판. max_chapter 챕터를 넘기면 멈춘다 (넘겼으면 state = "cleared")
@@ -71,10 +73,13 @@ func test_army_carries_over_nights() -> bool:
 	run.end_night(b)
 	check(run.state == "prep" and run.night == 2 and run.army.size() == 2, "밤이 지나도 병사가 남는다")
 	check(run.clay == PD.CLAY_START - 2 * PD.CLAY_DRAW + PD.CLAY_PER_NIGHT, "밤을 넘기면 흙 보상")
-	check(run.cap() == PD.ARMY_CAP_START + PD.ARMY_CAP_PER_NIGHT, "밤마다 자리가 는다")
+	# 2026-12-01 사용자: 자리는 6명으로 시작, 밤이 지나도 늘지 않고 전술 강화 '지휘 한도'로만 +1
+	check(PD.ARMY_CAP_START == 6 and run.cap() == 6, "밤이 지나도 자리는 그대로 6")
 	run.night = PD.KILN_NIGHTS
 	run.chapter = 3
-	check(run.cap() == PD.ARMY_CAP_MAX, "자리는 최대 %d" % PD.ARMY_CAP_MAX)
+	check(run.cap() == 6, "챕터가 올라도 자리는 그대로")
+	var full = KilnRun.new(3, {"cap": 12.0})
+	check(full.cap() == PD.ARMY_CAP_MAX, "지휘 한도 12단계면 최대 %d" % PD.ARMY_CAP_MAX)
 	return true
 
 
@@ -1397,4 +1402,23 @@ func test_kiln_level() -> bool:
 			if x.has("twin"):
 				twins += 1
 	check(twins > 0, "구우면 가끔 쌍둥이가 나온다 (%d번)" % twins)
+	return true
+
+
+## 스킬 쿨타임은 병사마다 다르다 (2026-12-01 "쿨타임이 병사마다 다 같으면 안 돼")
+## + 같은 병사 여럿이 첫 스킬을 한꺼번에 쓰지 않는다
+func test_skill_cooldowns_vary() -> bool:
+	var cds := {}
+	for r in PD.SKILLS:
+		cds[PD.SKILLS[r]["cd"]] = true
+	check(cds.size() >= 10, "쿨타임 종류가 10가지 이상 (%d)" % cds.size())
+	var lo: int = cds.keys().min()
+	var hi: int = cds.keys().max()
+	check(hi >= lo * 3, "가장 긴 쿨타임이 가장 짧은 것의 3배 이상 (%d / %d)" % [hi, lo])
+	var b = Battle.new(5, [])
+	var firsts := {}
+	for i in 6:
+		var u = b.add_ally("spear", "fire", "normal", "spear", 1.0, {"star": 1})
+		firsts[u.skill_t[0]] = true
+	check(firsts.size() >= 4, "창병 6명의 첫 스킬 시각이 4가지 이상으로 흩어진다 (%d)" % firsts.size())
 	return true

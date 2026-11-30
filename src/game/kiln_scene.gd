@@ -1896,8 +1896,12 @@ func _draw_meta() -> void:
 		text(r.position + Vector2(20, 15), fit(Meta.NODES[id]["name"], META_W - 24.0), UI["gold"] if lv > 0 or can else UI["muted"])
 		var cst: int = meta.cost(id)
 		text(r.position + Vector2(6, 31), "최대" if cst < 0 else "불씨 %d" % cst, C["good"] if cst < 0 else (UI["gold"] if can else Color("6b6478")))
-		for k in mx:
-			draw_rect(Rect2(r.end.x - 6 - (mx - k) * 7, r.end.y - 9, 5, 4), UI["gold"] if k < lv else Color("3a3346"))
+		if mx > 4:
+			# 단계가 많은 칸(지휘 한도 12단계)은 점 대신 숫자
+			text(Vector2(r.end.x - 46, r.end.y - 4), "%d/%d" % [lv, mx], UI["gold"] if lv > 0 else Color("6b6478"), 12, 40.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		else:
+			for k in mx:
+				draw_rect(Rect2(r.end.x - 6 - (mx - k) * 7, r.end.y - 9, 5, 4), UI["gold"] if k < lv else Color("3a3346"))
 		if hov:
 			meta_hover = id
 	if meta_hover != "":

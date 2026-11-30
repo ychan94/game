@@ -66,6 +66,7 @@ var paused := false      # 일시정지 창
 var pause_ask := ""      # "title": 처음 화면으로 갈지 묻는 중
 var pause_settings := false
 var start_ask := false
+var sac_pick: Array = []   # 가마 강화: 바칠 병사
 var name_edit: LineEdit = null   # 군주 이름 입력칸
 var naming_from := "title"   # 처음 화면: 저장된 판이 있을 때 이어하기 / 새로 시작
 var draft_shown_t := 0   # 전술 카드가 나온 때 (솟아오르는 연출)
@@ -349,6 +350,97 @@ func _draw_prologue_top(ci: CanvasItem) -> void:
 
 
 
+
+# ---------------- 가마 강화 (병사를 제물로) ----------------
+func _sac_list() -> Array:
+	var list: Array = run.reserve.filter(func(x): return not run.is_queued(x["id"]))
+	list.sort_custom(func(a, b): return run.soldier_power(a) < run.soldier_power(b))   # 약한 병사부터
+	return list
+
+
+func _kiln_up_input() -> void:
+	if clicked("lobby") or pressed(KEY_ESCAPE):
+		state = "gacha"
+		return
+	for sd in _sac_list().slice(0, 40):
+		if clicked("sac_%d" % sd["id"]):
+			if sac_pick.has(sd["id"]):
+				sac_pick.erase(sd["id"])
+			else:
+				sac_pick.append(sd["id"])
+			return
+	if clicked("sac_auto"):
+		# 약한 병사 고르기: 일반·고급 ★1 (합치기 재료가 될 셋은 남기지 않는다 — 많이 쌓인 것만)
+		sac_pick = []
+		for sd in _sac_list():
+			if sd["star"] == 1 and PD.GRADES.find(PD.ROLE_GRADE[sd["role"]]) <= 1 and sd["tier"] == "normal":
+				sac_pick.append(sd["id"])
+		return
+	if clicked("sac_go") and not sac_pick.is_empty():
+		var r: Dictionary = run.sacrifice(sac_pick)
+		sac_pick = []
+		if r.is_empty():
+			return
+		sfx("fire", 1.0)
+		burst(Vector2(170, 200), Color(1.0, 0.6, 0.25), 30, 4.0, 3.0)
+		if r["level_up"] > 0:
+			var lv: int = run.kiln_level()
+			show_banner("가마가 %s(으)로!" % PD.KILN_LEVELS[lv - 1]["name"], PD.KILN_LEVELS[lv - 1]["desc"], UI["gold"], 120)
+			do_flash(Color(1.0, 0.7, 0.3), 16)
+			shake = 8.0
+			sfx("reveal_legend")
+		else:
+			float_text(Vector2(140, 180), "정성 +%d" % r["gain"], UI["gold"], 16)
+
+
+func _draw_kiln_up() -> void:
+	_draw_topbar("가마 강화", true)
+	var lv: int = run.kiln_level()
+	# 왼쪽: 가마와 단계표
+	panel(Rect2(6, 56, 300, 300), "가마 단계 — 병사를 바쳐 정성을 쌓는다")
+	for i in PD.KILN_LEVELS.size():
+		var k: Dictionary = PD.KILN_LEVELS[i]
+		var y: float = 82.0 + i * 42.0
+		var got: bool = i < lv
+		var cur: bool = i == lv - 1
+		var col: Color = UI["gold"] if cur else (C["text"] if got else UI["muted"])
+		if cur:
+			rrect(Rect2(12, y - 14, 288, 38), Color(0.3, 0.2, 0.1, 0.5))
+		text(Vector2(20, y), "Lv %d  %s" % [i + 1, k["name"]], col)
+		text(Vector2(20, y + 16), fit(k["desc"], 210.0), col if got else C["dim"])
+		text(Vector2(196, y), "정성 %d" % k["need"] if i > 0 else "", UI["muted"] if not got else col, 12, 100.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		text(Vector2(192, y + 16), "✓" if got else "", C["good"], 12, 100.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	var nx: Vector2i = run.kiln_next()
+	var gain := 0
+	for id in sac_pick:
+		var sd: Dictionary = run.soldier(id)
+		if not sd.is_empty():
+			gain += KilnRun.sacrifice_value(sd)
+	text(Vector2(20, 300), "정성 %d%s" % [run.kiln_exp, ("  →  %d" % (run.kiln_exp + gain)) if gain > 0 else ""], UI["gold"])
+	draw_rect(Rect2(20, 308, 270, 8), Color("2a2236"))
+	var k0: float = clampf(float(nx.x) / maxf(1.0, nx.y), 0.0, 1.0)
+	var k1: float = clampf(float(nx.x + gain) / maxf(1.0, nx.y), 0.0, 1.0)
+	draw_rect(Rect2(20, 308, 270 * k1, 8), Color(1.0, 0.7, 0.3, 0.5))
+	draw_rect(Rect2(20, 308, 270 * k0, 8), UI["gold"])
+	text(Vector2(20, 336), "최고 단계!" if lv >= PD.KILN_LEVELS.size() else ("바치면 Lv %d %s!" % [lv + 1, PD.KILN_LEVELS[lv]["name"]] if nx.x + gain >= nx.y else "다음 단계까지 정성 %d" % (nx.y - nx.x - gain)), UI["gold"] if lv < PD.KILN_LEVELS.size() and nx.x + gain >= nx.y else UI["muted"])
+	# 오른쪽: 대기실 병사 (약한 병사부터) — 눌러서 고르기
+	panel(Rect2(312, 56, 322, 300), "대기실 병사 — 눌러서 고르기 (부대 병사는 바칠 수 없음)")
+	var list: Array = _sac_list()
+	hover_sid = -1
+	for i in mini(list.size(), 40):
+		var sd2: Dictionary = list[i]
+		var r := Rect2(320 + (i % 8) * 39, 76 + (i / 8) * 48, MINI.x, MINI.y)
+		_draw_mini(r, sd2, sac_pick.has(sd2["id"]), "sac_%d" % sd2["id"])
+		if sac_pick.has(sd2["id"]):
+			draw_rect(r, Color(1.0, 0.45, 0.2, 0.22))
+			text(r.position + Vector2(0, 13), "바침", Color("ffb070"), 12, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	if list.is_empty():
+		text(Vector2(320, 110), "대기실에 병사가 없습니다", UI["muted"])
+	button(Rect2(320, 322, 150, 28), "약한 병사 고르기", "sac_auto", UI["gold"])
+	button(Rect2(476, 322, 150, 28), "가마에 바치기 (+%d)" % gain, "sac_go", Color("ff9a6a"), not sac_pick.is_empty(), true)
+	text(Vector2(0, 384), "고른 병사 %d명 · 바친 병사는 돌아오지 않습니다 · 별이 높을수록 정성이 큽니다 (별 하나 = ×3)" % sac_pick.size(), UI["muted"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
+
+
 func _draw_start_ask() -> void:
 	# 저장된 판이 있으면: 이어하기 / 새로 시작
 	draw_rect(Rect2(Vector2.ZERO, VIEW), Color(0, 0, 0, 0.6))
@@ -598,6 +690,8 @@ func _physics_process(_d: float) -> void:
 				state = "settings"
 		"settings":
 			_settings_input()
+		"kiln_up":
+			_kiln_up_input()
 		"naming":
 			_naming_input()
 		"prologue":
@@ -831,6 +925,10 @@ func _prep_input() -> void:
 		return
 	if tut_now != "" and clicked("tut_ok"):
 		_tut_done(tut_now)
+		return
+	if state == "gacha" and clicked("go_kiln_up"):
+		state = "kiln_up"
+		sac_pick = []
 		return
 	if clicked("go_gacha"):
 		state = "gacha"
@@ -1085,7 +1183,7 @@ func _start_battle() -> void:
 	var ci: Dictionary = run.chapter_info()
 	if run.night == 1:
 		var nw: String = ci["new"]
-		show_banner("챕터 %d · %s" % [run.chapter, ci["name"]], ("새 적: %s · " % PD.ENEMIES[nw]["name"] if nw != "" else "") + "다섯째 밤에 %s" % PD.ENEMIES[ci["boss"]]["name"], C["accent"], 110)
+		show_banner("챕터 %d · %s" % [run.chapter, ci["name"]], ("새 적: %s · " % PD.ENEMIES[nw]["name"] if nw != "" else "") + "다섯째 밤에 %s" % PD.ENEMIES[ci["boss"]]["name"] + (" · " + PD.chapter_affinity_text(run.chapter).get_slice(" → ", 0) if run.chapter >= 2 and PD.chapter_affinity_text(run.chapter) != "" else ""), C["accent"], 130)
 
 
 ## 전투 중 끌기: 병사에서 손가락까지 점선 + 도착 표시, 이동 중인 병사의 목적지
@@ -1196,24 +1294,13 @@ func _draw_gfx() -> void:
 			var jit := Vector2(sin(t * 2.1) * maxf(0.0, 8.0 - gt) * 0.5, 0)
 			glow(self, c + Vector2(0, 20), 80.0 + 50.0 * k, Color(NEUTRAL.r, NEUTRAL.g, NEUTRAL.b, 0.08 + 0.18 * k))
 			glow(self, c + Vector2(0, 66), 50.0, Color(0, 0, 0, 0.5), 0.25)
-			draw_clay(c + Vector2(0, 2) + jit, r["role"], 5.0)
-			# 금 (2026-12-01 "진짜 흙이 갈라지듯"): 가운데서 갈라져 나가는 틈. 틈은 안쪽이 어둡고, 한쪽 턱은 밝게 깨진 단면,
-			# 두드릴수록 틈이 벌어지고 그 사이로 빛이 샌다
-			var shown: Array = _rays_shown(gfx["taps"])
+			# 금은 흙 그림의 픽셀에 직접 새긴다 (2026-12-01 "흙과 너무 따로 노는 느낌" → 흙 픽셀 크기의 틈·깨진 단면·새는 빛)
+			var ctx := _cracked_clay(gfx["taps"])
+			var csz: Vector2 = ctx.get_size() * 5.0
+			draw_texture_rect(ctx, Rect2(c + Vector2(0, 2) + jit + Vector2(-csz.x / 2.0, 12.8 * 5.0 - csz.y), csz), false)
 			var open_k: float = float(gfx["taps"]) / gfx["need"]
-			for ri in shown:
-				var ray: Array = gfx["rays"][ri]
-				for j in ray.size() - 1:
-					var a0: Vector2 = ray[j] + jit
-					var a1: Vector2 = ray[j + 1] + jit
-					var wd: float = lerpf(6.0, 1.5, float(j) / (ray.size() - 1)) * (0.7 + 0.6 * open_k)
-					var nrm: Vector2 = (a1 - a0).normalized().orthogonal()
-					draw_line(a0 + nrm * wd * 0.6, a1 + nrm * wd * 0.6, CLAY_TONES[3].lightened(0.15), maxf(1.0, wd * 0.5))   # 깨진 턱 (밝은 단면)
-					draw_line(a0, a1, Color("1a0f08"), wd)                                                                  # 틈 (어둠)
-					draw_line(a0, a1, Color(NEUTRAL.r, NEUTRAL.g, NEUTRAL.b, 0.25 + 0.6 * open_k), maxf(1.0, wd * 0.35))   # 새는 빛
-				glow(self, ray[1] + jit, 14.0 + 16.0 * open_k, Color(NEUTRAL.r, NEUTRAL.g, NEUTRAL.b, 0.18 + 0.25 * open_k))
-			if not shown.is_empty():
-				glow(self, gfx["rays"][0][0] + jit, 20.0 + 30.0 * open_k, Color(NEUTRAL.r, NEUTRAL.g, NEUTRAL.b, 0.3 + 0.3 * open_k))
+			if gfx["taps"] > 0:
+				glow(self, gfx["rays"][0][0] + jit, 16.0 + 26.0 * open_k, Color(NEUTRAL.r, NEUTRAL.g, NEUTRAL.b, 0.22 + 0.3 * open_k))
 			var msg := "두드려서 겉흙을 깨세요"
 			text(Vector2(0, 318), msg, NEUTRAL, 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
 			for i in gfx["need"]:
@@ -1286,6 +1373,46 @@ func _crack_rays(seed_n: int) -> Array:
 	return rays
 
 
+## 금 간 흙덩이 그림: 흙 그림(20×24)에 두드린 만큼의 갈래를 픽셀로 새긴다 (틈 = 진한 흙 · 위 왼쪽 단면 = 밝은 흙 · 가운데는 빛이 샌다)
+func _cracked_clay(taps: int) -> Texture2D:
+	var key := "crack%d" % taps
+	if gfx.has(key):
+		return gfx[key]
+	var base := clay_tex("")
+	if taps <= 0 or not gfx.has("rays"):
+		return base
+	var img := base.get_image().duplicate()
+	img.convert(Image.FORMAT_RGBA8)
+	var origin: Vector2 = GFX_C + Vector2(0, 2) + Vector2(-img.get_width() * 2.5, 12.8 * 5.0 - img.get_height() * 5.0)
+	var to_px := func(p: Vector2) -> Vector2i:
+		return Vector2i(floori((p.x - origin.x) / 5.0), floori((p.y - origin.y) / 5.0))
+	var open_k: float = float(taps) / maxf(1.0, gfx.get("need", 3))
+	var leak: Color = Color(1.0, 0.93, 0.78)
+	var cracks := {}
+	for ri in _rays_shown(taps):
+		var ray: Array = gfx["rays"][ri]
+		for j in ray.size() - 1:
+			var a: Vector2i = to_px.call(ray[j])
+			var b: Vector2i = to_px.call(ray[j + 1])
+			var n: int = maxi(absi(b.x - a.x), absi(b.y - a.y))
+			for k in n + 1:
+				var q := Vector2i(roundi(lerpf(a.x, b.x, float(k) / maxf(1, n))), roundi(lerpf(a.y, b.y, float(k) / maxf(1, n))))
+				cracks[q] = j
+	for q in cracks:
+		if q.x < 0 or q.y < 0 or q.x >= img.get_width() or q.y >= img.get_height() or img.get_pixelv(q).a < 0.5:
+			continue
+		# 갈래 시작 쪽(가운데)은 두드릴수록 빛이 새고, 끝은 어두운 틈
+		var near_core: bool = cracks[q] < int(1 + 2 * open_k)
+		img.set_pixelv(q, leak if near_core and taps >= 2 else CLAY_TONES[0].darkened(0.35))
+		for d in [Vector2i(-1, 0), Vector2i(0, -1)]:
+			var e: Vector2i = q + d
+			if e.x >= 0 and e.y >= 0 and not cracks.has(e) and img.get_pixelv(e).a > 0.5 and img.get_pixelv(e) != CLAY_TONES[0]:
+				img.set_pixelv(e, CLAY_TONES[3])   # 깨진 단면 (빛 받는 쪽)
+	var out := ImageTexture.create_from_image(img)
+	gfx[key] = out
+	return out
+
+
 ## 두드린 횟수만큼 보이는 갈래 (1번: 3갈래 · 2번: 6갈래 · 3번: 전부)
 func _rays_shown(taps: int) -> Array:
 	var order := [0, 3, 6, 1, 4, 7, 2, 5]
@@ -1315,7 +1442,7 @@ func _make_shards(rays: Array) -> Array:
 
 
 func _draw_shards(shards: Array, gt: int) -> void:
-	var tx := clay_tex("")
+	var tx := _cracked_clay(gfx.get("need", 3)) if not gfx.is_empty() else clay_tex("")
 	if tx == null or shards.is_empty() or gt > 40:
 		return
 	var sz: Vector2 = tx.get_size() * 5.0
@@ -1444,6 +1571,9 @@ func _reveal_one(i: int) -> void:
 	var surv := _survivors()
 	var p := _card_pos(surv.find(i), surv.size())
 	var gc: Color = GRADE_COL[PD.ROLE_GRADE.get(r["role"], "common")]
+	if r.has("twin"):
+		float_text(Vector2(250, 90), "쌍둥이! %s 하나 더" % r["name"], UI["gold"], 16)
+		sfx("star_up")
 	var g1: String = PD.ROLE_GRADE.get(r["role"], "common")
 	sfx({"common": "reveal_common", "uncommon": "reveal_uncommon", "rare": "reveal_rare", "hero": "reveal_hero", "legendary": "reveal_legend", "mythic": "reveal_mythic"}.get(g1, "reveal_common"), 0.9)
 	if r["tier"] == "legend" and r.get("before", "") != "legend":
@@ -1471,6 +1601,8 @@ func _draw() -> void:
 			_draw_records()
 		"settings":
 			_draw_settings()
+		"kiln_up":
+			_draw_kiln_up()
 		"naming":
 			_draw_naming()
 		"prologue":
@@ -2001,6 +2133,10 @@ func _draw_gacha() -> void:
 	panel(Rect2(6, 56, 330, 284))
 	_draw_kiln_body(Vector2(1, 4), 0.0)
 	_draw_bench()
+	# 가마 등급 (2026-12-01): 이름 + 강화 버튼
+	var klv: int = run.kiln_level()
+	chip(Rect2(14, 64, 120, 20), "%s  Lv %d" % [PD.KILN_LEVELS[klv - 1]["name"], klv], UI["gold"])
+	button(Rect2(232, 62, 96, 24), "가마 강화", "go_kiln_up", Color("f0b27a"), true, true)
 	text(Vector2(14, 358), fit("뽑은 흙 인형은 구워야 정체가 드러납니다", 322.0), UI["gold"])
 	if first_steps():
 		# 첫 밤 전에는 숫자 표 대신 한 줄 설명만 (2026-12-01 첫 1분: "처음 보는 화면에 숫자가 많다")
@@ -2304,7 +2440,11 @@ func _draw_tip_for_unit() -> void:
 ## 배치 화면: 둘 수 있는 곳 · 진영 시너지 · 버튼
 func _draw_deploy() -> void:
 	text(Vector2(10, 20), "병사 배치 — 끌어서 옮기고, 누르면 정보", C["accent"])
-	text(Vector2(10, 40), "챕터 %d · 밤 %d — 전장 어디든 끌어다 둘 수 있습니다" % [run.chapter, run.night], C["dim"])
+	var aff := PD.chapter_affinity_text(run.chapter)
+	if aff != "" and run.chapter >= 2:
+		text(Vector2(10, 40), fit("챕터 %d · 밤 %d · %s" % [run.chapter, run.night, aff], 430.0), Color("ffd27a"))
+	else:
+		text(Vector2(10, 40), "챕터 %d · 밤 %d — 전장 어디든 끌어다 둘 수 있습니다" % [run.chapter, run.night], C["dim"])
 	_draw_factions(Vector2(452, 74))
 	if tip_sid >= 0 and drag_id < 0:
 		_draw_tip_for_unit()
@@ -3156,6 +3296,15 @@ func _barracks_input() -> void:
 			shake = 4.0
 		res_pick = -1
 		return
+	if clicked("auto_army"):
+		if run.auto_army():
+			float_text(Vector2(140, 150), "자동 편성!" + (" (합동 기술 병사 먼저)" if run.combo != "" else ""), UI["gold"], 16)
+			sfx("confirm")
+		else:
+			float_text(Vector2(140, 150), "이미 가장 센 편성", UI["muted"])
+		selected = -1
+		res_pick = -1
+		return
 	if selected >= 0 and clicked("to_res"):
 		run.to_reserve(selected)
 		selected = -1
@@ -3255,7 +3404,8 @@ func _draw_barracks() -> void:
 		text(info.position + Vector2(8, 16), "대기실 병사를 누르면 부대로 들어갑니다", C["text"])
 		text(info.position + Vector2(8, 32), "자리가 없으면 골라 두고 부대 병사와 맞바꿔요", UI["muted"])
 	var ng: int = run.merge_groups().size()
-	button(Rect2(info.position.x + 8, info.position.y + 66, 214, 22), "같은 병사 3명 모두 합치기 (%d)" % ng, "merge_all", C["accent"], ng > 0)
+	button(Rect2(info.position.x + 8, info.position.y + 66, 104, 22), "모두 합치기 (%d)" % ng, "merge_all", C["accent"], ng > 0)
+	button(Rect2(info.position.x + 118, info.position.y + 66, 104, 22), "자동 편성", "auto_army", UI["gold"], true, true)
 	# 대기실
 	var view := _reserve_view()
 	var per: int = RES_COLS * RES_ROWS

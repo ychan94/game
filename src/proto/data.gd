@@ -425,6 +425,26 @@ const ENEMIES := {
 	"king": {"name": "도깨비 왕", "hp": 8000.0, "atk": 60.0, "speed": 0.32, "range": 34.0, "cd": 60, "village": 120.0, "radius": 24.0, "heavy": true, "armor": 5.0, "summon": ["brute", 220]},
 }
 const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
+## 유약 상성 (2026-12-01 "2챕터부터는 ... 조합도 그렇고 클리어 공략할 만한 요소"): 약한 유약 피해 ×1.5, 강한 유약 ×0.6
+const ENEMY_AFFINITY := {
+	"fox": {"weak": "water", "resist": "fire"}, "gumiho": {"weak": "water", "resist": "fire"},
+	"armored": {"weak": "earth", "resist": "water"}, "imugi": {"weak": "earth", "resist": "water"},
+	"ghost": {"weak": "fire", "resist": "earth"}, "reaper": {"weak": "fire", "resist": "earth"},
+	"giant": {"weak": "water", "resist": "earth"}, "king": {"weak": "water", "resist": "earth"},
+}
+const AFFINITY_WEAK := 1.5
+const AFFINITY_RESIST := 0.6
+const GLAZE_SHORT := {"water": "물(청자)", "fire": "불(진사)", "earth": "흙(흑유)"}
+
+
+## 그 챕터의 상성 안내 한 줄 ("" 이면 없음)
+static func chapter_affinity_text(chapter: int) -> String:
+	var ch: Dictionary = CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]
+	var key: String = ch["new"] if ch["new"] != "" else ch["boss"]
+	if not ENEMY_AFFINITY.has(key):
+		return ""
+	var af: Dictionary = ENEMY_AFFINITY[key]
+	return "%s·%s: %s에 약함 · %s에 강함 → %s 병사 추천" % [ENEMIES[key]["name"], ENEMIES[ch["boss"]]["name"], GLAZE_SHORT[af["weak"]], GLAZE_SHORT[af["resist"]], GLAZE_SHORT[af["weak"]]]
 
 ## 챕터: 아침 5번·밤 5번. 다섯째 밤에 대장. hp: 도깨비 체력 배율 (챕터 첫 밤 기준)
 const CHAPTERS := [
@@ -513,6 +533,19 @@ static func boss_skills(chapter: int) -> Array:
 	var order: Array = BOSS_SKILL_ORDER.get(CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]["boss"], BOSS_SKILL_LIST)
 	return order.slice(0, n)
 
+
+# ---------- 가마 등급 (2026-12-01 "가마도 등급을 올릴 수 있도록 ... 유닛을 제물로 바쳐서 업그레이드") ----------
+## 정성(제물로 쌓은 값)이 need 이상이면 그 단계. 효과는 앞 단계 것을 모두 가진다
+const KILN_LEVELS := [
+	{"name": "흙가마", "need": 0, "desc": "기본 가마"},
+	{"name": "벽돌가마", "need": 12, "desc": "안전한 불 +1 (불 5까지 절대 안 깨짐)", "safe": 1},
+	{"name": "오름가마", "need": 35, "desc": "상품 확률 +8%", "fine": 0.08},
+	{"name": "청자가마", "need": 80, "desc": "요변 확률 +4%", "legend": 0.04},
+	{"name": "왕실 가마", "need": 160, "desc": "쌍둥이: 구울 때 15% 확률로 같은 병사가 하나 더", "twin": 0.15},
+]
+## 제물 정성: 등급 값 × 3^(별-1) (별 하나 = 같은 병사 셋) × 품질 (상품 1.5 · 요변 2)
+const SACRIFICE_GRADE := {"common": 1, "uncommon": 2, "rare": 4, "hero": 8, "legendary": 16, "mythic": 30}
+const SACRIFICE_TIER := {"normal": 1.0, "fine": 1.5, "legend": 2.0}
 
 # ---------- 데모 ----------
 const VERSION := "0.1.0"

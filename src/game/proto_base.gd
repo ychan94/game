@@ -944,11 +944,19 @@ func step_battle() -> void:
 						who.append(soldier_sprite(u.kind, u.element))
 				# 실제로 이 기술을 쓴 병사 종류 (컷신 아래 이름 · 사신 강림은 있는 신수만 그린다)
 				var roles_in: Array = []
+				var elems := {}   # 역할 → 그 기술을 쓴 병사(그 역할에서 별이 가장 높은)의 유약
 				for r2 in (cr if not cr.is_empty() else []):
-					if battle.units.any(func(o): return o.alive and o.team == "ally" and o.kind == r2):
+					var best = null
+					for o in battle.units:
+						if o.alive and o.team == "ally" and o.kind == r2 and (best == null or o.star > best.star):
+							best = o
+					if best != null:
 						roles_in.append(r2)
-				cutin = {"element": e["element"], "name": e["name"], "count": e["count"], "who": who, "t": 0, "life": CUTIN_LEN, "combo": e.get("combo", ""), "roles": roles_in}
+						elems[r2] = best.element
+				cutin = {"element": e["element"], "name": e["name"], "count": e["count"], "who": who, "t": 0, "life": CUTIN_LEN, "combo": e.get("combo", ""), "roles": roles_in, "elems": elems}
 				start_ult(e.get("combo", ""), e["element"])
+				if not ult.is_empty():
+					ult["elems"] = elems
 				hitstop = maxi(hitstop, CUTIN_LEN)
 				shake = maxf(shake, 4.0)
 				for u in battle.units:
@@ -1879,14 +1887,48 @@ func _cutin_panels() -> Array:
 	if cutin.get("combo", "") != "guardians":
 		return []
 	var present: Array = GUARDIANS.filter(func(g): return cutin.get("roles", []).has(g))
-	if present.size() < 2 or present.size() >= 4:
+	if present.size() < 2:
 		return []
 	var out: Array = []
 	for g in present:
 		var tx := tex("fx/cutin_guardian_" + g)
 		if tx == null:
 			return []
-		out.append(tx)
+		# 사방신은 그 기술을 쓴 병사의 유약 색으로 (2026-12-01 "스킬 조합에 사용된 유닛의 색상을 그대로")
+		out.append(glaze_tint_tex("fx/cutin_guardian_" + g, cutin.get("elems", {}).get(g, "")))
+	return out
+
+
+## 그림 전체를 밝기 그대로 유약 색 단계로 다시 칠한다 (컷신용). 유약이 없으면 원래 그림
+const CUTIN_RAMP := {
+	"water": ["0c1c18", "23443a", "3f6b56", "6b9878", "a6c5a3", "eef8ec"],
+	"fire": ["160706", "3e1412", "7a2a24", "b8463a", "eca08a", "fff0e2"],
+	"earth": ["0b0807", "2a1f19", "4e3a2b", "86694d", "c8ad86", "fbf3e4"],
+}
+
+func glaze_tint_tex(name: String, element: String) -> Texture2D:
+	var src := tex(name)
+	if src == null or not CUTIN_RAMP.has(element):
+		return src
+	var key := name + "|tint|" + element
+	if _sheet_cache.has(key):
+		return _sheet_cache[key]
+	var img: Image = src.get_image().duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var stops: Array = CUTIN_RAMP[element].map(func(h): return Color(h))
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			var l: float = clampf(c.r * 0.3 + c.g * 0.55 + c.b * 0.15, 0.0, 1.0)
+			var f: float = l * (stops.size() - 1)
+			var i0: int = mini(stops.size() - 2, int(f))
+			var nc: Color = stops[i0].lerp(stops[i0 + 1], f - i0)
+			nc.a = c.a
+			img.set_pixel(x, y, nc)
+	var out := ImageTexture.create_from_image(img)
+	_sheet_cache[key] = out
 	return out
 
 
@@ -2233,8 +2275,11 @@ func _draw_ult_base() -> void:
 				for i in 4:
 					var bp := Vector2(w["x"] - 20.0 - (i % 2) * 18.0, 40.0 + i * 60.0 + sin(ult["t"] * 0.15 + i) * 6.0)
 					var nm := unit_sheet(beasts[i], 5)
+					var be: String = ult.get("elems", {}).get(beasts[i], "")
+					if ult.has("elems") and be == "":
+						continue   # 이번에 싸우지 않은 신수는 나오지 않는다
 					if nm != "":
-						draw_sheet_frame(glazed_sheet(nm, "water"), 2 + (ult["t"] / 4) % 6, Vector2.ZERO, bp, 1.6, 0.0, tints[i])
+						draw_sheet_frame(glazed_sheet(nm, be if be != "" else "water"), 2 + (ult["t"] / 4) % 6, Vector2.ZERO, bp, 1.6, 0.0, Color(1, 1, 1, 0.8))
 					else:
 						draw_sprite(soldier_sprite(beasts[i], ["water", "earth", "fire", "earth"][i]), bp, 3.0, tints[i])
 

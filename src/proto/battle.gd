@@ -662,6 +662,13 @@ func _hurt(t: U, amount: float, src, show: bool) -> void:
 	if not t.alive:
 		return
 	var a := amount
+	# 유약 상성: 그 적이 약한 유약이면 ×1.5, 강한 유약이면 ×0.6
+	if t.team == "enemy" and D.ENEMY_AFFINITY.has(t.kind):
+		var el: String = src.element if src != null else _hit_elem
+		if el == D.ENEMY_AFFINITY[t.kind]["weak"]:
+			a *= D.AFFINITY_WEAK
+		elif el == D.ENEMY_AFFINITY[t.kind]["resist"]:
+			a *= D.AFFINITY_RESIST
 	if src != null and src.boss_dmg > 0.0 and t.kind in D.BOSSES:
 		a *= 1.0 + src.boss_dmg   # 전술 강화 '봉화'
 	if t.kind == "shield" and t.team == "ally":

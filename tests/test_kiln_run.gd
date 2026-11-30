@@ -1343,3 +1343,58 @@ func test_kiln_ember() -> bool:
 	b._hurt(near, 5.0, null, false)
 	check(b.ember == k0 + 1, "도깨비를 잡으면 게이지가 찬다")
 	return true
+
+
+## 자동 편성: 합동 기술 병사 먼저, 나머지는 센 순서, 자리만큼 (2026-12-01)
+func test_auto_army() -> bool:
+	var run = KilnRun.new(61)
+	for i in 6:
+		run._add_soldier("spear", "fire", "normal", 1, true)
+	run._add_soldier("shield", "water", "normal", 1, true)
+	run._add_soldier("archer", "water", "normal", 1, true)
+	run._add_soldier("general", "fire", "legend", 3, true)
+	run._add_soldier("dragon", "water", "normal", 2, true)
+	run.army = []
+	run.reserve = run.reserve
+	var cap: int = run.cap()
+	run.set_combo("tide")
+	check(run.auto_army(), "편성이 바뀐다")
+	check(run.army.size() == mini(cap, 10), "자리만큼 채운다 (%d)" % run.army.size())
+	var roles: Array = run.army.map(func(s): return s["role"])
+	check(roles.has("shield") and roles.has("archer") and roles.has("spear"), "고른 합동 기술(해일)에 필요한 병사가 들어간다")
+	check(roles.has("general") and roles.has("dragon"), "센 병사가 들어간다")
+	check(run.army.size() + run.reserve.size() == 10, "병사를 잃지 않는다")
+	check(not run.auto_army(), "다시 누르면 그대로")
+	return true
+
+
+## 가마 등급: 대기실 병사를 바쳐 정성 → 단계가 오르고 효과 (안전한 불 +1 ... 왕실 가마 쌍둥이) (2026-12-01)
+func test_kiln_level() -> bool:
+	var run = KilnRun.new(71)
+	check(run.kiln_level() == 1, "처음은 흙가마")
+	var ids: Array = []
+	for i in 12:
+		ids.append(run._add_soldier("spear", "fire", "normal", 1, true)["id"])
+	var a = run._add_soldier("archer", "water", "normal", 1)
+	check(run.in_army(a["id"]), "부대 병사 하나")
+	var r: Dictionary = run.sacrifice(ids + [a["id"]])
+	check(r["count"] == 12 and r["gain"] == 12, "대기실 병사만 바친다 (부대 병사는 안 됨), 일반 ★1 = 정성 1")
+	check(run.kiln_level() == 2 and r["level_up"] == 1, "정성 12 → 벽돌가마")
+	check(run.kiln.safe_bonus >= 1, "벽돌가마: 안전한 불 +1")
+	var hero = run._add_soldier("general", "fire", "legend", 3, true)
+	check(KilnRun.sacrifice_value(hero) == 8 * 9 * 2, "영웅 ★3 요변 = 8 × 9 × 2")
+	run.sacrifice([hero["id"]])
+	check(run.kiln_level() == 4, "청자가마까지 (정성 %d)" % run.kiln_exp)
+	run.kiln_exp = 999
+	run._apply_kiln_level()
+	check(run.kiln_level() == 5 and run.kiln_twin() > 0.0, "왕실 가마: 쌍둥이")
+	var n0: int = run.army.size() + run.reserve.size()
+	var twins := 0
+	for i in 40:
+		run.draw("spear", "fire")
+		var res: Array = run.fire()
+		for x in res:
+			if x.has("twin"):
+				twins += 1
+	check(twins > 0, "구우면 가끔 쌍둥이가 나온다 (%d번)" % twins)
+	return true

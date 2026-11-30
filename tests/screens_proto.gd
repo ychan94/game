@@ -204,6 +204,12 @@ func _all() -> void:
 	k.state = "barracks"
 	k.res_pick = run.reserve[3]["id"]
 	await _snap("p05i_kiln_barracks")
+	# 가마 강화: 대기실 병사를 제물로
+	run.kiln_exp = 20
+	k.sac_pick = [run.reserve[0]["id"], run.reserve[1]["id"], run.reserve[4]["id"]]
+	k.state = "kiln_up"
+	await _snap("p05i2_kiln_up")
+	k.sac_pick = []
 	k.res_pick = -1
 	k.state = "shop"
 	# 합동 기술 고르기
@@ -279,7 +285,7 @@ func _all() -> void:
 			k.hitstop = k.CUTIN_LEN
 			await _frames(40)
 			await _snap("p06d_kiln_cutin")
-			k.cutin = {"element": "fire", "name": "사신 강림", "count": 2, "who": who, "t": 0, "life": k.CUTIN_LEN, "combo": "guardians", "roles": ["dragon", "jujak"]}
+			k.cutin = {"element": "fire", "name": "사신 강림", "count": 2, "who": who, "t": 0, "life": k.CUTIN_LEN, "combo": "guardians", "roles": ["dragon", "jujak", "hyeonmu"], "elems": {"dragon": "fire", "jujak": "water", "hyeonmu": "earth"}}
 			await _frames(40)
 			await _snap("p06d2_cutin_guardians")
 		if k.battle.pending == "draft" and not got_draft:

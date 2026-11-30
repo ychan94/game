@@ -414,7 +414,8 @@ func _act(u: U) -> void:
 			_attack(u, target)
 		else:
 			u.tgt = null
-			u.pos.x -= spd
+			# 화면 오른쪽 끝에서는 달려 들어온다 (2026-12-01 첫 1분: 밤 시작 3초 안에 첫 맞붙음)
+			u.pos.x -= maxf(spd, D.ENEMY_RUSH_SPEED) if u.pos.x > D.ENEMY_RUSH_X and spd > 0.0 else spd
 			if target != null and absf(target.pos.y - u.pos.y) > 4.0 and u.pos.distance_to(target.pos) < 120.0:
 				u.pos.y += signf(target.pos.y - u.pos.y) * spd * 0.6
 			if u.pos.x <= VILLAGE_X:

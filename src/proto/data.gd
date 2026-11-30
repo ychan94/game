@@ -331,6 +331,9 @@ const COMBOS := {
 	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 2.8, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
 	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 4.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +60%"},
 }
+const ENEMY_RUSH_X := 470.0        # 이 x 보다 오른쪽(화면 끝)에서는 도깨비가 달려 들어온다
+const ENEMY_RUSH_SPEED := 3.0      # 그때 속도 (프레임당 px)
+const FIRST_SPAWN := 15            # 밤 첫 도깨비가 나오는 프레임 (예전 60)
 const ALLY_SPREAD := 20.0          # 아군끼리 이만큼은 떨어져 선다 (겹치지 않게)
 const ALLY_CROWD_COST := 28.0      # 근접 병사가 목표를 고를 때: 이미 붙은 아군 한 명마다 이만큼 먼 것처럼
 const SKILL_KNOCKBACK := 8.0       # 스킬에 맞으면 밀려나는 거리 (2026-12-01 "스킬 타격감")
@@ -416,7 +419,7 @@ const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
 const CHAPTERS := [
 	{"name": "마을 어귀", "new": "", "boss": "chief", "hp": 1.0, "boss_hp": 1.0},
 	{"name": "여우골 숲", "new": "fox", "boss": "gumiho", "hp": 2.4, "boss_hp": 0.8},
-	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 9.5, "boss_hp": 0.65},
+	{"name": "안개 늪", "new": "armored", "boss": "imugi", "hp": 8.0, "boss_hp": 0.65},
 	{"name": "얼음 고개", "new": "ghost", "boss": "reaper", "hp": 18.0, "boss_hp": 0.65},
 	{"name": "도깨비 성", "new": "giant", "boss": "king", "hp": 20.0, "boss_hp": 0.65},
 ]
@@ -446,7 +449,7 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	var st := func(kind: String) -> Dictionary:
 		return {} if hp_mul == 1.0 else {"hp": ENEMIES[kind]["hp"] * hp_mul, "atk": ENEMIES[kind]["atk"] * sqrt(ch_mul)}
 	var plan: Array = []
-	var f := 60
+	var f := FIRST_SPAWN
 	var k := 0
 	while f <= 1100:
 		k += 1
@@ -506,7 +509,7 @@ const DEMO_LAST_CHAPTER := 3      # 데모는 챕터 3 최종 보스까지 (2026
 const KILN_NIGHTS := 6            # 챕터마다 밤 6번, 여섯째 밤은 최종 보스 (2026-11-28 "각 챕터별로 6번째 밤 ... 최종 보스")
 const BOSS_STAGE_HP := 1.6        # 최종 보스는 예전 대장보다 체력 ×1.6
 const BOSS_REWARD_MUL := 1.5      # 최종 보스 밤 보상 = 보통 밤의 1.5배 (뽑기권·흙·진주)
-const BOSS_START := 60            # 보스·호위가 나오는 프레임
+const BOSS_START := 15            # 보스·호위가 나오는 프레임
 const BOSS_ESCORTS := 10          # 호위 도깨비 수
 const BOSS_ESCORT_HP := 1.8       # 호위는 다섯째 밤 도깨비보다 단단하다
 const BOSS_ESCORT_KINDS := ["goblin", "new", "goblin", "imp", "new", "brute", "goblin", "new", "imp", "brute"]

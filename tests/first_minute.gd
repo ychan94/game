@@ -25,6 +25,8 @@ func _initialize() -> void:
 	# 처음 하는 사람: 저장·이름·안내 모두 없는 상태
 	k.save_enabled = false
 	k.meta.lord_name = ""
+	k.meta.lord_exp = 0
+	k.meta.prologue_done = false
 	k.tut_seen = {}
 	k.tutorial_enabled = true
 	k.state = "title"
@@ -84,7 +86,13 @@ func _run() -> void:
 				await snap("first_" + st)
 		if f % 300 == 0:
 			await snap("t%03d" % (f / 60))
-		if battle_start > 0 and f - battle_start > 60 * 40:
+		if k.state in ["battle", "prologue"] and k.battle != null and not seen_first.has("hit_" + k.state):
+			for e in k.battle.events:
+				if e["kind"] == "hit":
+					seen_first["hit_" + k.state] = f
+					note("첫 맞붙음 (%s)" % k.state)
+					break
+		if battle_start > 0 and f - battle_start > 60 * 30:
 			break
 		if wait > 0:
 			wait -= 1
@@ -155,6 +163,10 @@ func _run() -> void:
 			"battle":
 				if k.battle != null and k.battle.pending != "":
 					k._pending_input()
+			"prologue":
+				if k.battle != null and k.battle.stats["synergies"] > 0 and not seen_first.has("pro_combo"):
+					seen_first["pro_combo"] = f
+					note("맛보기 전투: 합동 기술 터짐 (처치 %d)" % k.battle.stats["kills"])
 	note("끝 — 전투 %.1f초 지켜봄, 처치 %d" % [(f - battle_start) / 60.0 if battle_start > 0 else 0.0, k.battle.stats["kills"] if k.battle != null else 0])
 	var fa := FileAccess.open(out_dir.path_join("timeline.txt"), FileAccess.WRITE)
 	fa.store_string("\n".join(log_lines))

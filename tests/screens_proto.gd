@@ -50,6 +50,14 @@ func _all() -> void:
 	await _frames(2)
 	await _snap("p00g_naming")
 	k.name_edit.visible = false
+	# 맛보기 전투 (처음 한 번)
+	k._start_prologue()
+	for i in 200:
+		await physics_frame
+	await _snap("p00h_prologue")
+	k.battle = null
+	k.cutin = {}
+	k.ult = {}
 	k.state = "title"
 	k.meta.lord_name = "가마군주"
 	k.meta.lord_exp = 8

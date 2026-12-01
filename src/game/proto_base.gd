@@ -996,9 +996,10 @@ func step_battle() -> void:
 				else:
 					sfx("hurt")
 				if e["team"] == "enemy":
-					_element_hit_fx(e["pos"], e["element"], d, amt >= 20.0)
+					if tagk != "skill":   # 스킬에 맞을 때는 큰 물보라·불꽃을 빼서 스킬 그림이 보이게
+						_element_hit_fx(e["pos"], e["element"], d, amt >= 20.0)
 					var ic: Color = C.get(e["element"], C["text"]).lightened(0.6) if e["element"] != "" else Color.WHITE
-					impacts.append({"pos": e["pos"] - d * 4.0, "t": 6, "life": 6, "size": 16.0 if amt >= 20.0 else 10.0, "color": ic, "rot": randf() * 0.8})
+					impacts.append({"pos": e["pos"] - d * 4.0, "t": 6, "life": 6, "size": 8.0 if tagk == "skill" else (16.0 if amt >= 20.0 else 10.0), "color": ic, "rot": randf() * 0.8})
 					var big := amt >= 20.0
 					if tagk != "" or amt >= DMG_BIG * 0.6:   # 평타 작은 숫자는 빼서 화면을 덜 어지럽게 (스킬·합동·큰 피해만)
 						damage_number(e["unit"], e["pos"], amt, col.lightened(0.45) if e["element"] != "" else C["text"])
@@ -2255,9 +2256,13 @@ func hit_impact(e: Dictionary, d: Vector2) -> void:
 		power *= 1.0 + 0.15 * (star - 1)
 	power = minf(power, 2.4)   # 큰 피해여도 맞는 이펙트가 병사·적을 덮을 만큼 커지지 않게
 	var pos: Vector2 = e["pos"] + Vector2(0, -10)
-	if not play_fx("hit_" + kind, pos, 0.8 * power, false, d.x < 0.0):   # 테두리 있는 픽셀 그림 → 보통 섞기 (더하면 하얗게 뭉개진다)
-		hitfx.append({"pos": pos, "kind": kind, "t": 0, "life": 12 if kind != "blunt" else 14, "power": power, "dir": d if d != Vector2.ZERO else Vector2.RIGHT, "rot": randf_range(-0.5, 0.5)})
-	_element_hit_fx(e["pos"], el if kind in ["fire", "water", "earth"] else "", d, power > 1.2)
+	# (2026-12-01 "물보라 줄여서 이펙트가 잘 보이도록") 스킬에 맞을 때는 스킬 그림이 주인공:
+	# 맞는 물보라·불꽃·흙먼지를 작게 하고 유약 덧 이펙트는 뺀다 (예전에는 하얀 덩어리가 스킬 그림을 덮었다)
+	var hit_k: float = minf(0.55 * power, 1.0) if tag == "skill" else 0.8 * power
+	if not play_fx("hit_" + kind, pos, hit_k, false, d.x < 0.0):   # 테두리 있는 픽셀 그림 → 보통 섞기 (더하면 하얗게 뭉개진다)
+		hitfx.append({"pos": pos, "kind": kind, "t": 0, "life": 12 if kind != "blunt" else 14, "power": hit_k / 0.8, "dir": d if d != Vector2.ZERO else Vector2.RIGHT, "rot": randf_range(-0.5, 0.5)})
+	if tag != "skill":
+		_element_hit_fx(e["pos"], el if kind in ["fire", "water", "earth"] else "", d, power > 1.2)
 	var sp := pos + FIELD_OFFSET
 	match kind:
 		"blade":
@@ -2269,7 +2274,7 @@ func hit_impact(e: Dictionary, d: Vector2) -> void:
 		"earth":
 			for i in 5:
 				fx.append({"pos": sp, "vel": Vector2(randf_range(-2.0, 2.0), randf_range(-3.5, -1.0)), "t": 22, "life": 22, "color": Color(0.45, 0.34, 0.26), "size": 3.0})
-	light(e["pos"], 16.0 * power, Color(HIT_COL[kind].r, HIT_COL[kind].g, HIT_COL[kind].b, 0.7), 8)
+	light(e["pos"], (10.0 if tag == "skill" else 16.0) * power, Color(HIT_COL[kind].r, HIT_COL[kind].g, HIT_COL[kind].b, 0.45 if tag == "skill" else 0.7), 8)
 	# 소리: 공격 종류마다, 스킬은 유약마다 (별 4 이상은 더 웅장하게)
 	if tag == "skill":
 		sfx("skill_hit_" + (el if el != "" else "fire"), 0.9)

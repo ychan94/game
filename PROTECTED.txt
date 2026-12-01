@@ -2,3 +2,4 @@
 # Claude·Codex는 여기 적힌 파일을 덮어쓰지 않는다. 고쳐야 하면 바꿀 내용을 제안만 한다.
 art/references/*
 art/rubric.md
+assets/sprites/fx/skill_spear.png

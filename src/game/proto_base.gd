@@ -2187,8 +2187,10 @@ func _skill_fx(e: Dictionary) -> void:
 	var fx_k: float = 1.15 if role in ["spear", "cavalry"] else (1.5 if role in ["archer", "slinger", "sniper", "shield"] else 2.0)
 	var fx_tex := tex("fx/skill_" + role)
 	var cell_k: float = 64.0 / fx_tex.get_height() if fx_tex != null else 1.0   # 칸 크기가 64 → 96 으로 바뀌어도 화면 크기는 같게
-	if role in ["spear", "slinger", "sniper"]:
-		cell_k *= 1.35   # 새 그림에서 창 빛줄기·돌·화살이 작아 조금 키운다
+	if role in ["slinger", "sniper"]:
+		cell_k *= 1.35   # Codex 그림의 돌·화살이 작아 조금 키운다
+	elif role == "spear":
+		cell_k *= 1.2    # 2026-12-01 사용자가 만든 창병 그림 (16장면)
 	play_fx("skill_" + role, fx_at, fx_k * sk * cell_k, true, face.x < 0.0, el)
 	for tp in targets.slice(0, 6):
 		play_fx("skill_hit_" + role, tp, 1.6 * sk, true, false, el)

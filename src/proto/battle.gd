@@ -67,6 +67,23 @@ class U:
 	var move_t := 0               # 전투 중 이동 명령: 걷는 동안은 싸우지 않는다
 	var hit_flash := 0
 	var alive := true
+	# 챕터 적 능력 (2026-12-01 D.ENEMIES 의 proj·on_hit·heal·shield·aura·splash·charge·bomb)
+	var proj := ""                # 투사체 모양 (화면)
+	var on_hit := ""              # 맞은 병사에게: slow / poison / burn
+	var ab_heal: Dictionary = {}
+	var ab_shield: Dictionary = {}
+	var ab_aura: Dictionary = {}
+	var heal_t := 0
+	var shield_t := 0
+	var splash := 0.0
+	var charge := false           # 아직 첫 들이받기를 안 했다
+	var bomb: Dictionary = {}
+	var weak := ""                # 유약 상성
+	var resist := ""
+	var aura_t := 0               # 북·곡소리를 받는 중: 걸음 빠르게
+	var aura_spd := 0.0
+	var dot_t := 0                # 적이 건 지속 피해 (독·불화살) — 병사에게
+	var dot_dps := 0.0
 
 
 var rng := RandomNumberGenerator.new()
@@ -224,6 +241,19 @@ func add_enemy(kind: String, y: float, stat_override := {}) -> U:
 	u.sneak = s.get("sneak", false)
 	u.charger = s.get("charger", false)
 	u.elite = s.get("elite", false)
+	u.proj = s.get("proj", "")
+	u.on_hit = s.get("on_hit", "")
+	u.ab_heal = s.get("heal", {})
+	u.ab_shield = s.get("shield", {})
+	u.ab_aura = s.get("aura", {})
+	u.heal_t = u.ab_heal.get("every", 0) / 2
+	u.shield_t = 60
+	u.splash = s.get("splash", 0.0)
+	u.charge = s.get("charge", false)
+	u.bomb = s.get("bomb", {})
+	var af: Dictionary = D.affinity(kind)
+	u.weak = af.get("weak", "")
+	u.resist = af.get("resist", "")
 	if s.has("name"):
 		u.name = s["name"]
 	if u.elite:
@@ -445,6 +475,12 @@ func _act(u: U) -> void:
 	u.buff_t = maxi(0, u.buff_t - 1)
 	u.haste_t = maxi(0, u.haste_t - 1)
 	u.taunt_t = maxi(0, u.taunt_t - 1)
+	u.aura_t = maxi(0, u.aura_t - 1)
+	if u.dot_t > 0:
+		u.dot_t -= 1
+		_hurt(u, u.dot_dps / D.FPS, null, false)
+		if not u.alive:
+			return
 	if u.burn_t > 0:
 		u.burn_t -= 1
 		_hurt(u, D.BURN_DPS / D.FPS, null, false)
@@ -453,7 +489,9 @@ func _act(u: U) -> void:
 	if u.stun_t > 0:
 		u.stun_t -= 1
 		return
-	var spd := u.speed * (D.SLOW_MUL if u.slow_t > 0 else 1.0)
+	var spd := u.speed * (D.SLOW_MUL if u.slow_t > 0 else 1.0) * (1.0 + (u.aura_spd if u.aura_t > 0 else 0.0))
+	if u.team == "enemy" and (not u.ab_heal.is_empty() or not u.ab_shield.is_empty() or not u.ab_aura.is_empty()):
+		_enemy_support(u)
 	if u.regen > 0.0 and u.hp < u.max_hp:
 		u.hp = minf(u.max_hp, u.hp + u.max_hp * u.regen / D.FPS)
 	if u.team == "enemy" and u.summon_every > 0:
@@ -601,7 +639,7 @@ func _pick_target(u: U):
 func _attack(u: U, t: U) -> void:
 	if u.cd > 0:
 		return
-	u.cd = roundi(u.cd_max * (0.7 if u.haste_t > 0 else 1.0))
+	u.cd = roundi(u.cd_max * (0.7 if u.haste_t > 0 else 1.0) * (D.ENEMY_SLOW_CD if u.team == "ally" and u.slow_t > 0 else 1.0))
 	var atk: float = u.atk * (_general_buff(u) * (1.0 + (u.buff_val if u.buff_t > 0 else 0.0)) if u.team == "ally" else (1.0 + (u.buff_val if u.buff_t > 0 else 0.0)))
 	if u.team == "ally" and u.kind == "dragon":
 		# 청룡: 앞쪽 한 줄을 모두 꿰뚫는다
@@ -610,10 +648,16 @@ func _attack(u: U, t: U) -> void:
 			if o.alive and o.team == "enemy" and o.pos.x > u.pos.x and absf(o.pos.y - t.pos.y) < D.DRAGON_LINE:
 				_hurt(o, atk, u, true)
 		return
+	if u.team == "enemy" and not u.bomb.is_empty():
+		_explode(u)
+		return
 	if u.range > 60.0:
-		events.append({"kind": "shot", "from": u.pos, "to": t.pos, "team": u.team, "element": u.element, "unit": u.id, "target": t.id, "role": u.kind})
+		events.append({"kind": "shot", "from": u.pos, "to": t.pos, "team": u.team, "element": u.element, "unit": u.id, "target": t.id, "role": u.kind, "proj": u.proj})
 	else:
 		events.append({"kind": "swing", "pos": u.pos, "to": t.pos, "team": u.team, "element": u.element, "unit": u.id, "target": t.id, "role": u.kind})
+	if u.team == "enemy":
+		_enemy_hit(u, t, atk)
+		return
 	_hurt(t, atk, u, true)
 	if u.team == "ally" and u.kind in ["axe", "cannon", "haetae", "jujak"]:
 		var r := 34.0 if u.kind == "axe" else 44.0
@@ -636,6 +680,92 @@ func _attack(u: U, t: U) -> void:
 				t.slow_t = maxi(t.slow_t, D.SLOW_FRAMES)
 			"earth":
 				_push(t, D.KNOCKBACK)
+
+
+## 적이 병사를 때릴 때: 들이받기 · 범위 · 맞은 병사에게 걸리는 효과
+func _enemy_hit(u: U, t: U, atk: float) -> void:
+	var a := atk
+	if u.charge:
+		u.charge = false
+		a *= D.ENEMY_CHARGE_MUL
+		t.stun_t = maxi(t.stun_t, D.ENEMY_CHARGE_STUN)
+		events.append({"kind": "enemy_fx", "fx": "charge", "pos": t.pos, "unit": u.id})
+	_hurt(t, a, u, true)
+	var hit: Array = [t]
+	if u.splash > 0.0:
+		for o in units:
+			if o.alive and o.team == "ally" and o != t and o.pos.distance_to(t.pos) < u.splash:
+				_hurt(o, a * D.ENEMY_SPLASH, u, true)
+				hit.append(o)
+		events.append({"kind": "enemy_fx", "fx": "splash", "pos": t.pos, "radius": u.splash, "unit": u.id})
+	for o2 in hit:
+		match u.on_hit:
+			"slow":
+				o2.slow_t = maxi(o2.slow_t, D.ENEMY_SLOW_FRAMES)
+			"poison", "burn":
+				o2.dot_dps = maxf(o2.dot_dps if o2.dot_t > 0 else 0.0, a * D.ENEMY_DOT)
+				o2.dot_t = D.ENEMY_DOT_FRAMES
+				if u.on_hit == "burn":
+					o2.burn_t = maxi(o2.burn_t, 1)   # 머리 위 불꽃 표시만 (피해는 dot)
+
+
+## 불폭탄: 둘레 병사에게 큰 피해를 주고 스스로 사라진다
+func _explode(u: U) -> void:
+	var r: float = u.bomb.get("r", 40.0)
+	var a: float = u.atk * u.bomb.get("mul", 2.0)
+	events.append({"kind": "enemy_fx", "fx": "bomb", "pos": u.pos, "radius": r, "unit": u.id})
+	for o in units:
+		if o.alive and o.team == "ally" and o.pos.distance_to(u.pos) < r:
+			_hurt(o, a, u, true)
+	u.alive = false
+	events.append({"kind": "death", "pos": u.pos, "team": u.team, "big": false, "unit": u.id, "who": u.kind, "element": ""})
+
+
+## 돕는 적: 회복 · 보호막 · 북(공격력·빠르기)
+func _enemy_support(u: U) -> void:
+	if not u.ab_heal.is_empty():
+		u.heal_t -= 1
+		if u.heal_t <= 0:
+			var best = null
+			var worst := 0.9
+			for o in units:
+				if o.alive and o.team == "enemy" and o != u and not (o.kind in D.BOSSES) and o.pos.distance_to(u.pos) <= u.ab_heal["r"]:
+					var k: float = o.hp / o.max_hp
+					if k < worst:
+						worst = k
+						best = o
+			if best != null:
+				u.heal_t = u.ab_heal["every"]
+				var amt: float = minf(best.max_hp * u.ab_heal["pct"], best.max_hp - best.hp)
+				best.hp += amt
+				events.append({"kind": "heal", "pos": best.pos, "from": u.pos, "amount": amt, "unit": u.id, "target": best.id, "element": "", "team": "enemy"})
+			else:
+				u.heal_t = 10
+	if not u.ab_shield.is_empty():
+		u.shield_t -= 1
+		if u.shield_t <= 0:
+			u.shield_t = u.ab_shield["every"]
+			var near: Array = []
+			for o in units:
+				if o.alive and o.team == "enemy" and not (o.kind in D.BOSSES) and o.pos.distance_to(u.pos) <= u.ab_shield["r"]:
+					near.append(o)
+			near.sort_custom(func(x, y): return x.pos.distance_to(u.pos) < y.pos.distance_to(u.pos))
+			for o in near.slice(0, u.ab_shield.get("n", 3)):
+				o.shield_hp = maxf(o.shield_hp, o.max_hp * u.ab_shield["pct"])
+			if not near.is_empty():
+				events.append({"kind": "enemy_fx", "fx": "shield", "pos": u.pos, "radius": u.ab_shield["r"], "unit": u.id,
+					"targets": near.slice(0, u.ab_shield.get("n", 3)).map(func(o): return o.id)})
+	if not u.ab_aura.is_empty() and frame % 30 == u.id % 30:
+		var any := false
+		for o in units:
+			if o.alive and o.team == "enemy" and o != u and o.pos.distance_to(u.pos) <= u.ab_aura["r"]:
+				o.buff_val = maxf(o.buff_val if o.buff_t > 0 else 0.0, u.ab_aura["atk"])
+				o.buff_t = maxi(o.buff_t, 40)
+				o.aura_t = 40
+				o.aura_spd = u.ab_aura["speed"]
+				any = true
+		if any and frame % 120 == u.id % 30:
+			events.append({"kind": "enemy_fx", "fx": "aura", "pos": u.pos, "radius": u.ab_aura["r"], "unit": u.id})
 
 
 ## 적을 오른쪽으로 민다 (대장·거인·원귀처럼 무거운 적은 안 밀린다)
@@ -677,11 +807,11 @@ func _hurt(t: U, amount: float, src, show: bool) -> void:
 		return
 	var a := amount
 	# 유약 상성: 그 적이 약한 유약이면 ×1.5, 강한 유약이면 ×0.6
-	if t.team == "enemy" and D.ENEMY_AFFINITY.has(t.kind):
+	if t.team == "enemy" and t.weak != "":
 		var el: String = src.element if src != null else _hit_elem
-		if el == D.ENEMY_AFFINITY[t.kind]["weak"]:
+		if el == t.weak:
 			a *= D.AFFINITY_WEAK
-		elif el == D.ENEMY_AFFINITY[t.kind]["resist"]:
+		elif el == t.resist:
 			a *= D.AFFINITY_RESIST
 	if src != null and src.boss_dmg > 0.0 and t.kind in D.BOSSES:
 		a *= 1.0 + src.boss_dmg   # 전술 강화 '봉화'

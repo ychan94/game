@@ -128,3 +128,70 @@ func test_enemy_affinity() -> bool:
 	for c in range(2, PD.CHAPTERS.size() + 1):
 		check(PD.chapter_affinity_text(c) != "", "챕터 %d 상성 안내" % c)
 	return true
+
+
+## 2026-12-01 "완전 다른 유닛이 나와야 해" · "원거리 … 체력을 올려주는 적 유닛 … 여러 유틸": 챕터마다 적이 겹치지 않고
+## 원거리·돕는 적이 실제로 나오며, 중간 보스(정예)에도 원거리가 있다
+func test_chapter_enemy_rosters() -> bool:
+	var seen := {}
+	for c in range(1, PD.CHAPTERS.size() + 1):
+		var ks: Array = PD.chapter_enemies(c)
+		for k in ks:
+			check(PD.ENEMIES.has(k), "챕터 %d 적 %s 수치" % [c, k])
+			check(not seen.has(k), "챕터 %d 의 %s 가 앞 챕터(%s)와 겹친다" % [c, k, seen.get(k, "")])
+			seen[k] = c
+			check(ResourceLoader.exists("res://assets/sprites/enemy/%s_sheet.png" % k), "%s 움직임 그림" % k)
+		check(PD.ENEMIES[PD.CH_RANGED[c - 1]]["range"] >= 100.0, "챕터 %d 원거리 적" % c)
+		var plan: Array = PD.wave_plan(4, true, c)
+		for k2 in [PD.CH_BASE[c - 1], PD.CH_RANGED[c - 1], PD.CH_HEAVY[c - 1], PD.CH_SUPPORT[c - 1]]:
+			check(plan.any(func(e): return e[1] == k2), "챕터 %d 넷째 밤에 %s 가 나온다" % [c, k2])
+		if c >= 2:
+			var boss: Array = PD.boss_plan(c, 0)
+			var el: Array = boss.filter(func(e): return e[2].get("elite", false))
+			check(el.any(func(e): return PD.ENEMIES[e[1]]["range"] >= 100.0), "챕터 %d 중간 보스에 원거리" % c)
+			check(el.any(func(e): return e[1] == PD.CH_SUPPORT[c - 1]), "챕터 %d 중간 보스에 돕는 적" % c)
+	return true
+
+
+## 적 능력이 실제로 걸린다: 회복 · 보호막 · 북 · 느려짐 · 독 · 들이받기 기절 · 범위 · 자폭
+func test_enemy_abilities() -> bool:
+	var b = Battle.new(5)
+	var hurt = b.add_enemy("wolf", 100.0, {"hp": 100.0})
+	hurt.pos = Vector2(400, 100)
+	hurt.hp = 30.0
+	var h = b.add_enemy("tree_spirit", 100.0)
+	h.pos = Vector2(430, 100)
+	var t = b.add_enemy("turtle", 140.0)
+	t.pos = Vector2(420, 120)
+	var d = b.add_enemy("drum_goblin", 80.0)
+	d.pos = Vector2(410, 80)
+	for i in 120:
+		for u in [hurt, h, t, d]:
+			u.speed = 0.0
+		b.step()
+	check(hurt.hp > 30.0, "나무 정령이 다친 늑대를 고친다 (%.0f)" % hurt.hp)
+	check(hurt.shield_hp > 0.0, "자라가 곁에 보호막")
+	check(hurt.buff_t > 0 and hurt.aura_t > 0, "북 도깨비가 곁 도깨비 공격력·빠르기 ↑")
+	# 맞은 병사에게 걸리는 것
+	for pair in [["water_ghost", "slow"], ["toad", "poison"], ["fire_archer", "burn"], ["boar", "stun"], ["yeti", "splash"], ["bomber", "bomb"]]:
+		var b2 = Battle.new(7)
+		var a = b2.add_ally("spear", "water", "normal", "창", 3.0)
+		var a2 = b2.add_ally("spear", "water", "normal", "창2", 3.0)
+		a.pos = Vector2(300, 130)
+		a2.pos = Vector2(300, 150)
+		var e = b2.add_enemy(pair[0], 130.0)
+		e.pos = Vector2(300.0 + e.range + a.radius + e.radius - 2.0, 130)
+		var hp0: float = a2.hp
+		b2._attack(e, a)
+		match pair[1]:
+			"slow":
+				check(a.slow_t > 0, "물귀신: 병사 느려짐")
+			"poison", "burn":
+				check(a.dot_t > 0 and a.dot_dps > 0.0, "%s: 지속 피해" % pair[0])
+			"stun":
+				check(a.stun_t > 0 and not e.charge, "멧돼지 첫 들이받기: 기절")
+			"splash":
+				check(a2.hp < hp0, "설인: 곁 병사도 맞는다")
+			"bomb":
+				check(not e.alive and a2.hp < hp0, "불폭탄: 터지며 사라지고 곁 병사도 맞는다")
+	return true

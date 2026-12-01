@@ -922,7 +922,11 @@ func step_battle() -> void:
 				m2["lunge"] = 8
 				start_attack_motion(e["unit"], e.get("role", "") if e["team"] == "ally" else "", e["to"] - e["from"])
 				var cannon: bool = e.get("role", "") == "cannon"
-				arrows.append({"from": e["from"], "to": e["to"], "t": 14 if cannon else 7, "life": 14 if cannon else 7, "element": e["element"], "team": e["team"], "cannon": cannon})
+				var pj: String = e.get("proj", "")
+				var life: int = 14 if cannon else (7 if e["team"] == "ally" else (20 if pj == "rock" else 12))
+				arrows.append({"from": e["from"], "to": e["to"], "t": life, "life": life, "element": e["element"], "team": e["team"], "cannon": cannon, "proj": pj})
+				if e["team"] == "enemy":
+					light(e["from"], 14.0, ENEMY_PROJ_COL.get(pj, Color(0.55, 0.7, 1.0)), 6)
 				if cannon:
 					light(e["from"] + Vector2(10, -6), 26.0, Color(1.0, 0.7, 0.3, 0.8), 8)
 					shake = maxf(shake, 1.5)
@@ -987,6 +991,16 @@ func step_battle() -> void:
 				do_flash(bcol, 6)
 				shake = maxf(shake, 9.0 if e["id"] == "slam" else 5.0)
 				hitstop = maxi(hitstop, 3)
+			"heal" when e.get("team", "") == "enemy":
+				# 적 회복 (나무 정령·늪 무당·주술사): 탁한 자줏빛 기운이 줄을 타고 간다
+				sfx("heal", 0.6)
+				start_attack_motion(e["unit"], "", e["pos"] - e["from"])
+				arrows.append({"from": e["from"], "to": e["pos"], "t": 10, "life": 10, "element": "", "team": "enemy", "cannon": false, "proj": "orb"})
+				burst(e["pos"] + FIELD_OFFSET + Vector2(0, -10), Color(0.8, 0.45, 1.0), 8, 1.2, 2.0)
+				light(e["pos"], 22.0, Color(0.75, 0.4, 1.0, 0.6), 12)
+				floats.append({"pos": e["pos"] + FIELD_OFFSET + Vector2(-8, -34), "text": "+%d" % roundi(e["amount"]), "color": Color(0.85, 0.55, 1.0), "size": 11, "t": 26, "life": 26})
+			"enemy_fx":
+				_enemy_fx(e)
 			"heal":
 				sfx("heal")
 				start_attack_motion(e["unit"], "healer", Vector2.RIGHT)
@@ -2918,6 +2932,13 @@ func _draw_enemy_fallback(u, p: Vector2, col: Color, r: float) -> void:
 
 ## 머리 위 상태 아이콘: 불꽃 = 화상(불), 물방울 = 느려짐(물), 별 = 기절(땅)
 func _draw_enemy_status(u, p: Vector2, r: float, h := 20.0) -> void:
+	# 자라·주술사가 씌운 보호막: 몸을 감싼 푸른 막 · 북·곡소리를 받는 중: 발밑 붉은 고리
+	if u.shield_hp > 0.0 and not (u.kind in PD.BOSSES):
+		var sc2 := Color(0.55, 0.8, 1.0, 0.16 + 0.06 * sin(t * 0.2 + u.id))
+		draw_circle(p + Vector2(0, -h * 0.3), maxf(r + 5.0, h * 0.5), sc2)
+		draw_arc(p + Vector2(0, -h * 0.3), maxf(r + 5.0, h * 0.5), 0, TAU, 20, Color(0.75, 0.92, 1.0, 0.7), 1.0)
+	if u.aura_t > 0:
+		draw_arc(p + Vector2(0, h * 0.32), r + 3.0, 0, TAU, 16, Color(1.0, 0.35, 0.25, 0.55), 1.0)
 	var top := p + Vector2(0, -h * 0.62 - 8.0)
 	var icons: Array = []
 	if u.burn_t > 0:
@@ -3096,6 +3117,17 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 	if u.guard_t > 0:
 		draw_colored_polygon(PackedVector2Array([Vector2(mx + 2.5, bp.y - 1), Vector2(mx + 5, bp.y + 1.5), Vector2(mx + 2.5, bp.y + 4), Vector2(mx, bp.y + 1.5)]), Color(0.85, 0.85, 0.75))
 		mx += 6.0
+	# 적이 건 것 (2026-12-01 챕터 적): 느려짐 하늘색 · 독 초록 · 불화살 주황 · 기절 별
+	if u.slow_t > 0:
+		draw_circle(Vector2(mx + 2.5, bp.y + 2), 2.5, Color(0.55, 0.85, 1.0))
+		mx += 6.0
+	if u.dot_t > 0:
+		draw_circle(Vector2(mx + 2.5, bp.y + 2), 2.5, Color(1.0, 0.55, 0.2) if u.burn_t > 0 else Color(0.55, 0.95, 0.3))
+		mx += 6.0
+	if u.stun_t > 0:
+		for k2 in 3:
+			var a2 := t * 0.15 + k2 * 2.1
+			draw_rect(Rect2(u.pos + Vector2(cos(a2) * 7.0, -30 + sin(a2) * 2.0) - Vector2.ONE, Vector2(2, 2)), C["accent"])
 	if u.tier == "legend":
 		draw_colored_polygon(PackedVector2Array([Vector2(mx + 2.5, bp.y - 1), Vector2(mx + 5, bp.y + 1.5), Vector2(mx + 2.5, bp.y + 4), Vector2(mx, bp.y + 1.5)]), UI["gold"])
 	if not u.skills.is_empty():
@@ -3247,8 +3279,90 @@ func _draw_arrows() -> void:
 			tr.a = 0.35
 			draw_line(p - dir * 24.0, p - dir * 12.0, tr, 1.0)
 		else:
+			_draw_enemy_proj(a, p, dir, k)
+
+
+## 적 투사체 색 (빛)
+const ENEMY_PROJ_COL := {"foxfire": Color(1.0, 0.55, 0.2, 0.8), "leaf": Color(0.5, 1.0, 0.4, 0.6), "spit": Color(0.6, 1.0, 0.3, 0.7),
+	"icicle": Color(0.6, 0.9, 1.0, 0.8), "fire_arrow": Color(1.0, 0.5, 0.2, 0.9), "rock": Color(0.8, 0.6, 0.4, 0.4), "orb": Color(0.8, 0.45, 1.0, 0.7),
+	"note": Color(1.0, 0.4, 0.3, 0.7)}
+
+
+## 적 투사체: 종류마다 모양이 달라 무엇이 날아오는지 보인다 (2026-12-01 "원거리 공격 유닛이 없어")
+func _draw_enemy_proj(a: Dictionary, p: Vector2, dir: Vector2, k: float) -> void:
+	var pj: String = a.get("proj", "")
+	var o := dir.orthogonal()
+	match pj:
+		"foxfire":
+			for i in 4:
+				var q: Vector2 = p - dir * (i * 4.0) + o * sin(t * 0.6 + i) * 1.5
+				draw_circle(q, 4.5 - i, Color(1.0, 0.45 + i * 0.1, 0.15, 0.9 - i * 0.2))
+			draw_circle(p, 2.0, Color(1.0, 0.95, 0.7))
+		"leaf":
+			var r := t * 0.4
+			var lp := PackedVector2Array([p + Vector2(cos(r), sin(r)) * 4.0, p + Vector2(cos(r + 1.6), sin(r + 1.6)) * 1.5, p - Vector2(cos(r), sin(r)) * 4.0, p - Vector2(cos(r + 1.6), sin(r + 1.6)) * 1.5])
+			draw_colored_polygon(lp, Color(0.45, 0.85, 0.35))
+		"spit":
+			var arc := -sin(k * PI) * 18.0
+			var sp := p + Vector2(0, arc)
+			draw_circle(sp, 3.5, Color(0.45, 0.8, 0.2))
+			draw_circle(sp + Vector2(-1, -1), 1.5, Color(0.8, 1.0, 0.5))
+			draw_circle(sp - dir * 6.0, 2.0, Color(0.45, 0.8, 0.2, 0.5))
+		"icicle":
+			draw_colored_polygon(PackedVector2Array([p + dir * 6.0, p + o * 2.5 - dir * 4.0, p - dir * 10.0, p - o * 2.5 - dir * 4.0]), Color(0.75, 0.92, 1.0))
+			draw_line(p - dir * 9.0, p + dir * 5.0, Color(1, 1, 1, 0.9), 1.0)
+		"fire_arrow":
+			draw_line(p - dir * 12.0, p, Color(0.45, 0.3, 0.2), 2.0)
+			draw_colored_polygon(PackedVector2Array([p + dir * 4.0, p + o * 2.5, p - o * 2.5]), Color(0.9, 0.85, 0.8))
+			for i in 3:
+				draw_circle(p - dir * (3.0 + i * 4.0) + o * sin(t * 0.8 + i) * 1.5, 3.0 - i * 0.7, Color(1.0, 0.5 + i * 0.12, 0.15, 0.85 - i * 0.2))
+		"rock":
+			var arc2 := -sin(k * PI) * 46.0
+			var rp := p + Vector2(0, arc2)
+			draw_circle(rp + Vector2(1, 2), 6.0, Color(0, 0, 0, 0.3))
+			draw_circle(rp, 6.0, Color(0.42, 0.36, 0.32))
+			draw_circle(rp + Vector2(-2, -2), 3.0, Color(0.6, 0.53, 0.46))
+			draw_circle(p + Vector2(0, 4), 5.0 * k, Color(0, 0, 0, 0.25 * k))   # 떨어질 자리 그림자
+		"orb":
+			draw_circle(p, 4.5, Color(0.6, 0.3, 0.85, 0.8))
+			draw_circle(p, 2.2, Color(0.95, 0.8, 1.0))
+		"note":
+			draw_circle(p, 3.0, Color(1.0, 0.45, 0.35))
+			draw_line(p + Vector2(2.5, 0), p + Vector2(2.5, -8), Color(1.0, 0.45, 0.35), 1.5)
+		_:
 			draw_circle(p, 4.0, Color(0.55, 0.7, 1.0))
 			draw_circle(p, 2.0, Color(0.9, 0.95, 1.0))
+
+
+## 챕터 적 능력 연출: 들이받기 · 범위 · 불폭탄 · 보호막 · 북
+func _enemy_fx(e: Dictionary) -> void:
+	var p: Vector2 = e["pos"]
+	match e["fx"]:
+		"charge":
+			sfx("boss_slam", 0.5)
+			rings.append({"pos": p, "r0": 6.0, "r1": 30.0, "t": 0, "life": 12, "color": Color(1.0, 0.75, 0.4)})
+			burst(p + FIELD_OFFSET, Color(0.75, 0.6, 0.45), 10, 2.4, 2.0)
+			shake = maxf(shake, 3.0)
+			floats.append({"pos": p + FIELD_OFFSET + Vector2(-14, -40), "text": "기절", "color": C["accent"], "size": 11, "t": 30, "life": 30})
+		"splash":
+			sfx("boss_slam", 0.35)
+			rings.append({"pos": p, "r0": 6.0, "r1": e["radius"], "t": 0, "life": 14, "color": Color(0.85, 0.75, 0.6)})
+			if not play_fx("dust", p, 1.2, false):
+				burst(p + FIELD_OFFSET, Color(0.7, 0.62, 0.55), 12, 2.4, 2.2)
+			shake = maxf(shake, 2.0)
+		"bomb":
+			sfx("fire", 0.8)
+			if not play_fx("fire_burst", p, 1.8, true):
+				burst(p + FIELD_OFFSET, Color(1.0, 0.55, 0.2), 30, 4.0, 3.0)
+			rings.append({"pos": p, "r0": 8.0, "r1": e["radius"] + 8.0, "t": 0, "life": 16, "color": Color(1.0, 0.55, 0.2)})
+			light(p, e["radius"] + 30.0, Color(1.0, 0.5, 0.2, 0.9), 16)
+			shake = maxf(shake, 5.0)
+		"shield":
+			sfx("skill_earth", 0.4)
+			rings.append({"pos": p, "r0": 8.0, "r1": e["radius"], "t": 0, "life": 20, "color": Color(0.55, 0.8, 1.0)})
+		"aura":
+			sfx("skill_general", 0.35)
+			rings.append({"pos": p, "r0": 6.0, "r1": e["radius"], "t": 0, "life": 22, "color": Color(1.0, 0.35, 0.25)})
 
 
 func draw_battle_hud(title: String) -> void:

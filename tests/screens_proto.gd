@@ -368,6 +368,24 @@ func _all() -> void:
 		k.cutin = {}
 		await _frames(2)
 		await _snap(c[2])
+	# 챕터마다 다른 적 (2026-12-01): 넷째 밤 한가운데 — 원거리·돕는 적이 함께 보이게
+	for c2 in range(1, 6):
+		run.chapter = c2
+		run.night = 4
+		run.state = "prep"
+		k.fought = Vector2i(run.chapter, run.night)
+		k.battle = run.start_night()
+		k.bg_chapter = run.chapter
+		k.battle.village_hp = 99999.0
+		k.state = "battle"
+		for i in 620:
+			await physics_frame
+			_auto_pending(k, run)
+			if k.battle.done:
+				break
+		k.cutin = {}
+		await _frames(2)
+		await _snap("p07n_kiln_ch%d_night4" % c2)
 	# 일시정지 창 (Esc)
 	k.paused = true
 	await _frames(2)

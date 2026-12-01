@@ -410,7 +410,15 @@ const SYNERGY_FIRST := 360       # 첫 합동 기술은 6초 뒤 (2026-11-28 "�
 const SYNERGY_EVERY := 900       # 그 뒤 15초마다 (8초 → 15초)
 const SYNERGY_POWER := 12.0      # 합동 기술 기본 위력 (같은 속성 3마리 기준). 높으면 승부가 합동 기술 하나로 갈린다
 const SYNERGY_WAVE_SPEED := 9.0  # 합동 기술 파도가 마을 쪽에서 전장을 휩쓰는 속도 (프레임당 px). 지나가는 순서대로 맞는다
-const ENEMY_SPREAD := 20.0       # 도깨비끼리 서로 밀어내는 거리 (겹쳐 보이지 않게, 몸 크기와 별개)
+const ENEMY_SPREAD := 20.0
+## 챕터 적 능력 수치 (2026-12-01)
+const ENEMY_CHARGE_MUL := 1.6     # 멧돼지 첫 들이받기 피해 배율
+const ENEMY_CHARGE_STUN := 60     # 그때 병사 기절 1초
+const ENEMY_SPLASH := 0.6         # 설인·투석: 곁 병사에게 피해 비율
+const ENEMY_SLOW_FRAMES := 90     # 물귀신·고드름: 병사 1.5초 느려짐 (걸음 65%, 공격 간격 ×1.3)
+const ENEMY_SLOW_CD := 1.3
+const ENEMY_DOT_FRAMES := 180     # 독·불화살: 3초 동안
+const ENEMY_DOT := 0.25           # 초당 (한 대 피해의 25%)       # 도깨비끼리 서로 밀어내는 거리 (겹쳐 보이지 않게, 몸 크기와 별개)
 
 # ---------- 적 (도깨비) ----------
 const ENEMIES := {
@@ -423,16 +431,33 @@ const ENEMIES := {
 	"armored": {"name": "갑옷 도깨비", "hp": 60.0, "atk": 8.0, "speed": 0.55, "range": 22.0, "cd": 50, "village": 10.0, "radius": 10.0, "armor": 4.0},
 	"ghost": {"name": "원귀", "hp": 40.0, "atk": 7.0, "speed": 0.9, "range": 22.0, "cd": 44, "village": 12.0, "radius": 9.0, "heavy": true},
 	"giant": {"name": "거인 도깨비", "hp": 300.0, "atk": 22.0, "speed": 0.35, "range": 30.0, "cd": 90, "village": 30.0, "radius": 16.0, "heavy": true},
-	# 챕터마다 다른 졸개·원거리 (2026-12-01 "챕터마다 다른 유닛들이 등장해야 해 … 원거리 유닛이 없어")
-	# look: 그림이 따로 없으면 이 그림을 tint 색으로 물들여 쓴다
-	"forest_goblin": {"name": "숲 도깨비", "hp": 30.0, "atk": 6.0, "speed": 0.8, "range": 22.0, "cd": 46, "village": 8.0, "radius": 9.0, "look": "goblin", "tint": Color(1.25, 0.85, 0.55)},
-	"fox_fire": {"name": "여우불", "hp": 18.0, "atk": 6.0, "speed": 0.8, "range": 150.0, "cd": 70, "village": 6.0, "radius": 7.0, "look": "imp", "tint": Color(1.4, 0.75, 0.35)},
-	"marsh_goblin": {"name": "늪 도깨비", "hp": 36.0, "atk": 6.0, "speed": 0.65, "range": 22.0, "cd": 50, "village": 9.0, "radius": 9.0, "armor": 1.0, "look": "goblin", "tint": Color(0.7, 1.15, 0.75)},
-	"marsh_wisp": {"name": "독 도깨비불", "hp": 20.0, "atk": 6.0, "speed": 0.7, "range": 160.0, "cd": 75, "village": 6.0, "radius": 7.0, "look": "imp", "tint": Color(0.6, 1.4, 0.55)},
-	"ice_goblin": {"name": "얼음 도깨비", "hp": 34.0, "atk": 7.0, "speed": 0.75, "range": 22.0, "cd": 46, "village": 9.0, "radius": 9.0, "look": "goblin", "tint": Color(0.8, 1.0, 1.45)},
-	"ice_spirit": {"name": "얼음 원혼", "hp": 22.0, "atk": 7.0, "speed": 0.75, "range": 170.0, "cd": 72, "village": 7.0, "radius": 8.0, "look": "ghost", "tint": Color(0.75, 0.95, 1.5)},
-	"castle_goblin": {"name": "성 도깨비 병사", "hp": 40.0, "atk": 8.0, "speed": 0.7, "range": 22.0, "cd": 46, "village": 10.0, "radius": 10.0, "armor": 2.0, "look": "armored", "tint": Color(1.35, 0.6, 0.55)},
-	"rock_thrower": {"name": "투석 도깨비", "hp": 50.0, "atk": 10.0, "speed": 0.5, "range": 200.0, "cd": 90, "village": 10.0, "radius": 12.0, "look": "brute", "tint": Color(1.3, 0.65, 0.5)},
+	# 챕터마다 완전히 다른 적 (2026-12-01 "색깔만 달라지고 … 완전 다른 유닛이 나와야 해" · "체력을 올려주는 적 유닛 … 여러 유틸")
+	# 능력: proj 투사체 모양 · on_hit 맞은 병사에게 (slow 느려짐·공격 느려짐 / poison·burn 지속 피해 / stun 기절)
+	#       heal {pct 가장 다친 동료 최대 체력의 몇 할, r 거리, every 프레임} · shield {pct, r, every, n 몇 명}
+	#       aura {atk 공격력 +, speed 걸음·공격 빠르기 +, r} · splash 범위 피해 반경 · charge 첫 타 2배 + 기절 · bomb {r, mul} 자폭
+	# 챕터 1 마을 어귀
+	"drum_goblin": {"name": "북 도깨비", "hp": 34.0, "atk": 3.0, "speed": 0.6, "range": 90.0, "cd": 70, "village": 8.0, "radius": 9.0, "proj": "note", "aura": {"atk": 0.3, "speed": 0.25, "r": 100.0}, "role_text": "곁의 도깨비 공격력·빠르기 ↑"},
+	# 챕터 2 여우골 숲
+	"wolf": {"name": "늑대 요괴", "hp": 24.0, "atk": 5.0, "speed": 1.25, "range": 20.0, "cd": 32, "village": 7.0, "radius": 8.0, "role_text": "빠르게 달려든다"},
+	"fox_fire": {"name": "여우불 무녀", "hp": 20.0, "atk": 6.0, "speed": 0.8, "range": 150.0, "cd": 70, "village": 6.0, "radius": 8.0, "proj": "foxfire", "role_text": "멀리서 여우불을 던진다"},
+	"boar": {"name": "멧돼지 요괴", "hp": 120.0, "atk": 12.0, "speed": 0.6, "range": 24.0, "cd": 70, "village": 16.0, "radius": 13.0, "charge": true, "role_text": "첫 들이받기: 큰 피해 + 기절"},
+	"tree_spirit": {"name": "나무 정령", "hp": 50.0, "atk": 3.0, "speed": 0.45, "range": 120.0, "cd": 80, "village": 8.0, "radius": 10.0, "proj": "leaf", "heal": {"pct": 0.07, "r": 120.0, "every": 90}, "role_text": "다친 도깨비 체력 회복"},
+	# 챕터 3 안개 늪
+	"water_ghost": {"name": "물귀신", "hp": 38.0, "atk": 6.0, "speed": 0.7, "range": 22.0, "cd": 46, "village": 9.0, "radius": 9.0, "on_hit": "slow", "role_text": "붙잡아 병사를 느리게"},
+	"toad": {"name": "독두꺼비", "hp": 34.0, "atk": 6.0, "speed": 0.55, "range": 140.0, "cd": 80, "village": 8.0, "radius": 10.0, "proj": "spit", "on_hit": "poison", "role_text": "멀리서 독침: 지속 피해"},
+	"turtle": {"name": "자라 요괴", "hp": 140.0, "atk": 9.0, "speed": 0.4, "range": 24.0, "cd": 80, "village": 14.0, "radius": 14.0, "armor": 3.0, "shield": {"pct": 0.2, "r": 100.0, "every": 300, "n": 4}, "role_text": "단단한 등껍질 · 곁에 보호막"},
+	"marsh_shaman": {"name": "늪 무당", "hp": 40.0, "atk": 3.0, "speed": 0.5, "range": 130.0, "cd": 80, "village": 8.0, "radius": 9.0, "proj": "orb", "heal": {"pct": 0.07, "r": 130.0, "every": 90}, "role_text": "다친 도깨비 체력 회복"},
+	# 챕터 4 얼음 고개
+	"snow_imp": {"name": "눈 도깨비", "hp": 28.0, "atk": 6.0, "speed": 1.1, "range": 20.0, "cd": 36, "village": 8.0, "radius": 8.0, "role_text": "눈밭을 빠르게"},
+	"ice_archer": {"name": "고드름 궁귀", "hp": 26.0, "atk": 7.0, "speed": 0.7, "range": 170.0, "cd": 72, "village": 7.0, "radius": 8.0, "proj": "icicle", "on_hit": "slow", "role_text": "멀리서 고드름: 병사를 느리게"},
+	"yeti": {"name": "설인", "hp": 160.0, "atk": 16.0, "speed": 0.45, "range": 28.0, "cd": 80, "village": 18.0, "radius": 15.0, "heavy": true, "splash": 40.0, "role_text": "내려찍기: 둘레 병사 모두"},
+	"mourner": {"name": "곡하는 상여꾼", "hp": 44.0, "atk": 3.0, "speed": 0.55, "range": 110.0, "cd": 80, "village": 8.0, "radius": 9.0, "proj": "note", "aura": {"atk": 0.3, "speed": 0.3, "r": 110.0}, "role_text": "곁의 도깨비 공격력·빠르기 ↑"},
+	# 챕터 5 도깨비 성
+	"spear_goblin": {"name": "도깨비 창병", "hp": 42.0, "atk": 8.0, "speed": 0.7, "range": 34.0, "cd": 50, "village": 10.0, "radius": 10.0, "armor": 2.0, "role_text": "긴 창 · 갑옷"},
+	"fire_archer": {"name": "불화살 도깨비", "hp": 30.0, "atk": 8.0, "speed": 0.7, "range": 170.0, "cd": 70, "village": 8.0, "radius": 9.0, "proj": "fire_arrow", "on_hit": "burn", "role_text": "멀리서 불화살: 화상"},
+	"rock_thrower": {"name": "투석 도깨비", "hp": 70.0, "atk": 12.0, "speed": 0.45, "range": 210.0, "cd": 100, "village": 12.0, "radius": 13.0, "proj": "rock", "splash": 36.0, "role_text": "아주 멀리서 바위: 범위 피해"},
+	"shaman": {"name": "방망이 주술사", "hp": 50.0, "atk": 4.0, "speed": 0.5, "range": 130.0, "cd": 80, "village": 10.0, "radius": 10.0, "proj": "orb", "heal": {"pct": 0.07, "r": 130.0, "every": 90}, "shield": {"pct": 0.12, "r": 110.0, "every": 300, "n": 3}, "role_text": "회복 + 보호막"},
+	"bomber": {"name": "불폭탄 도깨비", "hp": 30.0, "atk": 10.0, "speed": 1.0, "range": 18.0, "cd": 30, "village": 12.0, "radius": 9.0, "bomb": {"r": 46.0, "mul": 3.0}, "role_text": "병사 곁에서 터진다"},
 	# 챕터 대장
 	"gumiho": {"name": "구미호", "hp": 2600.0, "atk": 34.0, "speed": 0.6, "range": 26.0, "cd": 40, "village": 80.0, "radius": 18.0, "heavy": true, "summon": ["fox", 120]},
 	"imugi": {"name": "이무기", "hp": 5200.0, "atk": 46.0, "speed": 0.3, "range": 34.0, "cd": 60, "village": 90.0, "radius": 22.0, "heavy": true, "armor": 6.0},
@@ -440,11 +465,18 @@ const ENEMIES := {
 	"king": {"name": "도깨비 왕", "hp": 8000.0, "atk": 60.0, "speed": 0.32, "range": 34.0, "cd": 60, "village": 120.0, "radius": 24.0, "heavy": true, "armor": 5.0, "summon": ["brute", 220]},
 }
 const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
-## 챕터마다 나오는 졸개(근접)·원거리 (CHAPTERS 순서)
-const CH_BASE := ["goblin", "forest_goblin", "marsh_goblin", "ice_goblin", "castle_goblin"]
-const CH_RANGED := ["imp", "fox_fire", "marsh_wisp", "ice_spirit", "rock_thrower"]
+## 챕터마다 나오는 적 (CHAPTERS 순서): 졸개(근접)·원거리·덩치·돕는 적 — 챕터마다 모두 다른 적
+const CH_BASE := ["goblin", "wolf", "water_ghost", "snow_imp", "spear_goblin"]
+const CH_RANGED := ["imp", "fox_fire", "toad", "ice_archer", "fire_archer"]
+const CH_HEAVY := ["brute", "boar", "turtle", "yeti", "rock_thrower"]
+const CH_SUPPORT := ["drum_goblin", "tree_spirit", "marsh_shaman", "mourner", "shaman"]
+const CH_BOMBER := ["", "", "", "", "bomber"]   # 졸개 5마리 중 1마리가 자폭
+## 돕는 적이 나오는 때 (밤 안 프레임). 챕터 1은 셋째 밤부터 1마리, 그 뒤로 밤·챕터마다 늘어난다
+const SUPPORT_AT := [420, 760, 980]
 ## 최종 보스 밤의 중간 보스(정예) 수 (2026-12-01 "2챕터에서는 10~15마리 … 3챕터에서는 20~25마리 … 4,5챕터는 30마리 고정")
 const ELITES := [[0, 0], [10, 15], [20, 25], [30, 30], [30, 30]]
+## 정예 종류 돌림 (2026-12-01 "중간 보스에도 원거리 공격 유닛이 필요"): 새 적·원거리·덩치·원거리·돕는 적·졸개
+const ELITE_ROLES := ["new", "ranged", "heavy", "ranged", "support", "base"]
 const ELITE_HP := 0.9             # 정예 한 마리 체력 (호위 체력 기준 배율) — 수가 많아 한 마리는 호위와 비슷하게
 const ELITE_ATK := 1.0
 ## 유약 상성 (2026-12-01 "2챕터부터는 ... 조합도 그렇고 클리어 공략할 만한 요소"): 약한 유약 피해 ×1.5, 강한 유약 ×0.6
@@ -454,6 +486,26 @@ const ENEMY_AFFINITY := {
 	"ghost": {"weak": "fire", "resist": "earth"}, "reaper": {"weak": "fire", "resist": "earth"},
 	"giant": {"weak": "water", "resist": "earth"}, "king": {"weak": "water", "resist": "earth"},
 }
+
+
+## 그 적의 유약 상성 (챕터의 새 적들은 그 챕터 대장과 같다)
+static func affinity(kind: String) -> Dictionary:
+	if ENEMY_AFFINITY.has(kind):
+		return ENEMY_AFFINITY[kind]
+	for i in range(1, CHAPTERS.size()):
+		if kind in [CH_BASE[i], CH_RANGED[i], CH_HEAVY[i], CH_SUPPORT[i], CH_BOMBER[i]]:
+			return ENEMY_AFFINITY.get(CHAPTERS[i]["boss"], {})
+	return {}
+
+
+## 그 챕터에 나오는 적 종류 (새 적·졸개·원거리·덩치·돕는 적·자폭)
+static func chapter_enemies(chapter: int) -> Array:
+	var i: int = clampi(chapter, 1, CHAPTERS.size()) - 1
+	var out: Array = []
+	for k in [CHAPTERS[i]["new"], CH_BASE[i], CH_RANGED[i], CH_HEAVY[i], CH_SUPPORT[i], CH_BOMBER[i]]:
+		if k != "" and not out.has(k):
+			out.append(k)
+	return out
 const AFFINITY_WEAK := 1.5
 const AFFINITY_RESIST := 0.6
 const GLAZE_SHORT := {"water": "물(청자)", "fire": "불(진사)", "earth": "흙(흑유)"}
@@ -515,6 +567,8 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 			kind = ch["new"]
 		elif (k % 3 == 1) if chapter >= 2 else (k % 6 == 1):
 			kind = CH_RANGED[ci]
+		elif CH_BOMBER[ci] != "" and k % 5 == 2:
+			kind = CH_BOMBER[ci]
 		var o: Dictionary = st.call(kind).duplicate()
 		if n >= 2 and k % SNEAK_EVERY == 3:
 			o["sneak"] = true
@@ -528,8 +582,18 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	var rk: String = CH_RANGED[clampi(chapter, 1, CHAPTERS.size()) - 1]
 	for f2 in imps:
 		plan.append([f2, rk, st.call(rk)])
+	var hk: String = CH_HEAVY[clampi(chapter, 1, CHAPTERS.size()) - 1]
 	for f3 in brutes:
-		plan.append([f3, "brute", st.call("brute")])
+		plan.append([f3, hk, st.call(hk)])
+	# 돕는 적 (회복·보호막·북): 챕터 1은 셋째 밤부터 1마리, 둘째 챕터부터는 둘째 밤부터, 밤·챕터가 깊을수록 더
+	var sk: String = CH_SUPPORT[clampi(chapter, 1, CHAPTERS.size()) - 1]
+	var sn: int = 0
+	if chapter <= 1:
+		sn = 1 if n >= 3 else 0
+	elif n >= 2:
+		sn = mini(SUPPORT_AT.size(), 1 + (1 if n >= 4 else 0) + (1 if chapter >= 3 else 0))
+	for i in sn:
+		plan.append([SUPPORT_AT[i], sk, st.call(sk)])
 	if n == 1 and big_army and EMBER_ON:
 		# 첫 밤 긴장 (2026-12-01 "E"): 병사를 무시하고 마을로 곧장 돌진하는 단단한 덩치 한 마리 — 가마 불씨를 쓸 자리
 		plan.append([FIRST_NIGHT_CHARGER_AT, "brute", {"hp": ENEMIES["brute"]["hp"] * FIRST_NIGHT_CHARGER_HP * ch_mul, "sneak": true, "heavy": true, "charger": true, "name": "돌격 덩치", "speed": ENEMIES["brute"]["speed"] * FIRST_NIGHT_CHARGER_SPEED}])
@@ -556,9 +620,9 @@ static func boss_plan(chapter := 1, seed := 0) -> Array:
 	var el: Array = ELITES[ci]
 	if el[1] > 0:
 		var cnt: int = el[0] + (absi(seed) % (el[1] - el[0] + 1))
-		var kinds: Array = [ch["new"] if ch["new"] != "" else CH_BASE[ci], CH_RANGED[ci], "brute", CH_BASE[ci]]
+		var pick := {"new": ch["new"] if ch["new"] != "" else CH_BASE[ci], "ranged": CH_RANGED[ci], "heavy": CH_HEAVY[ci], "support": CH_SUPPORT[ci], "base": CH_BASE[ci]}
 		for i in cnt:
-			var kind2: String = kinds[i % kinds.size()]
+			var kind2: String = pick[ELITE_ROLES[i % ELITE_ROLES.size()]]
 			var o: Dictionary = st.call(kind2)
 			o["hp"] *= ELITE_HP
 			o["atk"] *= ELITE_ATK

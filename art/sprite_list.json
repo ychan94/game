@@ -1377,6 +1377,168 @@
       "group": "로고 (지시서 11)",
       "max_colors": 24,
       "what": "앱 아이콘 — 로고의 상징(가마 문 속 불 + 도자기 병사 얼굴 등) 한 가지만. 작게 줄여도 알아보게. 투명 바탕 또는 둥근 네모 바탕"
+    },
+    {
+      "path": "assets/sprites/enemy/drum_goblin.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "북 도깨비: 곁의 도깨비 공격력·빠르기 ↑. 움직임 시트 drum_goblin_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/wolf.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "늑대 요괴: 빠르게 달려든다. 움직임 시트 wolf_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/fox_fire.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "여우불 무녀: 멀리서 여우불을 던진다. 움직임 시트 fox_fire_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/boar.png",
+      "size": [
+        48,
+        48
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "멧돼지 요괴: 첫 들이받기: 큰 피해 + 기절. 움직임 시트 boar_sheet.png (12칸 96px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/tree_spirit.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "나무 정령: 다친 도깨비 체력 회복. 움직임 시트 tree_spirit_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/water_ghost.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "물귀신: 붙잡아 병사를 느리게. 움직임 시트 water_ghost_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/toad.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "독두꺼비: 멀리서 독침: 지속 피해. 움직임 시트 toad_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/turtle.png",
+      "size": [
+        48,
+        48
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "자라 요괴: 단단한 등껍질 · 곁에 보호막. 움직임 시트 turtle_sheet.png (12칸 96px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/marsh_shaman.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "늪 무당: 다친 도깨비 체력 회복. 움직임 시트 marsh_shaman_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/snow_imp.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "눈 도깨비: 눈밭을 빠르게. 움직임 시트 snow_imp_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/ice_archer.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "고드름 궁귀: 멀리서 고드름: 병사를 느리게. 움직임 시트 ice_archer_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/yeti.png",
+      "size": [
+        48,
+        48
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "설인: 내려찍기: 둘레 병사 모두. 움직임 시트 yeti_sheet.png (12칸 96px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/mourner.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "곡하는 상여꾼: 곁의 도깨비 공격력·빠르기 ↑. 움직임 시트 mourner_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/spear_goblin.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "도깨비 창병: 긴 창 · 갑옷. 움직임 시트 spear_goblin_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/fire_archer.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "불화살 도깨비: 멀리서 불화살: 화상. 움직임 시트 fire_archer_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/rock_thrower.png",
+      "size": [
+        48,
+        48
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "투석 도깨비: 아주 멀리서 바위: 범위 피해. 움직임 시트 rock_thrower_sheet.png (12칸 96px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/shaman.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "방망이 주술사: 회복 + 보호막. 움직임 시트 shaman_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
+    },
+    {
+      "path": "assets/sprites/enemy/bomber.png",
+      "size": [
+        32,
+        32
+      ],
+      "group": "챕터별 새 적 (2026-12-01, 지금은 코드로 그린 임시 그림 scripts/make_enemy_art.py)",
+      "what": "불폭탄 도깨비: 병사 곁에서 터진다. 움직임 시트 bomber_sheet.png (12칸 64px: 서기2·걷기6·공격3·맞음1). 왼쪽을 본다. 투명 배경."
     }
   ],
   "정한 그림체 (2026-11-27, 사용자 승인)": [

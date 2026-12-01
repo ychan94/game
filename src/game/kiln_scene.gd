@@ -985,18 +985,9 @@ func _prep_input() -> void:
 		codex_from = "prep"
 		state = "codex"
 		return
-	if clicked("rd_merge") and not run.merge_groups().is_empty():
-		var g0: Array = run.merge_groups()[0]
-		var pick: int = g0[0]
-		for id in g0:
-			if run.in_army(id):
-				pick = id
-				break
-		if run.in_army(pick):
-			selected = pick
-			army_page = run.army.find(run.soldier(pick)) / 18
-		else:
-			state = "barracks"   # 대기실에 있는 병사들 → 대기실에서 모두 합치기
+	if clicked("rd_merge"):
+		state = "barracks"   # 편성: 자동 편성 · 모두 합치기 · 부대와 대기 병사 맞바꾸기
+		res_pick = -1
 		return
 	if clicked("rd_promo") and not _promo_ready().is_empty():
 		var pid: int = _promo_ready()[0]
@@ -2065,11 +2056,8 @@ func _draw_army_grid(origin: Vector2, title: String) -> void:
 			draw_icon(s["equip"]["type"], Vector2(x + 3, y + 36), 1.0)
 		if s.get("promo", "") != "":
 			text(Vector2(x + 4, y + 27), "전직", UI["gold"])
-		elif s["star"] >= PD.PROMO_STAR and not run.promo_partners(s["id"]).is_empty():
-			# 전직할 수 있음: 오른쪽 가운데에 깜빡이는 표시
-			var pc := Vector2(x + cw - 9, y + 30)
-			draw_circle(pc, 6.0, Color(1.0, 0.75, 0.3, 0.35 + 0.25 * sin(t * 0.2)))
-			text(pc + Vector2(-6, 4), "↑", UI["gold"], 12, 12.0, HORIZONTAL_ALIGNMENT_CENTER)
+		elif _can_promo(s, true):
+			_draw_promo_badge(r)
 		var nm: String = fit(PD.ROLE_NAME_KILN[s["role"]], cw - 4.0)
 		var nw: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		text(Vector2(x + (cw - nw) / 2.0, y + ch - 10), nm, rc)
@@ -2096,7 +2084,8 @@ func _draw_prep() -> void:
 		var ng: int = run.merge_groups().size()
 		var np: int = _promo_ready().size()
 		text(Vector2(16, 328), fit("병사를 누르면 정보 · 다시 굽기 · 보내기", 180.0), UI["muted"])
-		_ready_chip(Rect2(200, 312, 100, 22), "합치기 %d" % ng, "rd_merge", ng > 0)
+		# (2026-12-01 "합치기가 아니라 편성으로 ... 편성에 들어가서 자동 편성하기") 편성 화면에서 자동 편성·합치기를 한다
+		_ready_chip(Rect2(200, 312, 100, 22), "편성", "rd_merge", ng > 0, true)   # 합칠 병사가 있으면 깜빡
 		_ready_chip(Rect2(304, 312, 100, 22), "전직 %d" % np, "rd_promo", np > 0)
 	else:
 		var gcol: Color = GRADE_COL[PD.ROLE_GRADE[sel["role"]]]
@@ -2115,7 +2104,7 @@ func _draw_prep() -> void:
 		button(Rect2(bx + 114, 311, 42, 24), "고르기" if promo_pick else "전직", "promo", Color(1.0, 0.75, 0.35), can_promo)
 	# 오른쪽: 들어가는 메뉴 판 — 가마 뽑기 · 진주 상점 · 장비
 	var tiles := [["go_gacha", "가마 뽑기", "뽑기권 %d · 확률·천장" % run.tickets, UI["gold"], "ticket", true],
-		["go_barracks", "대기실", "병사 %d명 · 골라서 부대로" % run.reserve.size(), Color("f0b27a"), "scroll", true],
+		["go_barracks", "편성", "부대 %d/%d · 대기 %d명 · 자동 편성" % [run.army.size(), run.cap(), run.reserve.size()], Color("f0b27a"), "scroll", true],
 		["go_shop", "진주 상점", "진주 %d · 병사 강화" % run.pearls, Color("dfe6ee"), "pearl", true],
 		["go_equip", "장비", ("가방 %d개" % run.inventory.size()) if run.equip_unlocked() else "챕터 3부터 열림", Color("8fd88a"), "blade", run.equip_unlocked()]]
 	for i in tiles.size():
@@ -3429,13 +3418,15 @@ func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := C
 	_draw_stars(Vector2(r.get_center().x, r.end.y - 4), s["star"])
 	if s["tier"] != "normal":
 		draw_circle(r.position + Vector2(6, 6), 2.5, UI["gold"] if s["tier"] == "legend" else C["text"])
+	if state == "barracks" and _can_promo(s):
+		_draw_promo_badge(r)
 	if run.is_queued(s["id"]):
 		rrect(r, Color(0.05, 0.03, 0.02, 0.65))
 
 
 func _draw_barracks() -> void:
 	hover_sid = -1
-	_draw_topbar("대기실", true)
+	_draw_topbar("편성", true)
 	# 부대
 	panel(Rect2(6, 56, 252, 284), "부대 %d / %d" % [run.army.size(), run.cap()])
 	for i in run.cap():
@@ -3455,7 +3446,7 @@ func _draw_barracks() -> void:
 	if res_pick >= 0:
 		var rp: Dictionary = run.soldier(res_pick)
 		text(info.position + Vector2(8, 16), fit(rp.get("name", ""), 220.0), GRADE_COL[PD.ROLE_GRADE[rp["role"]]])
-		text(info.position + Vector2(8, 32), "부대 병사를 누르면 맞바꿉니다", UI["muted"])
+		text(info.position + Vector2(8, 32), "부대에 넣으면 로비에서 전직할 수 있어요" if _can_promo(rp) else "부대 병사를 누르면 맞바꿉니다", UI["gold"] if _can_promo(rp) else UI["muted"])
 		button(Rect2(info.position.x + 8, info.position.y + 40, 104, 22), "부대로", "to_army", UI["gold"], run.army.size() < run.cap(), true)
 		button(Rect2(info.position.x + 118, info.position.y + 40, 104, 22), "정말?" if release_armed == res_pick else "돌려보내기", "release", C["danger"] if release_armed == res_pick else UI["muted"], not run.is_queued(res_pick))
 	elif not cur.is_empty():
@@ -3474,7 +3465,7 @@ func _draw_barracks() -> void:
 	var per: int = RES_COLS * RES_ROWS
 	var pages: int = maxi(1, (view.size() + per - 1) / per)
 	res_page = clampi(res_page, 0, pages - 1)
-	panel(Rect2(264, 56, 370, 284), "대기실 %d / %d" % [run.reserve.size(), PD.RESERVE_MAX])
+	panel(Rect2(264, 56, 370, 284), "대기 병사 %d / %d" % [run.reserve.size(), PD.RESERVE_MAX])
 	if view.is_empty():
 		text(Vector2(264, 190), "비어 있음 — 부대 자리를 넘게 구운 병사가 여기 모입니다", UI["muted"], 12, 370.0, HORIZONTAL_ALIGNMENT_CENTER)
 	for li in mini(per, view.size() - res_page * per):
@@ -3584,24 +3575,44 @@ func _draw_shop_table() -> void:
 
 
 ## 지금 전직할 수 있는 병사 (★3 이상 + 같은 진영 다른 병사가 있음). 부대 먼저
+## 전직할 수 있는 병사 (2026-12-01 "어느 유닛을 전직할 수 있는지 구분이 안 가"): 금빛 깜빡 테두리 + 위에 "전직" 띠
+## army_only: 로비에서는 전직 재료도 부대에 있어야 바로 전직할 수 있다
+func _can_promo(s: Dictionary, army_only := false) -> bool:
+	if s.get("promo", "") != "" or s["star"] < PD.PROMO_STAR:
+		return false
+	var ps: Array = run.promo_partners(s["id"])
+	if army_only:
+		ps = ps.filter(func(id): return run.in_army(id))
+	return not ps.is_empty()
+
+
+func _draw_promo_badge(r: Rect2) -> void:
+	var pulse: float = 0.55 + 0.45 * sin(t * 0.18)
+	draw_rect(r.grow(1), Color(1.0, 0.78, 0.3, pulse), false, 2.0)
+	var tag := Rect2(r.position.x + 3, r.position.y + 3, r.size.x - 6, 13)   # 카드 안 위쪽 (등급·합치기 글씨를 덮는다)
+	rrect(tag, Color(0.55, 0.32, 0.08, 0.95))
+	rline(tag, Color(1.0, 0.85, 0.4))
+	draw_string(font_bold, Vector2(tag.position.x, tag.position.y + 10), "▲ 전직", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 11, Color(1.0, 0.95, 0.75))
+
+
 func _promo_ready() -> Array:
 	var out: Array = []
-	for sd in run.army + run.reserve:
-		if not run.promo_partners(sd["id"]).is_empty():
+	for sd in run.army:
+		if _can_promo(sd, true):
 			out.append(sd["id"])
 	return out
 
 
 ## 할 수 있는 일 표시: 가능하면 금빛으로 깜빡이고 누를 수 있다
-func _ready_chip(r: Rect2, label: String, id: String, on: bool) -> void:
-	if on:
+func _ready_chip(r: Rect2, label: String, id: String, on: bool, always := false) -> void:
+	if on or always:
 		buttons.append({"rect": r, "id": id})
 		glow(self, r.get_center(), 40.0, Color(1.0, 0.8, 0.3, 0.10 + 0.06 * sin(t * 0.15)))
 	rrect(r, Color("2e2616") if on else UI["deep"])
 	rline(r, Color(1.0, 0.85, 0.35, 0.6 + 0.4 * sin(t * 0.15)) if on else Color("3a3346"))
 	if on:
 		draw_circle(r.position + Vector2(10, r.size.y / 2.0), 3.0, C["good"])
-	text(r.position + Vector2(0, 16), label + (" ›" if on else ""), UI["gold"] if on else Color("6b6478"), 12, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	text(r.position + Vector2(0, 16), label + (" ›" if on or always else ""), UI["gold"] if on else (C["text"] if always else Color("6b6478")), 12, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 

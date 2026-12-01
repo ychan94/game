@@ -267,6 +267,14 @@ func _all() -> void:
 	k.promo_pick = true
 	await _snap("p05g_kiln_promo")
 	k.promo_pick = false
+	k.selected = -1
+	k.state = "prep"
+	if not run.in_army(sp3["id"]):
+		var out: Dictionary = run.army[0]
+		run.reserve.erase(sp3)
+		run.army[0] = sp3
+		run.reserve.append(out)
+	await _snap("p05g2_kiln_promo_badge")
 	# 배치 화면 (진영 시너지 · 정보창)
 	k._open_deploy()
 	k.tip_sid = run.army[1]["id"]

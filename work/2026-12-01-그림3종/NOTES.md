@@ -127,3 +127,6 @@
 - 효과음 37개 받음(f69bfd8, skill_fx 폴더에 와서 sfx 로 옮김) → import_audio.py: 앞 빈 소리 자르기·크기 맞추기·기본 공격/맞음 0.45초·스킬 1.2초로 자르기. 원본 work/2026-12-01-사용자소리/, 듣기 파일 함께
 - "클리어 했을 때 효과음, 클리어 실패했을 때의 효과음이랑 가마에서 좋은 걸 뽑았을 때의 효과음, 진주 상점에서의 배경음악 같은 걸 만들어야 할 것 같아. 프롬프트를 만들어줘."
   → 결과_가마_상점_소리_프롬프트.md (효과음 11 + 상점 음악 1, 모두 200자 이하). 게임: all_clear·night_hold·yobyeon·shop 음악이 있으면 쓰고 없으면 지금 소리. import_audio.py 이름 추가
+- 음악·결과 소리 24개 받음 (27c61a9, 모두 music 폴더): 긴 곡 13개(타이틀·로비·상점·전투 5·보스 5, 약 2.5분) → assets/audio/music/, 짧은 소리 11개(2~3초) → sfx 폴더로 옮겨 win·lose·chapter_clear·all_clear·night_hold·reveal_rare/hero/legend/mythic·reveal_boom·yobyeon
+  → 음악은 크기 맞추고 앞뒤 빈 소리 자르고 끝 1초 부드럽게, 게임이 반복 재생. 원본 work/2026-12-01-사용자소리/
+  → 배경·집 그림은 아직 안 옴

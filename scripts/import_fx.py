@@ -62,18 +62,24 @@ def key_background(a):
     return a
 
 
-def cell96(cell):
+def cell96(cell, size=96, color=False):
+    """한 장면 → size×size, 또렷한 픽셀. color=False 면 무채색 5단(스킬), True 면 색 그대로 32색(합동 기술)"""
     a = np.array(cell.convert("RGBA"))
     a = key_background(a)
     al = a[..., 3:4] / 255.0
     pm = np.concatenate([a[..., :3] * al, al * 255], -1).astype(np.float32)
-    small = np.array(Image.fromarray(pm.astype(np.uint8), "RGBA").resize((96, 96), Image.BOX)).astype(np.float32)
+    small = np.array(Image.fromarray(pm.astype(np.uint8), "RGBA").resize((size, size), Image.BOX)).astype(np.float32)
     alpha = small[..., 3] / 255.0
-    lum = (small[..., 0] * 0.3 + small[..., 1] * 0.55 + small[..., 2] * 0.15) / np.maximum(alpha, 1e-3)
-    q = TONES[np.abs(lum[..., None] - TONES[None, None, :]).argmin(-1)]
-    out = np.zeros((96, 96, 4), np.uint8)
+    rgb = small[..., :3] / np.maximum(alpha, 1e-3)[..., None]
+    out = np.zeros((size, size, 4), np.uint8)
     on = alpha >= 0.45
-    out[on, 0] = out[on, 1] = out[on, 2] = q[on]
+    if color:
+        q = np.array(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").quantize(32, method=Image.Quantize.MEDIANCUT).convert("RGB"))
+        out[on, :3] = q[on]
+    else:
+        lum = rgb[..., 0] * 0.3 + rgb[..., 1] * 0.55 + rgb[..., 2] * 0.15
+        qg = TONES[np.abs(lum[..., None] - TONES[None, None, :]).argmin(-1)]
+        out[on, 0] = out[on, 1] = out[on, 2] = qg[on]
     out[on, 3] = 255
     return out
 
@@ -82,6 +88,9 @@ KO = {"창병": "spear", "궁수": "archer", "방패병": "shield", "도끼병":
       "화차": "cannon", "쌍검무사": "twin", "쌍검": "twin", "장수": "general", "신궁": "sniper", "해치": "haetae", "처용": "cheoyong",
       "청룡": "dragon", "백호": "baekho", "주작": "jujak", "현무": "hyeonmu"}
 ROLES = list(dict.fromkeys(KO.values()))
+# 합동 기술 (색 그대로, 128칸) — 파일 이름에 combo_tide 또는 한글 이름
+COMBO_KO = {"해일": "tide", "화염": "blaze", "대지": "quake", "진군": "march", "철벽": "fortress", "굿판": "rite", "명궁": "volley", "사신": "guardians"}
+COMBOS = list(COMBO_KO.values())
 INBOX = os.path.join(ROOT, "art/incoming/skill_fx")
 
 
@@ -92,6 +101,18 @@ def guess_grid(img):
     if abs(w / h - 4 / 3) < 0.08:
         return 4, 3
     return 4, 4
+
+
+def combo_of(name):
+    low = name.lower()
+    if "combo" in low:
+        for c in COMBOS:
+            if c in low:
+                return c
+    for k, c in COMBO_KO.items():
+        if k in name:
+            return c
+    return None
 
 
 def role_of(name):
@@ -105,14 +126,14 @@ def role_of(name):
     return None
 
 
-def convert(src, role, grid=None, frames=0):
+def convert(src, role, grid=None, frames=0, combo=False):
     img = Image.open(src)
     gx, gy = grid or guess_grid(img)
     cells = to_cells(img, gx, gy)
     if frames:
         cells = cells[:frames]
-    strip = np.concatenate([cell96(c) for c in cells], 1)
-    dst = os.path.join(ROOT, "assets/sprites/fx/skill_%s.png" % role)
+    strip = np.concatenate([cell96(c, 128 if combo else 96, combo) for c in cells], 1)
+    dst = os.path.join(ROOT, "assets/sprites/fx/%s_%s.png" % ("combo" if combo else "skill", role))
     Image.fromarray(strip, "RGBA").save(dst)
     print("%s → %s (%d×%d 격자, %d장면, %dx%d)" % (os.path.basename(src), os.path.relpath(dst, ROOT), gx, gy, len(cells), strip.shape[1], strip.shape[0]))
     return os.path.relpath(dst, ROOT)
@@ -144,11 +165,12 @@ def main():
         if not files:
             print("art/incoming/skill_fx/ 가 비어 있습니다")
         for f in files:
-            r = role_of(f)
+            cb = combo_of(f)
+            r = cb or role_of(f)
             if r is None:
-                print("건너뜀 (역할 이름을 못 찾음):", f)
+                print("건너뜀 (병사·합동 기술 이름을 못 찾음):", f)
                 continue
-            protect(convert(os.path.join(INBOX, f), r, grid, a.frames))
+            protect(convert(os.path.join(INBOX, f), r, grid, a.frames, cb is not None))
             shutil.move(os.path.join(INBOX, f), os.path.join(keep, f))
         return
     protect(convert(a.src, a.role, grid, a.frames))

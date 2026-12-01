@@ -658,6 +658,7 @@ func _tut_pick() -> String:
 
 
 func _new_run() -> void:
+	ember_told = false
 	run = KilnRun.new(int(Time.get_unix_time_from_system()), meta.effects() if meta != null else {})
 	if PD.DEMO:
 		run.last_chapter = PD.DEMO_LAST_CHAPTER
@@ -954,6 +955,12 @@ func _meta_input() -> void:
 		if clicked("node_" + id):
 			if meta.buy(id):
 				meta.save()
+				# (2026-12-01 "지휘 한도로 부대원 수를 늘렸는데도 부대원 숫자가 늘어나지 않아")
+				# 판 도중에 산 강화도 바로 적용 (판을 시작할 때만 받던 것). 시작 보너스(흙·뽑기권·진주·신병)는 다음 판부터
+				if run != null and run.state == "prep":
+					run.meta = meta.effects()
+					run._apply_kiln_level()
+					_save_run()
 				burst(META_POS[id], C["accent"], 20, 3.0, 2.0)
 				shake = 3.0
 			else:
@@ -1238,13 +1245,35 @@ func _draw_ember_gauge() -> void:
 	var fc: Color = Color(1.0, 0.55 + 0.25 * sin(t * 0.2), 0.2) if ready else Color(1.0, 0.5, 0.2)
 	draw_rect(Rect2(r.position + Vector2(24, 13), Vector2(124 * k, 4)), fc)
 	draw_icon("fire", r.position + Vector2(4, 2), 1.0)
-	text(r.position + Vector2(24, 11), "준비! 전장을 누르거나 F" if ready else "가마 불씨 %d/%d" % [battle.ember, battle.ember_need], UI["gold"] if ready else UI["muted"], 12)
+	# (2026-12-01 "가마 불씨가 생기는데, 이건 어디에 사용하는지 모르겠어") 이름을 쓰임새로: 불덩이
+	text(r.position + Vector2(24, 11), "불덩이 준비!" if ready else "불덩이 %d/%d" % [battle.ember, battle.ember_need], UI["gold"] if ready else UI["muted"], 12)
+	if r.has_point(get_local_mouse_position()):
+		_ember_help(r)
 	if ready:
+		# 가득 차면 전장 가운데 아래에 크게: 어디를 누르면 되는지
+		var pa: float = 0.7 + 0.3 * sin(t * 0.2)
+		outlined(Vector2(0, 318), "불덩이 준비 — 전장을 누르면 그 자리에 떨어집니다 (F: 적이 가장 많은 곳)", Color(1.0, 0.78, 0.35, pa), 13, 640.0, false)
+		if not ember_told:
+			ember_told = true
+			show_banner("가마 불씨 가득!", "전장을 누르면 그 자리에 불덩이가 떨어집니다", Color(1.0, 0.7, 0.3), 120)
 		rline(r.grow(1), Color(1.0, 0.7, 0.3, 0.6 + 0.4 * sin(t * 0.25)))
 		var mp: Vector2 = get_local_mouse_position()
 		if Rect2(FIELD_OFFSET, Vector2(640, 260)).has_point(mp) and _unit_at(mp - FIELD_OFFSET) == null:
 			draw_arc(mp, PD.EMBER_RADIUS, 0.0, TAU, 40, Color(1.0, 0.6, 0.25, 0.7), 1.5)
 			draw_arc(mp, 4.0, 0.0, TAU, 12, Color(1.0, 0.8, 0.4, 0.9), 1.5)
+
+
+var ember_told := false   # 이번 판에 '불씨 가득' 안내를 보여 줬나
+
+
+## 불덩이 게이지 위에 마우스를 올리면: 무엇이고 어떻게 쓰는지
+func _ember_help(r: Rect2) -> void:
+	var tr := Rect2(r.position.x, r.position.y - 58, 300, 52)
+	rrect(tr, Color(0.05, 0.03, 0.05, 0.95))
+	rline(tr, Color(1.0, 0.7, 0.3))
+	text(tr.position + Vector2(8, 16), "가마 불씨 → 불덩이", UI["gold"])
+	text(tr.position + Vector2(8, 32), "도깨비를 잡을 때마다 차오릅니다", C["text"])
+	text(tr.position + Vector2(8, 46), "가득 차면 전장을 눌러 그 자리에 불덩이 (F: 자동)", C["text"])
 
 
 func _draw_move_hint() -> void:
@@ -1844,7 +1873,7 @@ func _draw_meta() -> void:
 	panel(Rect2(6, 4, 628, 40))
 	button(Rect2(14, 13, 70, 22), "‹ 로비" if meta_from == "prep" else "‹ 처음 화면", "back", UI["gold"])
 	text(Vector2(94, 34), "전술 강화", UI["gold"], 24)
-	text(Vector2(214, 31), fit("불씨는 아침·밤을 ★3 으로 넘길 때마다 1개 · 다음 판부터 적용", 306.0), UI["muted"])
+	text(Vector2(214, 31), fit("불씨는 ★3 밤마다 1개 · 산 강화는 바로 적용 (판 시작 보너스는 다음 판)", 306.0), UI["muted"])
 	var er := Rect2(530, 13, 96, 22)
 	chip(er, "불씨 %d" % meta.embers, UI["gold"])
 	draw_icon("ember", er.position + Vector2(4, 4), 1.0)

@@ -1422,3 +1422,12 @@ func test_skill_cooldowns_vary() -> bool:
 		firsts[u.skill_t[0]] = true
 	check(firsts.size() >= 4, "창병 6명의 첫 스킬 시각이 4가지 이상으로 흩어진다 (%d)" % firsts.size())
 	return true
+
+
+## 판 도중에 지휘 한도를 사면 바로 자리가 는다 (2026-12-01 "늘렸는데도 부대원 숫자가 늘어나지 않아")
+func test_meta_cap_applies_mid_run() -> bool:
+	var run = KilnRun.new(3, {})
+	check(run.cap() == PD.ARMY_CAP_START, "처음 6")
+	run.meta = {"cap": 2.0}
+	check(run.cap() == PD.ARMY_CAP_START + 2, "판 도중 강화가 바로 적용")
+	return true

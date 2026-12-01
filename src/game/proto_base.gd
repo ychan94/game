@@ -1035,8 +1035,7 @@ func step_battle() -> void:
 				burst(e["pos"] + FIELD_OFFSET, col.lightened(0.3), 30, 4.5, 3.0)
 				light(e["pos"], 80.0, Color(col.r, col.g, col.b, 0.9), 22)
 				light(e["pos"], 40.0, Color(1, 0.95, 0.7, 0.8), 14)
-				floats.append({"pos": e["pos"] + FIELD_OFFSET + Vector2(-20, -40), "text": "%s!" % ("요변" if view_style == "kiln" else "전설"),
-					"color": C["accent"], "size": 24, "t": 44, "life": 44, "pop": true})
+				# (2026-12-01 "요변이라는 문자가 자꾸 뜨는데, 없었으면 좋겠어") 글자는 빼고 빛·소리로만
 			"synergy":
 				# 합동 기술 컷신: 전투를 잠깐 멈추고 그 유약의 병사들이 줄지어 달려든다
 				# (2026-12-01 고침: 소리 칸이 따로 있어 이 칸이 실행되지 않았다 — match 는 같은 칸이 둘이면 앞의 것만)

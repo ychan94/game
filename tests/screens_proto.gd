@@ -299,6 +299,9 @@ func _all() -> void:
 			await _snap("p06b_kiln_synergy_wave")
 		if i == 700:
 			await _snap("p06c_kiln_battle_busy")
+			k.battle.ember = k.battle.ember_need   # 불덩이 준비 안내
+			await _frames(4)
+			await _snap("p06c2_kiln_ember_ready")
 			var who: Array = []
 			for u in k.battle.units:
 				if u.team == "ally" and u.element == "fire" and who.size() < 5:

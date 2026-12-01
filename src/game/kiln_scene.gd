@@ -686,6 +686,8 @@ func _pick_music() -> void:
 		music(nm)
 	elif state in ["battle_end", "night_end"]:
 		pass
+	elif state in ["title", "naming"] and ResourceLoader.exists("res://assets/audio/music/title.ogg"):
+		music("title")   # 첫 화면 노래가 따로 있으면 (2026-12-01 음악 프롬프트)
 	else:
 		music("lobby")
 

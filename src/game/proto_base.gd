@@ -610,7 +610,7 @@ var _mus_a: AudioStreamPlayer
 var _mus_b: AudioStreamPlayer
 var _mus_name := ""
 var _mus_fade := 1.0          # 0→1: 새 곡이 커지고 옛 곡이 줄어든다
-const SFX_GAP := {"skill_hit_fire": 8, "skill_hit_water": 8, "skill_hit_earth": 8, "skill_hit_star5": 20, "hit": 3, "hurt": 5, "arrow": 3, "die": 3, "click": 3, "heal": 8, "summon": 10, "skill": 4, "crackle": 20}
+const SFX_GAP := {"atk_blade": 3, "atk_bow": 3, "atk_sling": 3, "atk_blunt": 3, "atk_fire": 3, "atk_water": 3, "skill_hit_fire": 8, "skill_hit_water": 8, "skill_hit_earth": 8, "skill_hit_star5": 20, "hit": 3, "hurt": 5, "arrow": 3, "die": 3, "click": 3, "heal": 8, "summon": 10, "skill": 4, "crackle": 20}
 const SFX_VOL := {"hit": 0.35, "hurt": 0.25, "arrow": 0.3, "die": 0.45, "heal": 0.4, "click": 0.6, "summon": 0.5, "skill": 0.55,
 	"skill_fire": 0.55, "skill_water": 0.55, "skill_earth": 0.6, "die_big": 0.8,
 	"skill_el_fire": 0.45, "skill_el_water": 0.45, "skill_el_earth": 0.45, "skill_hit_fire": 0.5, "skill_hit_water": 0.5, "skill_hit_earth": 0.5,
@@ -909,13 +909,15 @@ func step_battle() -> void:
 		var col: Color = C.get(e.get("element", ""), C["text"])
 		match e["kind"]:
 			"swing":
+				_atk_sfx(e)
 				var m := _mv(e["unit"])
 				m["lunge"] = 10
 				start_attack_motion(e["unit"], e.get("role", "") if e["team"] == "ally" else "", e["to"] - e["pos"])
 				if not play_fx("slash", e["to"] - m["dir"] * 6.0, 1.2 if e["team"] == "ally" else 0.9, true, m["dir"].x < 0.0):
 					swooshes.append({"pos": e["pos"], "to": e["to"], "dir": m["dir"], "t": 9, "life": 9, "role": e.get("role", ""), "element": e["element"], "team": e["team"]})
 			"shot":
-				sfx("arrow")
+				if not _atk_sfx(e):
+					sfx("arrow")
 				var m2 := _mv(e["unit"])
 				m2["lunge"] = 8
 				start_attack_motion(e["unit"], e.get("role", "") if e["team"] == "ally" else "", e["to"] - e["from"])
@@ -3264,6 +3266,21 @@ func draw_battle_hud(title: String) -> void:
 			break
 	if not battle_paused_ui() and bg_chapter == 1 and battle.frame < 240:
 		text(Vector2(0, 345), "아군은 알아서 싸웁니다 · Esc 일시정지", C["dim"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)   # 첫 4초만
+
+
+## 기본 공격 소리 (휘두를 때·쏠 때): 사용자가 만든 atk_<무기>.ogg 가 있으면 (2026-12-01 효과음 프롬프트)
+const ATK_SFX := {"spear": "blade", "axe": "blade", "twin": "blade", "general": "blade", "cavalry": "blade", "baekho": "blade",
+	"archer": "bow", "sniper": "bow", "slinger": "sling", "shield": "blunt", "haetae": "blunt", "hyeonmu": "blunt",
+	"cannon": "fire", "jujak": "fire", "cheoyong": "fire", "dragon": "water", "healer": "water"}
+
+func _atk_sfx(e: Dictionary) -> bool:
+	if e.get("team", "") != "ally":
+		return false
+	var nm: String = "atk_" + ATK_SFX.get(e.get("role", ""), "blade")
+	if _audio("res://assets/audio/sfx/%s.ogg" % nm) == null:
+		return false
+	sfx(nm, 0.8, 0.08)
+	return true
 
 
 ## 합동 기술 버튼 (2026-12-01 "1판에 2번 … 플레이어가 원할 때"): 누르거나 Q. 남은 횟수 ●●

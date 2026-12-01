@@ -2103,7 +2103,11 @@ func fx_tint_tex(name: String, element: String) -> Texture2D:
 			var c := img.get_pixel(x, y)
 			if c.a <= 0.0:
 				continue
-			var nc := Color.from_hsv(hue, clampf(maxf(c.s, 0.25 * c.v) * sat_k, 0.0, 1.0), c.v, c.a)
+			if c.s >= 0.15:
+				continue   # 재료 색(바윗돌·나무·쇠)은 그대로 — 무채색 부분만 유약 색으로
+			# 무채색 그림(2026-12-01 코드로 다시 그린 스킬 그림): 어두운·중간 회색은 진한 유약 색, 흰색은 거의 흰 빛
+			var sat: float = clampf(1.05 * (1.0 - c.v) + 0.2, 0.0, 0.9) * sat_k
+			var nc := Color.from_hsv(hue, sat, clampf(0.2 + 0.85 * c.v, 0.0, 1.0), c.a)
 			img.set_pixel(x, y, nc)
 	var out := ImageTexture.create_from_image(img)
 	_sheet_cache[key] = out
@@ -2181,7 +2185,11 @@ func _skill_fx(e: Dictionary) -> void:
 	elif role in ["spear", "cavalry"]:
 		fx_at = p + face.normalized() * 26.0 + Vector2(0, -8)   # 돌진: 병사가 가려지지 않게 창끝 앞에서 터진다
 	var fx_k: float = 1.15 if role in ["spear", "cavalry"] else (1.5 if role in ["archer", "slinger", "sniper", "shield"] else 2.0)
-	play_fx("skill_" + role, fx_at, fx_k * sk, true, face.x < 0.0, el)
+	var fx_tex := tex("fx/skill_" + role)
+	var cell_k: float = 64.0 / fx_tex.get_height() if fx_tex != null else 1.0   # 칸 크기가 64 → 96 으로 바뀌어도 화면 크기는 같게
+	if role in ["spear", "slinger", "sniper"]:
+		cell_k *= 1.35   # 새 그림에서 창 빛줄기·돌·화살이 작아 조금 키운다
+	play_fx("skill_" + role, fx_at, fx_k * sk * cell_k, true, face.x < 0.0, el)
 	for tp in targets.slice(0, 6):
 		play_fx("skill_hit_" + role, tp, 1.6 * sk, true, false, el)
 	for tp in targets.slice(0, 4):

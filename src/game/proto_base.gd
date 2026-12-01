@@ -1653,7 +1653,13 @@ func unit_sheet(role: String, star: int) -> String:
 
 func enemy_sheet(kind: String) -> String:
 	var nm := "enemy/%s_sheet" % kind
-	return nm if tex(nm) != null else ""
+	if tex(nm) != null:
+		return nm
+	# 그림이 따로 없는 챕터 졸개·원거리는 비슷한 적 그림을 물들여 쓴다 (PD.ENEMIES[kind]["look"])
+	var lk: String = PD.ENEMIES.get(kind, {}).get("look", "")
+	if lk != "" and tex("enemy/%s_sheet" % lk) != null:
+		return "enemy/%s_sheet" % lk
+	return ""
 
 
 ## 지금 보여 줄 칸: 맞음 > 공격 > 걷기 > 서 있기
@@ -2853,8 +2859,16 @@ func draw_enemy_shape(u, base := Vector2.ZERO) -> void:
 	var p: Vector2 = u.pos + mo["off"]
 	if esheet != "":
 		var etx := tex(esheet)
-		draw_sheet_frame(etx, sheet_frame(_mv(u.id), u.id, int(etx.get_width() / etx.get_height())), base, p, 1.0, 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else Color.WHITE, 0.0, 1.0)
-		_draw_enemy_status(u, p, u.radius, etx.get_height() * 0.8)
+		var etn: Color = PD.ENEMIES.get(u.kind, {}).get("tint", Color.WHITE)
+		var esc: float = 1.3 if u.elite else 1.0
+		var efr: int = sheet_frame(_mv(u.id), u.id, int(etx.get_width() / etx.get_height()))
+		if u.elite:
+			# 중간 보스(정예): 크게 + 금빛 테두리
+			var stx := silhouette_sheet(esheet)
+			for oo in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+				draw_sheet_frame(stx, efr, base + oo, p, esc, 0.0, Color(1.0, 0.8, 0.3, 0.95), 0.0, 1.0)
+		draw_sheet_frame(etx, efr, base, p, esc, 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else etn, 0.0, 1.0)
+		_draw_enemy_status(u, p, u.radius, etx.get_height() * 0.8 * esc)
 		return
 	var look := _enemy_look(u)
 	var tx := tex(look[0])

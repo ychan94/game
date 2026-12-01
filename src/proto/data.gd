@@ -423,6 +423,16 @@ const ENEMIES := {
 	"armored": {"name": "갑옷 도깨비", "hp": 60.0, "atk": 8.0, "speed": 0.55, "range": 22.0, "cd": 50, "village": 10.0, "radius": 10.0, "armor": 4.0},
 	"ghost": {"name": "원귀", "hp": 40.0, "atk": 7.0, "speed": 0.9, "range": 22.0, "cd": 44, "village": 12.0, "radius": 9.0, "heavy": true},
 	"giant": {"name": "거인 도깨비", "hp": 300.0, "atk": 22.0, "speed": 0.35, "range": 30.0, "cd": 90, "village": 30.0, "radius": 16.0, "heavy": true},
+	# 챕터마다 다른 졸개·원거리 (2026-12-01 "챕터마다 다른 유닛들이 등장해야 해 … 원거리 유닛이 없어")
+	# look: 그림이 따로 없으면 이 그림을 tint 색으로 물들여 쓴다
+	"forest_goblin": {"name": "숲 도깨비", "hp": 30.0, "atk": 6.0, "speed": 0.8, "range": 22.0, "cd": 46, "village": 8.0, "radius": 9.0, "look": "goblin", "tint": Color(1.25, 0.85, 0.55)},
+	"fox_fire": {"name": "여우불", "hp": 18.0, "atk": 6.0, "speed": 0.8, "range": 150.0, "cd": 70, "village": 6.0, "radius": 7.0, "look": "imp", "tint": Color(1.4, 0.75, 0.35)},
+	"marsh_goblin": {"name": "늪 도깨비", "hp": 36.0, "atk": 6.0, "speed": 0.65, "range": 22.0, "cd": 50, "village": 9.0, "radius": 9.0, "armor": 1.0, "look": "goblin", "tint": Color(0.7, 1.15, 0.75)},
+	"marsh_wisp": {"name": "독 도깨비불", "hp": 20.0, "atk": 6.0, "speed": 0.7, "range": 160.0, "cd": 75, "village": 6.0, "radius": 7.0, "look": "imp", "tint": Color(0.6, 1.4, 0.55)},
+	"ice_goblin": {"name": "얼음 도깨비", "hp": 34.0, "atk": 7.0, "speed": 0.75, "range": 22.0, "cd": 46, "village": 9.0, "radius": 9.0, "look": "goblin", "tint": Color(0.8, 1.0, 1.45)},
+	"ice_spirit": {"name": "얼음 원혼", "hp": 22.0, "atk": 7.0, "speed": 0.75, "range": 170.0, "cd": 72, "village": 7.0, "radius": 8.0, "look": "ghost", "tint": Color(0.75, 0.95, 1.5)},
+	"castle_goblin": {"name": "성 도깨비 병사", "hp": 40.0, "atk": 8.0, "speed": 0.7, "range": 22.0, "cd": 46, "village": 10.0, "radius": 10.0, "armor": 2.0, "look": "armored", "tint": Color(1.35, 0.6, 0.55)},
+	"rock_thrower": {"name": "투석 도깨비", "hp": 50.0, "atk": 10.0, "speed": 0.5, "range": 200.0, "cd": 90, "village": 10.0, "radius": 12.0, "look": "brute", "tint": Color(1.3, 0.65, 0.5)},
 	# 챕터 대장
 	"gumiho": {"name": "구미호", "hp": 2600.0, "atk": 34.0, "speed": 0.6, "range": 26.0, "cd": 40, "village": 80.0, "radius": 18.0, "heavy": true, "summon": ["fox", 120]},
 	"imugi": {"name": "이무기", "hp": 5200.0, "atk": 46.0, "speed": 0.3, "range": 34.0, "cd": 60, "village": 90.0, "radius": 22.0, "heavy": true, "armor": 6.0},
@@ -430,6 +440,13 @@ const ENEMIES := {
 	"king": {"name": "도깨비 왕", "hp": 8000.0, "atk": 60.0, "speed": 0.32, "range": 34.0, "cd": 60, "village": 120.0, "radius": 24.0, "heavy": true, "armor": 5.0, "summon": ["brute", 220]},
 }
 const BOSSES := ["chief", "gumiho", "imugi", "reaper", "king"]
+## 챕터마다 나오는 졸개(근접)·원거리 (CHAPTERS 순서)
+const CH_BASE := ["goblin", "forest_goblin", "marsh_goblin", "ice_goblin", "castle_goblin"]
+const CH_RANGED := ["imp", "fox_fire", "marsh_wisp", "ice_spirit", "rock_thrower"]
+## 최종 보스 밤의 중간 보스(정예) 수 (2026-12-01 "2챕터에서는 10~15마리 … 3챕터에서는 20~25마리 … 4,5챕터는 30마리 고정")
+const ELITES := [[0, 0], [10, 15], [20, 25], [30, 30], [30, 30]]
+const ELITE_HP := 0.9             # 정예 한 마리 체력 (호위 체력 기준 배율) — 수가 많아 한 마리는 호위와 비슷하게
+const ELITE_ATK := 1.0
 ## 유약 상성 (2026-12-01 "2챕터부터는 ... 조합도 그렇고 클리어 공략할 만한 요소"): 약한 유약 피해 ×1.5, 강한 유약 ×0.6
 const ENEMY_AFFINITY := {
 	"fox": {"weak": "water", "resist": "fire"}, "gumiho": {"weak": "water", "resist": "fire"},
@@ -491,7 +508,13 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	var k := 0
 	while f <= 1100:
 		k += 1
-		var kind: String = ch["new"] if ch["new"] != "" and k % CHAPTER_NEW_EVERY == 0 else "goblin"
+		# 챕터마다 졸개·원거리가 다르다: 3마리 중 1마리는 챕터의 새 적, 원거리는 1챕터 6마리 중 1 · 2챕터부터 3마리 중 1
+		var ci: int = clampi(chapter, 1, CHAPTERS.size()) - 1
+		var kind: String = CH_BASE[ci]
+		if ch["new"] != "" and k % CHAPTER_NEW_EVERY == 0:
+			kind = ch["new"]
+		elif (k % 3 == 1) if chapter >= 2 else (k % 6 == 1):
+			kind = CH_RANGED[ci]
 		var o: Dictionary = st.call(kind).duplicate()
 		if n >= 2 and k % SNEAK_EVERY == 3:
 			o["sneak"] = true
@@ -502,22 +525,24 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	for i in n - 1:
 		imps.append(300 + i * 170)
 		brutes.append(620 + i * 140)
+	var rk: String = CH_RANGED[clampi(chapter, 1, CHAPTERS.size()) - 1]
 	for f2 in imps:
-		plan.append([f2, "imp", st.call("imp")])
+		plan.append([f2, rk, st.call(rk)])
 	for f3 in brutes:
 		plan.append([f3, "brute", st.call("brute")])
 	if n == 1 and big_army and EMBER_ON:
 		# 첫 밤 긴장 (2026-12-01 "E"): 병사를 무시하고 마을로 곧장 돌진하는 단단한 덩치 한 마리 — 가마 불씨를 쓸 자리
 		plan.append([FIRST_NIGHT_CHARGER_AT, "brute", {"hp": ENEMIES["brute"]["hp"] * FIRST_NIGHT_CHARGER_HP * ch_mul, "sneak": true, "heavy": true, "charger": true, "name": "돌격 덩치", "speed": ENEMIES["brute"]["speed"] * FIRST_NIGHT_CHARGER_SPEED}])
 	for i in (ARMY_RUSH + (n - 1) * ARMY_RUSH_PER_NIGHT) if big_army else (WAVE_RUSH + (n - 1) * 2):
-		plan.append([1150 + i * 12, "goblin", st.call("goblin")])
+		var bk: String = CH_BASE[clampi(chapter, 1, CHAPTERS.size()) - 1]
+		plan.append([1150 + i * 12, bk, st.call(bk)])
 	plan.sort_custom(func(a, b): return a[0] < b[0])
 	return plan
 
 
 ## 최종 보스 밤 (챕터의 여섯째 밤): 처음부터 최종 보스 + 호위 도깨비 10명이 같이 나온다
 ## (2026-11-28 "호위 도깨비 10명만 나오도록 하고 처음부터 같이 나오도록")
-static func boss_plan(chapter := 1) -> Array:
+static func boss_plan(chapter := 1, seed := 0) -> Array:
 	var ch: Dictionary = CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]
 	var hp_mul: float = (1.0 + (KILN_NIGHTS - 2) * NIGHT_HP_GROWTH) * ch["hp"] * BOSS_ESCORT_HP
 	var st := func(kind: String) -> Dictionary:
@@ -526,6 +551,21 @@ static func boss_plan(chapter := 1) -> Array:
 	var boss: String = ch["boss"]
 	plan.append([BOSS_START, boss, {"hp": ENEMIES[boss]["hp"] * ch["boss_hp"] * BOSS_STAGE_HP, "final": true,
 		"boss_skills": boss_skills(chapter)}])
+	var ci: int = clampi(chapter, 1, CHAPTERS.size()) - 1
+	# 2챕터부터: 호위 대신 중간 보스(정예) 여럿 — 챕터의 새 적·원거리·덩치·졸개를 돌아가며, 몇 초에 걸쳐 몰려온다
+	var el: Array = ELITES[ci]
+	if el[1] > 0:
+		var cnt: int = el[0] + (absi(seed) % (el[1] - el[0] + 1))
+		var kinds: Array = [ch["new"] if ch["new"] != "" else CH_BASE[ci], CH_RANGED[ci], "brute", CH_BASE[ci]]
+		for i in cnt:
+			var kind2: String = kinds[i % kinds.size()]
+			var o: Dictionary = st.call(kind2)
+			o["hp"] *= ELITE_HP
+			o["atk"] *= ELITE_ATK
+			o["elite"] = true
+			o["name"] = "정예 " + ENEMIES[kind2]["name"]
+			plan.append([BOSS_START + i * 18, kind2, o])
+		return plan
 	for i in BOSS_ESCORTS:
 		var kind: String = BOSS_ESCORT_KINDS[i % BOSS_ESCORT_KINDS.size()]
 		if kind == "new":

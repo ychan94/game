@@ -2110,19 +2110,19 @@ func _draw_army_grid(origin: Vector2, title: String) -> void:
 		var stx := tex(soldier_sprite(s["role"], s["element"]))
 		var sk: float = 1.25 if stx == null else minf(1.25, 40.0 / stx.get_height())
 		draw_ally_shape(Vector2(x + cw / 2.0, y + 47 - 12.8 * sk), s["role"], s["element"], s["tier"], sk, false, s["star"], s.get("promo", "") != "")
-		if s["tier"] != "normal":
-			text(Vector2(x + 4, y + 13), PD.TIER_NAME_KILN[s["tier"]], UI["gold"] if s["tier"] == "legend" else C["text"])
+		# (2026-12-01 "상품이라는 글자는 필요 없어 … 요변도 글자가 아니라 다른 걸로") 요변은 왼쪽 위 무지개빛 보석
+		if s["tier"] == "legend":
+			_draw_yobyeon_gem(Vector2(x + 9, y + 10))
 		var mp: Vector2i = run.merge_progress(s)
 		if s["star"] < PD.MAX_STAR and mp.x >= 2:
 			var mt := "%d/%d" % [mini(mp.x, mp.y), mp.y]
 			text(Vector2(x + cw - 4 - font.get_string_size(mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, y + 13), mt, C["good"] if mp.x >= mp.y else UI["muted"])
 		if not s.get("equip", {}).is_empty():
 			draw_icon(s["equip"]["type"], Vector2(x + 3, y + 36), 1.0)
-		if s.get("promo", "") != "":
-			text(Vector2(x + 4, y + 27), "전직", UI["gold"])
-		elif _can_promo(s, true):
+		if s.get("promo", "") == "" and _can_promo(s, true):
 			_draw_promo_badge(r)
-		var nm: String = fit(PD.ROLE_NAME_KILN[s["role"]], cw - 4.0)
+		# 전직한 병사는 이름 옆에 작게 (전)
+		var nm: String = fit(PD.ROLE_NAME_KILN[s["role"]] + ("(전)" if s.get("promo", "") != "" else ""), cw - 4.0)
 		var nw: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		text(Vector2(x + (cw - nw) / 2.0, y + ch - 10), nm, rc)
 		_draw_stars(Vector2(x + cw / 2.0, y + ch - 3), s["star"])
@@ -2183,13 +2183,12 @@ func _draw_prep() -> void:
 		rline(r, tl[3] if on else Color("4a4458"))
 		rrect(Rect2(r.position + Vector2(6, 5), Vector2(30, 30)), UI["deep"])
 		draw_icon(tl[4], r.position + Vector2(9, 8), 2.0)
-		text(r.position + Vector2(44, 20), tl[1], tl[3] if on else Color("6b6478"), 20)
-		text(r.position + Vector2(44, 34), fit(tl[2], 154.0), UI["muted"])
+		text(r.position + Vector2(44, 27), tl[1], tl[3] if on else Color("6b6478"), 20)   # 제목만 (2026-12-01)
 		text(r.position + Vector2(202, 26), "›", tl[3] if on else Color("6b6478"))
 	# 가마 안 (작게)
 	panel(Rect2(416, 232, 218, 50), "가마 %d / %d" % [run.queue.size(), PD.KILN_SLOTS], C["fire"].lightened(0.2))
 	if run.queue.is_empty():
-		text(Vector2(426, 262), "비어 있음 — 가마 뽑기에서", UI["muted"])
+		text(Vector2(426, 262), "비어 있음", UI["muted"])
 	else:
 		for i in mini(run.queue.size(), 8):
 			var q: Dictionary = run.queue[i]
@@ -2209,7 +2208,8 @@ func _draw_prep() -> void:
 	else:
 		text(Vector2(426, 314), fit(PD.COMBOS[cid]["name"], 120.0), ctone)
 		var ok: bool = run.combo_ready(cid)
-		text(Vector2(426, 330), "쓸 수 있음" if ok else "병사 부족", C["good"] if ok else C["danger"])
+		if not ok:
+			text(Vector2(426, 330), "병사 부족", C["danger"])
 	var any_ready: bool = PD.COMBOS.keys().any(func(k): return run.combo_ready(k))
 	button(Rect2(552, 306, 76, 24), "고르기", "go_combo", UI["gold"] if any_ready or cid != "" else UI["muted"], true, cid == "" and any_ready)
 	# 아래 큰 버튼
@@ -3518,6 +3518,15 @@ func _draw_fav_star(c: Vector2, r: float, col: Color, filled: bool) -> void:
 
 
 ## 작은 병사 칸 (대기실·부대 공용)
+## 요변 표시: 작은 무지개빛 보석 (글자 대신)
+func _draw_yobyeon_gem(c: Vector2) -> void:
+	var cols := [Color(1.0, 0.45, 0.45), Color(1.0, 0.85, 0.35), Color(0.45, 1.0, 0.7), Color(0.5, 0.7, 1.0)]
+	var pts := PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)])
+	glow(self, c, 9.0, Color(1, 0.9, 0.6, 0.25 + 0.1 * sin(t * 0.15)))
+	draw_colored_polygon(pts, cols[int(t / 12) % cols.size()])
+	draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Color(1, 1, 1, 0.9), 1.0)
+
+
 func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := Color(-1, 0, 0)) -> void:
 	buttons.append({"rect": r, "id": id})
 	var gc: Color = GRADE_COL[PD.ROLE_GRADE[s["role"]]]
@@ -3537,8 +3546,8 @@ func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := C
 		glow(self, r.get_center(), 22.0, Color(1.0, 0.95, 0.8, 0.14))
 	draw_ally_shape(Vector2(r.get_center().x, r.position.y + 25), s["role"], s["element"], s["tier"], 1.0, false, s["star"], s.get("promo", "") != "")
 	_draw_stars(Vector2(r.get_center().x, r.end.y - 4), s["star"])
-	if s["tier"] != "normal":
-		draw_circle(r.position + Vector2(6, 6), 2.5, UI["gold"] if s["tier"] == "legend" else C["text"])
+	if s["tier"] == "legend":
+		_draw_yobyeon_gem(r.position + Vector2(7, 7))
 	if state == "barracks":
 		# 즐겨찾기 별 (오른쪽 위): 누르면 켜고 끈다
 		var fr := Rect2(r.end.x - 13, r.position.y + 1, 12, 12)
@@ -3622,12 +3631,8 @@ func _draw_barracks() -> void:
 		text(Vector2(526, 332), "%d / %d" % [res_page + 1, pages], UI["gold"], 12, 72.0, HORIZONTAL_ALIGNMENT_CENTER)
 		button(Rect2(600, 318, 26, 18), "▶", "rs_next", UI["gold"], res_page < pages - 1)
 	button(Rect2(6, 348, 628, 30), "다 골랐어요 — 로비로", "lobby", UI["gold"], true, true)
-	if hover_sid >= 0:
-		var hs: Dictionary = run.soldier(hover_sid)
-		if not hs.is_empty():
-			var mp := get_local_mouse_position()
-			draw_unit_tip(hs, mp + (Vector2(14, -40) if mp.x < 380 else Vector2(-250, -40)))
-	elif fid >= 0 and not promo_pick:
+	# (2026-12-01 "병사를 클릭 안 했는데, 자꾸 병사 세부 스펙이 보여서 화면을 가리는") 마우스만 올려서는 안 뜨고, 누른 병사만
+	if fid >= 0 and not promo_pick:
 		# (2026-12-01 "클릭하면 상세한 스펙을 볼 수 있게") 고른 병사의 자세한 정보를 오른쪽 위에 고정
 		var ps: Dictionary = run.soldier(fid)
 		if not ps.is_empty():

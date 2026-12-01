@@ -622,7 +622,7 @@ func _bet(new_ids: Array) -> void:
 # ---------------- 밤 ----------------
 func start_night():
 	var boss_night: bool = night >= D.KILN_NIGHTS
-	var b = Battle.new(rng.randi(), D.boss_plan(chapter) if boss_night else D.wave_plan(night, true, chapter))
+	var b = Battle.new(rng.randi(), D.boss_plan(chapter, rng.randi() % 1000) if boss_night else D.wave_plan(night, true, chapter))
 	b.boss_stage = boss_night
 	tactics = []   # 전술 카드는 그 밤에만 (2026-11-28 "그 밤에만 효과가 있는 방식")
 	draft_offer = []

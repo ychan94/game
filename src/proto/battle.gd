@@ -27,6 +27,7 @@ class U:
 	var radius := 9.0
 	var village_dmg := 0.0
 	var slow_t := 0
+	var elite := false               # 중간 보스(정예): 크게, 금빛 테
 	var burn_t := 0
 	var stun_t := 0
 	var special_t := 0
@@ -222,6 +223,11 @@ func add_enemy(kind: String, y: float, stat_override := {}) -> U:
 	u.heavy = s.get("heavy", false)
 	u.sneak = s.get("sneak", false)
 	u.charger = s.get("charger", false)
+	u.elite = s.get("elite", false)
+	if s.has("name"):
+		u.name = s["name"]
+	if u.elite:
+		u.radius *= 1.25
 	if s.get("final", false):
 		u.name = "최종 보스 · " + u.name
 	if u.sneak:

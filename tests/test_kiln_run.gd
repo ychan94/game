@@ -223,9 +223,14 @@ func test_chapters_advance() -> bool:
 	for c in range(1, PD.CHAPTERS.size()):
 		var a: Array = PD.wave_plan(1, true, c)
 		var z: Array = PD.wave_plan(1, true, c + 1)
-		var hp_a: float = a.filter(func(e): return e[1] == "goblin").map(func(e): return e[2].get("hp", PD.ENEMIES["goblin"]["hp"]))[0]
-		var hp_z: float = z.filter(func(e): return e[1] == "goblin").map(func(e): return e[2].get("hp", PD.ENEMIES["goblin"]["hp"]))[0]
-		check(hp_z > hp_a, "챕터 %d → %d 도깨비가 더 강하다" % [c, c + 1])
+		var ka: String = PD.CH_BASE[c - 1]
+		var kz: String = PD.CH_BASE[c]
+		var hp_a: float = a.filter(func(e): return e[1] == ka).map(func(e): return e[2].get("hp", PD.ENEMIES[ka]["hp"]))[0]
+		var hp_z: float = z.filter(func(e): return e[1] == kz).map(func(e): return e[2].get("hp", PD.ENEMIES[kz]["hp"]))[0]
+		check(hp_z > hp_a, "챕터 %d → %d 졸개가 더 강하다" % [c, c + 1])
+		# 2026-12-01 "챕터마다 다른 유닛 … 원거리 유닛이 없어": 챕터마다 졸개·원거리가 다르고, 원거리가 나온다
+		check(ka != kz and not z.any(func(e): return e[1] == "goblin"), "챕터 %d 졸개는 1챕터 도깨비가 아니다" % (c + 1))
+		check(z.any(func(e): return e[1] == PD.CH_RANGED[c] and PD.ENEMIES[e[1]]["range"] >= 100.0), "챕터 %d 원거리 %s" % [c + 1, PD.CH_RANGED[c]])
 		var ch: Dictionary = PD.CHAPTERS[c]
 		check(z.any(func(e): return e[1] == ch["new"]), "챕터 %d 에 새 적 %s" % [c + 1, ch["new"]])
 		var last: Array = PD.wave_plan(PD.KILN_NIGHTS, true, c + 1)
@@ -1091,7 +1096,14 @@ func test_final_boss_night() -> bool:
 		var bs: Array = p6.filter(func(e): return e[1] == boss)
 		check(bs.size() == 1 and bs[0][2].get("final", false) and bs[0][0] <= 400, "챕터 %d 여섯째 밤: 최종 보스가 일찍 나온다" % ch)
 		var esc: Array = p6.filter(func(e): return e[1] != boss)
-		check(esc.size() == PD.BOSS_ESCORTS and esc.all(func(e): return absi(e[0] - bs[0][0]) <= 30), "챕터 %d: 호위 %d명이 보스와 함께 처음부터" % [ch, PD.BOSS_ESCORTS])
+		var el: Array = PD.ELITES[ch - 1]
+		if el[1] == 0:
+			check(esc.size() == PD.BOSS_ESCORTS and esc.all(func(e): return absi(e[0] - bs[0][0]) <= 30), "챕터 %d: 호위 %d명이 보스와 함께 처음부터" % [ch, PD.BOSS_ESCORTS])
+		else:
+			# 2026-12-01 사용자: 2챕터 10~15 · 3챕터 20~25 · 4·5챕터 30 중간 보스
+			for sd in [0, 3, 7, 999]:
+				var n_el: int = PD.boss_plan(ch, sd).filter(func(e): return e[2].get("elite", false)).size()
+				check(n_el >= el[0] and n_el <= el[1], "챕터 %d: 중간 보스 %d마리 (%d~%d)" % [ch, n_el, el[0], el[1]])
 		var nsk: int = bs[0][2].get("boss_skills", []).size()
 		check(nsk >= 1 and nsk <= 3 and nsk == PD.BOSS_SKILL_COUNT[ch - 1], "챕터 %d 보스 스킬 %d개" % [ch, nsk])
 	check(PD.boss_skills(1).size() == 1 and PD.boss_skills(5).size() == 3, "보스 스킬은 난이도에 따라 1~3개")

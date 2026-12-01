@@ -2279,6 +2279,20 @@ func _skill_fx(e: Dictionary) -> void:
 		play_fx("skill_hit_" + role, tp, 1.6 * sk, true, false, el)
 	for tp in targets.slice(0, 4):
 		light(tp, 20.0 * sk, Color(col.r, col.g, col.b, 0.55), 10)
+	# 타격감 (2026-12-01 "화려한데 타격감이 느껴지지 않는"): 별과 상관없이 맞힌 스킬은 잠깐 멈칫 + 흔들림 + 맞은 자리 충격 고리
+	if not targets.is_empty():
+		var heavy: bool = role in SKILL_HEAVY
+		hitstop = maxi(hitstop, 4 if heavy else 3)
+		shake = maxf(shake, 4.5 if heavy else 3.0)
+		for tp in targets.slice(0, 5):
+			rings.append({"pos": tp + Vector2(0, -8), "r0": 4.0, "r1": 26.0 if heavy else 18.0, "t": 0, "life": 9, "color": Color(1.0, 0.95, 0.85)})
+			burst(tp + FIELD_OFFSET + Vector2(0, -10), col.lightened(0.3), 6, 2.6, 2.0)
+	# 돕는 스킬: 도움을 받은 병사마다 작은 빛기둥 (무엇이 걸렸는지 보이게)
+	for hp2 in e.get("helped", []).slice(0, 8):
+		rings.append({"pos": hp2 + Vector2(0, -6), "r0": 16.0, "r1": 4.0, "t": 0, "life": 12, "color": col})
+		light(hp2, 18.0, Color(col.r, col.g, col.b, 0.5), 12)
+		for k in 4:
+			fx.append({"pos": hp2 + FIELD_OFFSET + Vector2(randf_range(-8, 8), 4), "vel": Vector2(0, randf_range(-2.2, -1.2)), "t": 16, "life": 16, "color": col.lightened(0.4), "size": 2.0})
 	match role:
 		"archer", "cannon":
 			for tp in targets:
@@ -3131,9 +3145,16 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 		draw_ally_shape(p, u.kind, u.element, u.tier, 1.6, mo["white"], u.star, u.skills.size() > 1)
 	# 체력 바 + 그 밑에 스킬 재사용 바 (차오르면 금빛으로 반짝)
 	var bp: Vector2 = u.pos + Vector2(-14, 26)
-	draw_rect(Rect2(bp - Vector2(1, 1), Vector2(30, 8)), Color(0.04, 0.03, 0.05, 0.75))
-	draw_rect(Rect2(bp, Vector2(28, 3)), Color("3a2430"))
-	draw_rect(Rect2(bp, Vector2(28 * clampf(u.hp / u.max_hp, 0.0, 1.0), 3)), C["good"])
+	# (2026-12-01 "피가 줄어드는 것도 안 보이고") 체력 바를 두껍게 + 깎인 만큼 흰 꼬리 + 3할 아래면 붉게 깜빡
+	var hk: float = clampf(u.hp / u.max_hp, 0.0, 1.0)
+	var am := _mv(u.id)
+	var tr: float = maxf(hk, am.get("hp_trail", 1.0))
+	am["hp_trail"] = maxf(hk, tr - 0.012)
+	draw_rect(Rect2(bp - Vector2(1, 1), Vector2(30, 9)), Color(0.04, 0.03, 0.05, 0.8))
+	draw_rect(Rect2(bp, Vector2(28, 4)), Color("3a2430"))
+	draw_rect(Rect2(bp, Vector2(28 * tr, 4)), Color(1, 1, 1, 0.85))
+	var hcol: Color = C["good"] if hk > 0.5 else (C["accent"] if hk > 0.3 else (C["danger"] if int(t / 8) % 2 == 0 else C["danger"].lightened(0.4)))
+	draw_rect(Rect2(bp, Vector2(28 * hk, 4)), hcol)
 	if u.shield_hp > 0.0:
 		draw_rect(Rect2(bp, Vector2(28 * clampf(u.shield_hp / u.max_hp, 0.0, 1.0), 1)), Color(0.7, 0.9, 1.0))
 	# 상태 표시 (빛 대신): 보호막 = 체력 바 위 하늘색 줄(위) · 공격력↑ 주황 ▲ · 방패 벽 회색 ◆ · 요변 금빛 ◆
@@ -3161,8 +3182,8 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 		var full: float = D_SKILL_CD(u)
 		var k2: float = clampf(1.0 - float(u.skill_t[0]) / full, 0.0, 1.0)
 		var ready: bool = u.skill_t[0] <= 20
-		draw_rect(Rect2(bp + Vector2(0, 4), Vector2(28, 2)), Color("1e2a3a"))
-		draw_rect(Rect2(bp + Vector2(0, 4), Vector2(28 * k2, 2)), Color(1.0, 0.85, 0.35) if ready else Color(0.45, 0.7, 1.0))
+		draw_rect(Rect2(bp + Vector2(0, 5), Vector2(28, 2)), Color("1e2a3a"))
+		draw_rect(Rect2(bp + Vector2(0, 5), Vector2(28 * k2, 2)), Color(1.0, 0.85, 0.35) if ready else Color(0.45, 0.7, 1.0))
 
 
 ## 합동 기술 파도의 형태 (빛·입자는 빛층): 물은 하얀 물마루, 땅은 갈라진 줄과 돌조각
@@ -3313,6 +3334,10 @@ func _draw_arrows() -> void:
 const ENEMY_SWING_FX := {"wolf": ["enemy_claw", 0.6], "snow_imp": ["enemy_claw", 0.6], "water_ghost": ["enemy_grab", 0.7], "spear_goblin": ["enemy_thrust", 0.8]}
 const ENEMY_HEAL_FX := {"tree_spirit": "enemy_heal_tree", "marsh_shaman": "enemy_heal_marsh", "shaman": "enemy_heal_shaman"}
 const ENEMY_PROJ_KEY := {"foxfire": "foxfire", "spit": "spit", "icicle": "icicle", "fire_arrow": "fire_arrow", "rock": "rock"}
+
+
+## 한 대가 무거운 스킬: 더 오래 멈칫하고 더 크게 흔들린다
+const SKILL_HEAVY := ["spear", "axe", "slinger", "cavalry", "baekho", "sniper", "cannon", "cheoyong", "haetae", "dragon", "jujak"]
 
 
 ## 투사체 → 그림 이름 (도깨비불은 proj 가 비어 있다)

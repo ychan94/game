@@ -631,6 +631,16 @@ func _pick_target(u: U):
 		return u.tgt
 	if shield != null:
 		return shield
+	if u.range >= 100.0 and u.id % 2 == 0:
+		# 원거리 적 (절반) (2026-12-01 "내 유닛이 1개라도 죽거나 해야 긴장감"): 사거리 안에서 체력이 가장 적은 병사를 노린다
+		var weak = null
+		var wh := INF
+		for t2 in units:
+			if t2.alive and t2.team == "ally" and u.pos.distance_to(t2.pos) <= u.range + t2.radius + u.radius and t2.hp < wh:
+				wh = t2.hp
+				weak = t2
+		if weak != null:
+			return weak
 	if best != null and bd <= 40.0 + u.range:
 		return best
 	return null
@@ -1046,8 +1056,40 @@ func _tick_skills(u: U) -> void:
 			if role == "healer" and not units.any(func(o): return o.alive and o.team == "ally" and o.hp < o.max_hp * 0.9):
 				u.skill_t[i] = 30
 				continue
+			# 2026-12-01 "제자리에서 그냥 이펙트 모션만 나가고 아무 효과가 없는 것": 닿는 적이 없으면 아껴 두었다가 곧 다시 본다
+			if not _skill_ready(u, role):
+				u.skill_t[i] = D.SKILL_RETRY
+				continue
 			u.skill_t[i] = roundi(D.SKILLS[role]["cd"] * (1.0 - u.cdr))
 			_skill(u, role)
+
+
+## 스킬을 지금 쓰면 누군가 맞는가 (돕는 스킬은 적이 가까이 와서 싸움이 붙었는가)
+func _skill_ready(u: U, role: String) -> bool:
+	var lv: int = u.skill_lv
+	match role:
+		"spear":
+			return not _nearest_enemies(u.pos, 1, 180.0).is_empty()
+		"archer", "slinger":
+			return not _nearest_enemies(u.pos, 1, u.range + 60.0).is_empty()
+		"sniper":
+			return not _nearest_enemies(u.pos, 1, u.range + 40.0).is_empty()
+		"axe":
+			return not _nearest_enemies(u.pos, 1, 45.0 + 8.0 * lv).is_empty()
+		"twin":
+			return not _nearest_enemies(u.pos, 1, 46.0).is_empty()
+		"cheoyong":
+			return not _nearest_enemies(u.pos, 1, 120.0 + 25.0 * lv).is_empty()
+		"haetae":
+			return _enemies().any(func(o): return o.pos.x > u.pos.x - 10.0 and o.pos.distance_to(u.pos) < 90.0 + 30.0 * lv)
+		"cavalry":
+			var x1: float = minf(FIELD.size.x - 10.0, u.pos.x + 110.0 + 30.0 * lv)
+			return _enemies().any(func(o): return o.pos.x >= u.pos.x - 10.0 and o.pos.x <= x1 and absf(o.pos.y - u.pos.y) < 26.0)
+		"shield", "general", "hyeonmu":
+			# 돕는 스킬: 아군 곁(90 안)에 적이 와서 싸움이 붙었을 때
+			return _enemies().any(func(o): return o.pos.x <= VISIBLE_X and _allies().any(func(a): return a.pos.distance_to(o.pos) < 90.0))
+		_:
+			return _enemies().any(func(o): return o.pos.x <= VISIBLE_X)
 
 
 func _enemies() -> Array:
@@ -1252,7 +1294,7 @@ func _skill_inner(u: U, role: String) -> void:
 				o.shield_hp += o.max_hp * D.SKILL_SUP_SHIELD
 	stats["skills"] = stats.get("skills", 0) + 1
 	events.append({"kind": "skill", "role": role, "unit": u.id, "pos": u.pos, "lv": lv, "element": u.element, "star": u.star,
-		"name": D.skill_name(role, u.element), "targets": hits.map(func(o): return o.pos)})
+		"name": D.skill_name(role, u.element), "targets": hits.map(func(o): return o.pos), "helped": helped.map(func(o): return o.pos)})
 
 
 

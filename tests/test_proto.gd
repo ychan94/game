@@ -195,3 +195,29 @@ func test_enemy_abilities() -> bool:
 			"bomb":
 				check(not e.alive and a2.hp < hp0, "불폭탄: 터지며 사라지고 곁 병사도 맞는다")
 	return true
+
+
+## 2026-12-01 "제자리에서 그냥 이펙트 모션만 나가고 아무 효과가 없는 것": 닿는 적이 없으면 스킬을 아껴 둔다
+func test_skill_waits_for_target() -> bool:
+	for role in ["spear", "axe", "twin", "slinger", "archer", "cheoyong", "cavalry"]:
+		var b = Battle.new(9)
+		var a = b.add_ally(role, "water", "normal", role, 2.0)
+		a.pos = Vector2(120, 130)
+		a.speed = 0.0
+		if a.skills.is_empty():
+			a.skills = [role]
+			a.skill_t = [1]
+		var e = b.add_enemy("goblin", 130.0, {"hp": 99999.0, "speed": 0.0})
+		e.pos = Vector2(600, 20)   # 멀리 (화면 안)
+		a.skill_t[0] = 1
+		var cast := false
+		for i in 30:
+			b.step()
+			cast = cast or b.events.any(func(ev): return ev["kind"] == "skill")
+		check(not cast, "%s: 닿는 적이 없으면 스킬을 쓰지 않는다" % role)
+		e.pos = a.pos + Vector2(30, 0)
+		for i in 30:
+			b.step()
+			cast = cast or b.events.any(func(ev): return ev["kind"] == "skill" and not ev["targets"].is_empty())
+		check(cast, "%s: 적이 닿으면 바로 쓰고 맞힌다" % role)
+	return true

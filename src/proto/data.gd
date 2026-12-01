@@ -553,8 +553,9 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 	var ch_mul: float = ch["hp"]
 	var every := maxi(ARMY_EVERY_MIN, ARMY_GOBLIN_EVERY - (n - 1) * 3) if big_army else maxi(22, WAVE_GOBLIN_EVERY - (n - 1) * 5)
 	var hp_mul := (1.0 + (n - 1) * NIGHT_HP_GROWTH) * ch_mul
+	var atk_mul := 1.0 + (n - 1) * NIGHT_ATK_GROWTH   # 2026-12-01 밤마다 공격력도 (예전에는 챕터 안에서 그대로)
 	var st := func(kind: String) -> Dictionary:
-		return {} if hp_mul == 1.0 else {"hp": ENEMIES[kind]["hp"] * hp_mul, "atk": ENEMIES[kind]["atk"] * sqrt(ch_mul)}
+		return {} if hp_mul == 1.0 and atk_mul == 1.0 else {"hp": ENEMIES[kind]["hp"] * hp_mul, "atk": ENEMIES[kind]["atk"] * sqrt(ch_mul) * atk_mul}
 	var plan: Array = []
 	var f := FIRST_SPAWN
 	var k := 0
@@ -610,7 +611,7 @@ static func boss_plan(chapter := 1, seed := 0) -> Array:
 	var ch: Dictionary = CHAPTERS[clampi(chapter, 1, CHAPTERS.size()) - 1]
 	var hp_mul: float = (1.0 + (KILN_NIGHTS - 2) * NIGHT_HP_GROWTH) * ch["hp"] * BOSS_ESCORT_HP
 	var st := func(kind: String) -> Dictionary:
-		return {"hp": ENEMIES[kind]["hp"] * hp_mul, "atk": ENEMIES[kind]["atk"] * sqrt(ch["hp"])}
+		return {"hp": ENEMIES[kind]["hp"] * hp_mul, "atk": ENEMIES[kind]["atk"] * sqrt(ch["hp"]) * (1.0 + (KILN_NIGHTS - 2) * NIGHT_ATK_GROWTH)}
 	var plan: Array = []
 	var boss: String = ch["boss"]
 	plan.append([BOSS_START, boss, {"hp": ENEMIES[boss]["hp"] * ch["boss_hp"] * BOSS_STAGE_HP, "final": true,
@@ -712,6 +713,8 @@ const TACTICS := {
 	"t_all": {"name": "가마신의 숨결", "desc": "모든 병사 공격력 +12% · 체력 +12%", "key": "atk+hp", "val": 0.12, "rare": "hero", "icon": "fire", "w": 2},
 }
 const TACTIC_RARE_NAME := {"common": "일반", "rare": "희귀", "hero": "영웅"}
+const NIGHT_ATK_GROWTH := 0.10    # 밤마다 도깨비 공격력 +10% (2026-12-01 "피가 줄어드는 것도 안 보이고 … 공격을 거의 못하는")
+const SKILL_RETRY := 15           # 스킬이 닿는 적이 없으면 0.25초 뒤 다시 본다
 const NIGHT_HP_GROWTH := 0.45     # 챕터 안에서 밤마다 도깨비 체력 +45% (봇 균형 검사)
 ## '완승 아니면 완패' 막기 (2026-11-28 "완승 아니면 완패 현상은 고쳐야"):
 ##   1) 몰래 파고드는 도깨비: 둘째 밤부터 일부가 아군을 피해 마을로 → 잡는 힘이 모자란 만큼만 조금씩 샌다

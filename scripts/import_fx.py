@@ -21,20 +21,44 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TONES = np.array([40, 90, 140, 195, 245])
 
 
-def to_cells(img, gx, gy):
+def to_cells(img, gx, gy, inset=0.02):
+    """격자 칸으로 자른다. 칸 사이 격자선이 들어오지 않게 가장자리를 조금(2%) 안쪽으로"""
     w, h = img.size
     cw, ch = w // gx, h // gy
-    return [img.crop((c * cw, r * ch, c * cw + cw, r * ch + ch)) for r in range(gy) for c in range(gx)]
+    ix, iy = int(cw * inset), int(ch * inset)
+    return [img.crop((c * cw + ix, r * ch + iy, c * cw + cw - ix, r * ch + ch - iy)) for r in range(gy) for c in range(gx)]
+
+
+def _flood(cand):
+    """가장자리에서 시작해 cand 를 따라 이어진 곳 (scipy 없이: 이웃으로 번지기를 반복)"""
+    reach = np.zeros_like(cand)
+    reach[0, :] = cand[0, :]
+    reach[-1, :] = cand[-1, :]
+    reach[:, 0] = cand[:, 0]
+    reach[:, -1] = cand[:, -1]
+    while True:
+        g = reach.copy()
+        g[1:, :] |= reach[:-1, :]
+        g[:-1, :] |= reach[1:, :]
+        g[:, 1:] |= reach[:, :-1]
+        g[:, :-1] |= reach[:, 1:]
+        g &= cand
+        if (g == reach).all():
+            return reach
+        reach = g
 
 
 def key_background(a):
-    """투명 배경이 아니면 가장자리 색과 가까운 것을 투명으로"""
+    """배경이 투명이 아니면(흰색·회색·검정 판) 가장자리에서 이어진 배경색만 지운다 — 그림 안의 흰 빛은 남긴다"""
     if (a[..., 3] < 250).mean() > 0.2:
         return a
-    edge = np.concatenate([a[0, :, :3], a[-1, :, :3], a[:, 0, :3], a[:, -1, :3]]).mean(0)
-    d = np.abs(a[..., :3].astype(int) - edge).sum(-1)
+    rgb = a[..., :3].astype(int)
+    edge = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    bg = np.median(edge, 0)
+    d = np.abs(rgb - bg).sum(-1)
+    cand = d < 45
     a = a.copy()
-    a[..., 3] = np.where(d < 60, 0, 255)
+    a[..., 3] = np.where(_flood(cand), 0, 255)
     return a
 
 

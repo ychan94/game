@@ -1939,7 +1939,12 @@ func _draw_cutin(ci: CanvasItem) -> void:
 	if art == null:
 		art = tex("fx/cutin_" + cutin["element"])
 	var panels := _cutin_panels()
-	if not panels.is_empty():
+	if not panels.is_empty() and _is_strip(panels[0]):
+		# 2026-12-01 사용자가 만든 움직이는 컷신 (정사각 16장면 띠): 신수마다 정사각 칸을 나란히, 장면이 흐른다
+		_draw_cutin_anim(ci, panels, inn, out, a, col)
+	elif art != null and panels.is_empty() and _is_strip(art):
+		_draw_cutin_anim(ci, [art], inn, out, a, col)
+	elif not panels.is_empty():
 		# 사신 강림: 실제로 싸운 신수만 — 신수 한 마리씩 그린 반쪽 컷신을 나란히 (fx/cutin_guardian_<신수>.png)
 		var cam2: Dictionary = _cutin_cam(inn, out)
 		ci.draw_set_transform(cam2["pos"], cam2["rot"], Vector2.ONE)
@@ -2049,6 +2054,41 @@ func _cutin_streaks(ci: CanvasItem, sz: Vector2, col: Color, a: float) -> void:
 ## 사신 강림 컷신 칸: 실제 싸운 신수가 2~3마리이고 그 신수 그림이 다 있으면 [텍스처..], 아니면 [] (그때는 넷이 다 나오는 그림)
 const GUARDIANS := ["dragon", "baekho", "jujak", "hyeonmu"]
 
+## 움직이는 컷신 그림인가 (정사각 장면을 가로 한 줄로 4장 이상)
+func _is_strip(tx: Texture2D) -> bool:
+	return tx != null and tx.get_width() >= tx.get_height() * 4
+
+
+## 움직이는 컷신: 정사각 칸(들)이 날아와 흔들리며 멈추고, 칸 안에서 16장면이 흐른다
+func _draw_cutin_anim(ci: CanvasItem, texs: Array, inn: float, out: float, a: float, col: Color) -> void:
+	var n: int = texs.size()
+	var cell: float = minf(240.0, 580.0 / n)
+	var full := Vector2(cell * n, cell)
+	var cam: Dictionary = _cutin_cam(inn, out)
+	ci.draw_set_transform(cam["pos"] + Vector2(0, -10), cam["rot"] * 0.6, Vector2.ONE)
+	ci.draw_rect(Rect2(-full / 2.0 - Vector2(4, 4), full + Vector2(8, 8)), Color(1, 0.95, 0.8, a))
+	ci.draw_rect(Rect2(-full / 2.0, full), Color(0.08, 0.06, 0.08, a))
+	var k: float = clampf(float(cutin["t"]) / maxf(1.0, cutin["life"] - 6), 0.0, 1.0)
+	var present: Array = GUARDIANS.filter(func(g): return cutin.get("roles", []).has(g)) if n > 1 else []
+	for i in n:
+		var tx: Texture2D = texs[i]
+		var mod := Color(1, 1, 1, a)
+		if i < present.size():
+			var el: String = cutin.get("elems", {}).get(present[i], "")
+			if C.has(el) and el != "":
+				var gc: Color = Color.WHITE.lerp(C[el].lightened(0.25), 0.55)
+				mod = Color(gc.r, gc.g, gc.b, a)
+		var fs: float = tx.get_height()
+		var nf: int = int(tx.get_width() / fs)
+		var f: int = mini(nf - 1, int(k * nf))
+		ci.draw_texture_rect_region(tx, Rect2(-full.x / 2.0 + i * cell, -full.y / 2.0, cell, cell), Rect2(f * fs, 0, fs, fs), mod)
+		if i > 0:
+			var x0: float = -full.x / 2.0 + i * cell
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 - 3, -full.y / 2.0), Vector2(x0 + 6, -full.y / 2.0), Vector2(x0 + 3, full.y / 2.0), Vector2(x0 - 6, full.y / 2.0)]), Color(1, 0.95, 0.8, a))
+	_cutin_streaks(ci, full, col, a * 0.6)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
 func _cutin_panels() -> Array:
 	if cutin.get("combo", "") != "guardians":
 		return []
@@ -2061,7 +2101,8 @@ func _cutin_panels() -> Array:
 		if tx == null:
 			return []
 		# 사방신은 그 기술을 쓴 병사의 유약 색으로 (2026-12-01 "스킬 조합에 사용된 유닛의 색상을 그대로")
-		out.append(glaze_tint_tex("fx/cutin_guardian_" + g, cutin.get("elems", {}).get(g, "")))
+		# 움직이는 큰 띠 그림은 한 점씩 다시 칠하면 멈칫하므로, 그릴 때 유약 색을 곱해 물들인다 (_draw_cutin_anim)
+		out.append(tx if _is_strip(tx) else glaze_tint_tex("fx/cutin_guardian_" + g, cutin.get("elems", {}).get(g, "")))
 	return out
 
 

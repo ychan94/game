@@ -137,7 +137,17 @@ def cutin_of(name):
 
 
 def convert_cutin(src, dst_name):
-    """컷신: 칸 비율(560×220 · 신수 한 마리 280×220)에 맞게 가운데를 잘라 줄이고 64색으로 (색 그대로)"""
+    """컷신. 정사각 격자(4×4 등)로 그린 움직이는 컷신이면 장면들을 가로 한 줄 띠(장면 256×256)로 — 게임이 정사각 칸에서 재생.
+    한 장짜리 그림이면 칸 비율(560×220 · 신수 280×220)로 가운데를 잘라 64색으로"""
+    im0 = Image.open(src)
+    if im0.size[0] == im0.size[1] and im0.size[0] >= 768:
+        cells = to_cells(im0.convert("RGBA"), 4, 4, 0.0)
+        frames = [np.array(c.resize((256, 256), Image.LANCZOS)) for c in cells]
+        strip = np.concatenate(frames, 1)
+        dst = os.path.join(ROOT, "assets/sprites/fx/%s.png" % dst_name)
+        Image.fromarray(strip, "RGBA").save(dst, optimize=True)
+        print("%s → %s (움직이는 컷신 16장면, %dx%d)" % (os.path.basename(src), os.path.relpath(dst, ROOT), strip.shape[1], strip.shape[0]))
+        return os.path.relpath(dst, ROOT)
     w, h = (280, 220) if "guardian_" in dst_name else (560, 220)
     img = Image.open(src).convert("RGB")
     sw, sh = img.size

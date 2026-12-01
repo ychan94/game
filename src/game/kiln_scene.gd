@@ -686,6 +686,8 @@ func _pick_music() -> void:
 		music(nm)
 	elif state in ["battle_end", "night_end"]:
 		pass
+	elif state == "shop" and ResourceLoader.exists("res://assets/audio/music/shop.ogg"):
+		music("shop")   # 진주 상점 노래 (2026-12-01)
 	elif state in ["title", "naming"] and ResourceLoader.exists("res://assets/audio/music/title.ogg"):
 		music("title")   # 첫 화면 노래가 따로 있으면 (2026-12-01 음악 프롬프트)
 	else:
@@ -886,7 +888,12 @@ func _physics_process(_d: float) -> void:
 				clear_battle_fx()
 				end_wait = 48
 				music("")
-				sfx("lose" if run.state == "lost" else ("chapter_clear" if (run.chapter_cleared or run.state == "won") else "win"))
+				var end_s: String = "lose" if run.state == "lost" else ("chapter_clear" if (run.chapter_cleared or run.state == "won") else "win")
+				if run.state == "won" and _audio("res://assets/audio/sfx/all_clear.ogg") != null:
+					end_s = "all_clear"
+				elif end_s == "win" and battle.result == "hold" and _audio("res://assets/audio/sfx/night_hold.ogg") != null:
+					end_s = "night_hold"
+				sfx(end_s)
 				banner = {}
 				last_rank = -1
 				if run.chapter_cleared or run.state == "won":
@@ -1357,7 +1364,7 @@ func _gfx_tick() -> void:
 					burst(c, CLAY_TONES[1], 24, 4.0, 3.5)
 		"burst":
 			if gfx["t"] == 14:
-				sfx("reveal_" + {"hero": "hero", "legendary": "legend", "mythic": "mythic"}.get(gfx["grade"], "rare"))
+				sfx("reveal_" + {"common": "common", "uncommon": "uncommon", "hero": "hero", "legendary": "legend", "mythic": "mythic"}.get(gfx["grade"], "rare"))
 				burst(c, gc.lightened(0.3), 40, 5.0, 2.5)   # 겉흙이 다 떨어진 뒤에야 등급 빛
 			if gfx["t"] > 44:
 				gfx["phase"] = "show"
@@ -1673,7 +1680,7 @@ func _reveal_one(i: int) -> void:
 	var g1: String = PD.ROLE_GRADE.get(r["role"], "common")
 	sfx({"common": "reveal_common", "uncommon": "reveal_uncommon", "rare": "reveal_rare", "hero": "reveal_hero", "legendary": "reveal_legend", "mythic": "reveal_mythic"}.get(g1, "reveal_common"), 0.9)
 	if r["tier"] == "legend" and r.get("before", "") != "legend":
-		sfx("reveal_legend")
+		sfx("yobyeon" if _audio("res://assets/audio/sfx/yobyeon.ogg") != null else "reveal_legend")
 		burst(p, C["accent"], 40, 4.5, 3.0)
 		do_flash(C["accent"], 18)
 		shake = maxf(shake, 9.0)

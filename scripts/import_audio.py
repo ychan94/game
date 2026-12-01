@@ -28,10 +28,15 @@ ROLE_KO = {"창병": "spear", "궁수": "archer", "방패병": "shield", "도끼
 COMBO_KO = {"해일": "tide", "화염": "blaze", "대지": "quake", "진군": "march", "철벽": "fortress", "굿판": "rite", "명궁": "volley", "사신": "guardians"}
 ATK_KO = {"칼_휘": "atk_blade", "활_쏘": "atk_bow", "무릿매": "atk_sling", "방패_밀": "atk_blunt", "불_쏘": "atk_fire", "물_쏘": "atk_water",
           "칼_타격": "hit_blade", "화살_타격": "hit_arrow", "둔기_타격": "hit_blunt", "불_타격": "hit_fire", "물_타격": "hit_water", "흙_타격": "hit_earth",
-          "쓰러짐": "die"}
+          "쓰러짐": "die", "밤_클리어": "win", "밤클리어": "win", "챕터_클리어": "chapter_clear", "챕터클리어": "chapter_clear",
+          "모든_챕터": "all_clear", "전체_클리어": "all_clear", "실패": "lose", "패배": "lose", "간신히": "night_hold",
+          "일반_뽑기": "reveal_common", "고급_뽑기": "reveal_uncommon", "희귀_뽑기": "reveal_rare", "영웅_뽑기": "reveal_hero",
+          "전설_뽑기": "reveal_legend", "신화_뽑기": "reveal_mythic", "가마_터짐": "reveal_boom", "요변": "yobyeon"}
 SFX_NAMES = (["skill_" + r for r in set(ROLE_KO.values())] + ["combo_" + c for c in COMBO_KO.values()] +
+             ["win", "lose", "chapter_clear", "all_clear", "night_hold", "reveal_common", "reveal_uncommon", "reveal_rare", "reveal_hero",
+              "reveal_legend", "reveal_mythic", "reveal_boom", "yobyeon"] +
              ["atk_blade", "atk_bow", "atk_sling", "atk_blunt", "atk_fire", "atk_water", "hit_blade", "hit_arrow", "hit_blunt", "hit_fire", "hit_water", "hit_earth", "die"])
-MUSIC_NAMES = ["title", "lobby"] + ["battle_%d" % i for i in range(1, 6)] + ["boss_%d" % i for i in range(1, 6)]
+MUSIC_NAMES = ["title", "lobby", "shop"] + ["battle_%d" % i for i in range(1, 6)] + ["boss_%d" % i for i in range(1, 6)]
 EXTS = (".mp3", ".wav", ".ogg", ".flac", ".m4a")
 
 
@@ -62,6 +67,8 @@ def music_name(fn):
         return "title"
     if "로비" in fn or "준비" in fn:
         return "lobby"
+    if "상점" in fn or "shop" in low:
+        return "shop"
     if m and ("보스" in fn or "boss" in low):
         return "boss_" + m.group(1)
     if m and ("전투" in fn or "챕터" in fn or "battle" in low):
@@ -135,7 +142,7 @@ def main():
                 x = x * (10 ** (tgt / 20) / (np.sqrt(e.max()) + 1e-9))
                 x = np.tanh(x / 0.89) * 0.89
                 # 전투 중 수십 번 겹치는 소리는 짧게 자른다 (기본 공격·맞음 0.45초 · 스킬 1.2초 · 합동 2.5초)
-                cap = 0.45 if name.startswith(("atk", "hit", "die")) else (2.5 if name.startswith("combo") else 1.2)
+                cap = 0.45 if name.startswith(("atk", "hit", "die")) else (2.5 if name.startswith("combo") else (6.0 if name in ("win", "lose", "chapter_clear", "all_clear", "night_hold") or name.startswith("reveal") or name == "yobyeon" else 1.2))
                 if len(x) > cap * sr:
                     x = fade_end(x[: int(cap * sr)], min(0.15, cap * 0.3), sr)
                 x = fade_end(x, 0.03, sr)

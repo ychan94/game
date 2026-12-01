@@ -95,6 +95,45 @@ ROLES = list(dict.fromkeys(KO.values()))
 COMBO_KO = {"해일": "tide", "화염": "blaze", "대지": "quake", "진군": "march", "철벽": "fortress", "굿판": "rite", "명궁": "volley", "사신": "guardians"}
 COMBOS = list(COMBO_KO.values())
 INBOX = os.path.join(ROOT, "art/incoming/skill_fx")
+# 적 이펙트 (2026-12-01 적이펙트_프롬프트.md): 파일 이름 "적_<한글>" → fx/enemy_<영문>.png, 색 그대로, 칸 크기
+ENEMY_FX = {
+    "보호막_유지": ("shield_loop", 64), "보호막_깨짐": ("shield_break", 96), "보호막": ("shield", 96),
+    "북_강화": ("drum", 128), "곡소리_강화": ("wail", 128), "강화_받음": ("buffed", 64),
+    "회복_나무정령": ("heal_tree", 96), "회복_늪무당": ("heal_marsh", 96), "회복_주술사": ("heal_shaman", 96),
+    "투사체_도깨비불": ("proj_imp", 48), "맞음_도깨비불": ("hit_imp", 64),
+    "투사체_여우불": ("proj_foxfire", 48), "맞음_여우불": ("hit_foxfire", 64),
+    "투사체_독침": ("proj_spit", 48), "맞음_독침": ("hit_spit", 64),
+    "투사체_고드름": ("proj_icicle", 48), "맞음_고드름": ("hit_icicle", 64),
+    "투사체_불화살": ("proj_fire_arrow", 48), "맞음_불화살": ("hit_fire_arrow", 64),
+    "투사체_바위": ("proj_rock", 48), "맞음_바위": ("hit_rock", 128),
+    "할퀴기": ("claw", 64), "들이받기": ("charge", 96), "붙잡기": ("grab", 64), "내려찍기": ("stomp", 128),
+    "창찌르기": ("thrust", 64), "불폭탄": ("bomb", 128),
+}
+
+
+def enemy_of(name):
+    if not (name.startswith("적_") or name.lower().startswith("enemy_")):
+        return None
+    base = os.path.splitext(name)[0]
+    for k in sorted(ENEMY_FX, key=len, reverse=True):
+        if k in base:
+            return ENEMY_FX[k]
+    return None
+
+
+def convert_enemy(src, key, size):
+    """적 이펙트: 격자 → 칸마다 배경 지우고 size 로 줄여 색 그대로 한 줄. 끝의 빈 장면은 버린다"""
+    img = Image.open(src)
+    global_bg(img)
+    gx, gy = guess_grid(img)
+    cells = [cell96(c, size, True) for c in to_cells(img, gx, gy)]
+    while len(cells) > 1 and (cells[-1][..., 3] > 0).sum() < size * size * 0.004:
+        cells.pop()
+    strip = np.concatenate(cells, 1)
+    dst = os.path.join(ROOT, "assets/sprites/fx/enemy_%s.png" % key)
+    Image.fromarray(strip, "RGBA").save(dst)
+    print("%s → %s (%d장면, %dpx)" % (os.path.basename(src), os.path.relpath(dst, ROOT), len(cells), size))
+    return os.path.relpath(dst, ROOT)
 
 
 def guess_grid(img):
@@ -297,6 +336,11 @@ def main():
         if not files:
             print("art/incoming/skill_fx/ 가 비어 있습니다")
         for f in files:
+            en = enemy_of(f)
+            if en:
+                protect(convert_enemy(os.path.join(INBOX, f), en[0], en[1]))
+                shutil.move(os.path.join(INBOX, f), os.path.join(keep, f))
+                continue
             fd = field_of(f)
             if fd:
                 protect(convert_field(os.path.join(INBOX, f), fd))

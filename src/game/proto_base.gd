@@ -737,6 +737,10 @@ func tick_fx() -> void:
 	dashes = dashes.filter(func(ds): return ds["t"] > 0)
 	for a in arrows:
 		a["t"] -= 1
+		if a["t"] == 0 and a["team"] == "enemy":
+			var hk: String = _enemy_proj_key(a)
+			if hk != "" and fx_frames("enemy_hit_" + hk) > 0:
+				play_fx("enemy_hit_" + hk, a["to"] + Vector2(0, -8), 0.8 if hk == "rock" else 0.5, false)
 		if a["t"] == 0 and a.get("cannon", false):
 			# 화차 불화살이 터진다
 			if not play_fx("fire_burst", a["to"], 2.2, true):
@@ -913,7 +917,10 @@ func step_battle() -> void:
 				var m := _mv(e["unit"])
 				m["lunge"] = 10
 				start_attack_motion(e["unit"], e.get("role", "") if e["team"] == "ally" else "", e["to"] - e["pos"])
-				if not play_fx("slash", e["to"] - m["dir"] * 6.0, 1.2 if e["team"] == "ally" else 0.9, true, m["dir"].x < 0.0):
+				var esw: Array = ENEMY_SWING_FX.get(e.get("role", ""), []) if e["team"] == "enemy" else []
+				if not esw.is_empty() and play_fx(esw[0], e["to"] + Vector2(4, -10), esw[1], false, m["dir"].x > 0.0):
+					pass
+				elif not play_fx("slash", e["to"] - m["dir"] * 6.0, 1.2 if e["team"] == "ally" else 0.9, true, m["dir"].x < 0.0):
 					swooshes.append({"pos": e["pos"], "to": e["to"], "dir": m["dir"], "t": 9, "life": 9, "role": e.get("role", ""), "element": e["element"], "team": e["team"]})
 			"shot":
 				if not _atk_sfx(e):
@@ -924,7 +931,7 @@ func step_battle() -> void:
 				var cannon: bool = e.get("role", "") == "cannon"
 				var pj: String = e.get("proj", "")
 				var life: int = 14 if cannon else (7 if e["team"] == "ally" else (20 if pj == "rock" else 12))
-				arrows.append({"from": e["from"], "to": e["to"], "t": life, "life": life, "element": e["element"], "team": e["team"], "cannon": cannon, "proj": pj})
+				arrows.append({"from": e["from"], "to": e["to"], "t": life, "life": life, "element": e["element"], "team": e["team"], "cannon": cannon, "proj": pj, "role": e.get("role", "")})
 				if e["team"] == "enemy":
 					light(e["from"], 14.0, ENEMY_PROJ_COL.get(pj, Color(0.55, 0.7, 1.0)), 6)
 				if cannon:
@@ -995,7 +1002,9 @@ func step_battle() -> void:
 				# 적 회복 (나무 정령·늪 무당·주술사): 탁한 자줏빛 기운이 줄을 타고 간다
 				sfx("heal", 0.6)
 				start_attack_motion(e["unit"], "", e["pos"] - e["from"])
-				arrows.append({"from": e["from"], "to": e["pos"], "t": 10, "life": 10, "element": "", "team": "enemy", "cannon": false, "proj": "orb"})
+				var hfx: String = ENEMY_HEAL_FX.get(e.get("who", ""), "")
+				if hfx == "" or not play_fx(hfx, e["pos"] + Vector2(0, -12), 0.6, false):
+					arrows.append({"from": e["from"], "to": e["pos"], "t": 10, "life": 10, "element": "", "team": "enemy", "cannon": false, "proj": "orb"})
 				burst(e["pos"] + FIELD_OFFSET + Vector2(0, -10), Color(0.8, 0.45, 1.0), 8, 1.2, 2.0)
 				light(e["pos"], 22.0, Color(0.75, 0.4, 1.0, 0.6), 12)
 				floats.append({"pos": e["pos"] + FIELD_OFFSET + Vector2(-8, -34), "text": "+%d" % roundi(e["amount"]), "color": Color(0.85, 0.55, 1.0), "size": 11, "t": 26, "life": 26})
@@ -2930,14 +2939,32 @@ func _draw_enemy_fallback(u, p: Vector2, col: Color, r: float) -> void:
 				draw_line(p + Vector2(-r, 0), p + Vector2(-r - 8, -12), C["clay"].darkened(0.3), 4.0)
 
 
+## 반복 그림 한 장면을 c 가운데에 sz 크기로 (보호막·강화 받음)
+func _draw_loop(tx: Texture2D, c: Vector2, sz: float) -> void:
+	var fs: float = tx.get_height()
+	var n: int = int(tx.get_width() / fs)
+	var fr: int = int(t / 3) % n
+	draw_texture_rect_region(tx, Rect2(c - Vector2(sz, sz) / 2.0, Vector2(sz, sz)), Rect2(fr * fs, 0, fs, fs), Color(1, 1, 1, 0.85))
+
+
 ## 머리 위 상태 아이콘: 불꽃 = 화상(불), 물방울 = 느려짐(물), 별 = 기절(땅)
 func _draw_enemy_status(u, p: Vector2, r: float, h := 20.0) -> void:
 	# 자라·주술사가 씌운 보호막: 몸을 감싼 푸른 막 · 북·곡소리를 받는 중: 발밑 붉은 고리
-	if u.shield_hp > 0.0 and not (u.kind in PD.BOSSES):
+	var m0 := _mv(u.id)
+	if m0.get("shield_was", 0.0) > 0.0 and u.shield_hp <= 0.0 and u.alive:
+		play_fx("enemy_shield_break", u.pos + Vector2(0, -12), 0.55, false)
+	m0["shield_was"] = u.shield_hp
+	var ltx: Texture2D = tex("fx/enemy_shield_loop")
+	if u.shield_hp > 0.0 and not (u.kind in PD.BOSSES) and ltx != null:
+		_draw_loop(ltx, p + Vector2(0, -h * 0.3), maxf(r * 2.0 + 14.0, h * 0.95))
+	elif u.shield_hp > 0.0 and not (u.kind in PD.BOSSES):
 		var sc2 := Color(0.55, 0.8, 1.0, 0.16 + 0.06 * sin(t * 0.2 + u.id))
 		draw_circle(p + Vector2(0, -h * 0.3), maxf(r + 5.0, h * 0.5), sc2)
 		draw_arc(p + Vector2(0, -h * 0.3), maxf(r + 5.0, h * 0.5), 0, TAU, 20, Color(0.75, 0.92, 1.0, 0.7), 1.0)
-	if u.aura_t > 0:
+	var btx: Texture2D = tex("fx/enemy_buffed")
+	if u.aura_t > 0 and btx != null:
+		_draw_loop(btx, p + Vector2(0, h * 0.25), r * 2.0 + 16.0)
+	elif u.aura_t > 0:
 		draw_arc(p + Vector2(0, h * 0.32), r + 3.0, 0, TAU, 16, Color(1.0, 0.35, 0.25, 0.55), 1.0)
 	var top := p + Vector2(0, -h * 0.62 - 8.0)
 	var icons: Array = []
@@ -3282,6 +3309,29 @@ func _draw_arrows() -> void:
 			_draw_enemy_proj(a, p, dir, k)
 
 
+## 적 이펙트 그림 (assets/sprites/fx/enemy_*.png, 2026-12-01 사용자 그림) — 없으면 코드 효과
+const ENEMY_SWING_FX := {"wolf": ["enemy_claw", 0.6], "snow_imp": ["enemy_claw", 0.6], "water_ghost": ["enemy_grab", 0.7], "spear_goblin": ["enemy_thrust", 0.8]}
+const ENEMY_HEAL_FX := {"tree_spirit": "enemy_heal_tree", "marsh_shaman": "enemy_heal_marsh", "shaman": "enemy_heal_shaman"}
+const ENEMY_PROJ_KEY := {"foxfire": "foxfire", "spit": "spit", "icicle": "icicle", "fire_arrow": "fire_arrow", "rock": "rock"}
+
+
+## 투사체 → 그림 이름 (도깨비불은 proj 가 비어 있다)
+func _enemy_proj_key(a: Dictionary) -> String:
+	var pj: String = a.get("proj", "")
+	if pj == "" and a.get("role", "") == "imp":
+		return "imp"
+	return ENEMY_PROJ_KEY.get(pj, "")
+
+
+func _unit_of(id: int):
+	if battle == null:
+		return null
+	for u in battle.units:
+		if u.id == id:
+			return u
+	return null
+
+
 ## 적 투사체 색 (빛)
 const ENEMY_PROJ_COL := {"foxfire": Color(1.0, 0.55, 0.2, 0.8), "leaf": Color(0.5, 1.0, 0.4, 0.6), "spit": Color(0.6, 1.0, 0.3, 0.7),
 	"icicle": Color(0.6, 0.9, 1.0, 0.8), "fire_arrow": Color(1.0, 0.5, 0.2, 0.9), "rock": Color(0.8, 0.6, 0.4, 0.4), "orb": Color(0.8, 0.45, 1.0, 0.7),
@@ -3292,6 +3342,24 @@ const ENEMY_PROJ_COL := {"foxfire": Color(1.0, 0.55, 0.2, 0.8), "leaf": Color(0.
 func _draw_enemy_proj(a: Dictionary, p: Vector2, dir: Vector2, k: float) -> void:
 	var pj: String = a.get("proj", "")
 	var o := dir.orthogonal()
+	var key := _enemy_proj_key(a)
+	var ptx: Texture2D = tex("fx/enemy_proj_" + key) if key != "" else null
+	if ptx != null:
+		# 사용자 그림 (2026-12-01 적 이펙트): 모이는 장면·사라지는 장면은 빼고 가운데 장면들을 날아가는 동안 돌린다
+		var fs: float = ptx.get_height()
+		var n: int = int(ptx.get_width() / fs)
+		var f0: int = n / 4
+		var f1: int = maxi(f0 + 1, n * 3 / 4)
+		var fr: int = f0 + int(t / 3) % (f1 - f0)
+		var sz: float = fs * (0.7 if key == "rock" else 0.55)
+		var c: Vector2 = p + (Vector2(0, -sin(k * PI) * 46.0) if key == "rock" else (Vector2(0, -sin(k * PI) * 18.0) if key == "spit" else Vector2.ZERO))
+		var dst := Rect2(c - Vector2(sz, sz) / 2.0, Vector2(sz, sz))
+		if dir.x > 0.0 and key != "rock":
+			dst = Rect2(dst.position + Vector2(sz, 0), Vector2(-sz, sz))   # 그림은 왼쪽을 본다
+		if key == "rock":
+			draw_circle(p + Vector2(0, 4), 5.0 * k, Color(0, 0, 0, 0.25 * k))
+		draw_texture_rect_region(ptx, dst, Rect2(fr * fs, 0, fs, fs))
+		return
 	match pj:
 		"foxfire":
 			for i in 4:
@@ -3340,29 +3408,43 @@ func _enemy_fx(e: Dictionary) -> void:
 	match e["fx"]:
 		"charge":
 			sfx("boss_slam", 0.5)
+			play_fx("enemy_charge", p + Vector2(0, -10), 0.7, false)
 			rings.append({"pos": p, "r0": 6.0, "r1": 30.0, "t": 0, "life": 12, "color": Color(1.0, 0.75, 0.4)})
 			burst(p + FIELD_OFFSET, Color(0.75, 0.6, 0.45), 10, 2.4, 2.0)
 			shake = maxf(shake, 3.0)
 			floats.append({"pos": p + FIELD_OFFSET + Vector2(-14, -40), "text": "기절", "color": C["accent"], "size": 11, "t": 30, "life": 30})
 		"splash":
+			if e.get("who", "") == "rock_thrower" and fx_frames("enemy_hit_rock") > 0:
+				return   # 바위가 떨어지는 곳에서 터진다 (투사체 도착)
 			sfx("boss_slam", 0.35)
+			if e.get("who", "") == "yeti" and play_fx("enemy_stomp", p + Vector2(0, -6), 0.75, false):
+				shake = maxf(shake, 3.0)
+				return
 			rings.append({"pos": p, "r0": 6.0, "r1": e["radius"], "t": 0, "life": 14, "color": Color(0.85, 0.75, 0.6)})
 			if not play_fx("dust", p, 1.2, false):
 				burst(p + FIELD_OFFSET, Color(0.7, 0.62, 0.55), 12, 2.4, 2.2)
 			shake = maxf(shake, 2.0)
 		"bomb":
 			sfx("fire", 0.8)
-			if not play_fx("fire_burst", p, 1.8, true):
+			if not play_fx("enemy_bomb", p + Vector2(0, -10), 0.8, false) and not play_fx("fire_burst", p, 1.8, true):
 				burst(p + FIELD_OFFSET, Color(1.0, 0.55, 0.2), 30, 4.0, 3.0)
 			rings.append({"pos": p, "r0": 8.0, "r1": e["radius"] + 8.0, "t": 0, "life": 16, "color": Color(1.0, 0.55, 0.2)})
 			light(p, e["radius"] + 30.0, Color(1.0, 0.5, 0.2, 0.9), 16)
 			shake = maxf(shake, 5.0)
 		"shield":
 			sfx("skill_earth", 0.4)
-			rings.append({"pos": p, "r0": 8.0, "r1": e["radius"], "t": 0, "life": 20, "color": Color(0.55, 0.8, 1.0)})
+			var drew := false
+			for id in e.get("targets", []):
+				var tu = _unit_of(id)
+				if tu != null and play_fx("enemy_shield", tu.pos + Vector2(0, -12), 0.55, false):
+					drew = true
+			if not drew:
+				rings.append({"pos": p, "r0": 8.0, "r1": e["radius"], "t": 0, "life": 20, "color": Color(0.55, 0.8, 1.0)})
 		"aura":
 			sfx("skill_general", 0.35)
-			rings.append({"pos": p, "r0": 6.0, "r1": e["radius"], "t": 0, "life": 22, "color": Color(1.0, 0.35, 0.25)})
+			var afx: String = {"drum_goblin": "enemy_drum", "mourner": "enemy_wail"}.get(e.get("who", ""), "")
+			if afx == "" or not play_fx(afx, p + Vector2(0, -8), e["radius"] * 1.6 / 128.0, true):
+				rings.append({"pos": p, "r0": 6.0, "r1": e["radius"], "t": 0, "life": 22, "color": Color(1.0, 0.35, 0.25)})
 
 
 func draw_battle_hud(title: String) -> void:

@@ -689,7 +689,7 @@ func _enemy_hit(u: U, t: U, atk: float) -> void:
 		u.charge = false
 		a *= D.ENEMY_CHARGE_MUL
 		t.stun_t = maxi(t.stun_t, D.ENEMY_CHARGE_STUN)
-		events.append({"kind": "enemy_fx", "fx": "charge", "pos": t.pos, "unit": u.id})
+		events.append({"kind": "enemy_fx", "fx": "charge", "pos": t.pos, "unit": u.id, "who": u.kind})
 	_hurt(t, a, u, true)
 	var hit: Array = [t]
 	if u.splash > 0.0:
@@ -697,7 +697,7 @@ func _enemy_hit(u: U, t: U, atk: float) -> void:
 			if o.alive and o.team == "ally" and o != t and o.pos.distance_to(t.pos) < u.splash:
 				_hurt(o, a * D.ENEMY_SPLASH, u, true)
 				hit.append(o)
-		events.append({"kind": "enemy_fx", "fx": "splash", "pos": t.pos, "radius": u.splash, "unit": u.id})
+		events.append({"kind": "enemy_fx", "fx": "splash", "pos": t.pos, "radius": u.splash, "unit": u.id, "who": u.kind})
 	for o2 in hit:
 		match u.on_hit:
 			"slow":
@@ -713,7 +713,7 @@ func _enemy_hit(u: U, t: U, atk: float) -> void:
 func _explode(u: U) -> void:
 	var r: float = u.bomb.get("r", 40.0)
 	var a: float = u.atk * u.bomb.get("mul", 2.0)
-	events.append({"kind": "enemy_fx", "fx": "bomb", "pos": u.pos, "radius": r, "unit": u.id})
+	events.append({"kind": "enemy_fx", "fx": "bomb", "pos": u.pos, "radius": r, "unit": u.id, "who": u.kind})
 	for o in units:
 		if o.alive and o.team == "ally" and o.pos.distance_to(u.pos) < r:
 			_hurt(o, a, u, true)
@@ -738,7 +738,7 @@ func _enemy_support(u: U) -> void:
 				u.heal_t = u.ab_heal["every"]
 				var amt: float = minf(best.max_hp * u.ab_heal["pct"], best.max_hp - best.hp)
 				best.hp += amt
-				events.append({"kind": "heal", "pos": best.pos, "from": u.pos, "amount": amt, "unit": u.id, "target": best.id, "element": "", "team": "enemy"})
+				events.append({"kind": "heal", "pos": best.pos, "from": u.pos, "amount": amt, "unit": u.id, "target": best.id, "element": "", "team": "enemy", "who": u.kind})
 			else:
 				u.heal_t = 10
 	if not u.ab_shield.is_empty():
@@ -753,7 +753,7 @@ func _enemy_support(u: U) -> void:
 			for o in near.slice(0, u.ab_shield.get("n", 3)):
 				o.shield_hp = maxf(o.shield_hp, o.max_hp * u.ab_shield["pct"])
 			if not near.is_empty():
-				events.append({"kind": "enemy_fx", "fx": "shield", "pos": u.pos, "radius": u.ab_shield["r"], "unit": u.id,
+				events.append({"kind": "enemy_fx", "fx": "shield", "pos": u.pos, "radius": u.ab_shield["r"], "unit": u.id, "who": u.kind,
 					"targets": near.slice(0, u.ab_shield.get("n", 3)).map(func(o): return o.id)})
 	if not u.ab_aura.is_empty() and frame % 30 == u.id % 30:
 		var any := false
@@ -765,7 +765,7 @@ func _enemy_support(u: U) -> void:
 				o.aura_spd = u.ab_aura["speed"]
 				any = true
 		if any and frame % 120 == u.id % 30:
-			events.append({"kind": "enemy_fx", "fx": "aura", "pos": u.pos, "radius": u.ab_aura["r"], "unit": u.id})
+			events.append({"kind": "enemy_fx", "fx": "aura", "pos": u.pos, "radius": u.ab_aura["r"], "unit": u.id, "who": u.kind})
 
 
 ## 적을 오른쪽으로 민다 (대장·거인·원귀처럼 무거운 적은 안 밀린다)

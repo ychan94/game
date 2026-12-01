@@ -208,6 +208,8 @@ func _all() -> void:
 	var pb: Dictionary = run._add_soldier("spear", "fire", "normal", 3, true)
 	run._add_soldier("shield", "fire", "normal", 1, true)
 	k.res_pick = pb["id"]
+	pb["fav"] = true
+	run.reserve[0]["fav"] = true
 	await _snap("p05i5_barracks_pick")
 	k.promo_pick = true
 	k.bk_promo_base = pb["id"]

@@ -247,6 +247,7 @@ var bg_chapter := 1
 var weather: Array = []
 const CH_NIGHT := {1: Color(0.08, 0.12, 0.3, 0.12), 2: Color(0.3, 0.12, 0.04, 0.12), 3: Color(0.05, 0.2, 0.14, 0.18),
 	4: Color(0.3, 0.4, 0.6, 0.14), 5: Color(0.35, 0.02, 0.06, 0.16)}
+const CH_HOUSE := {1: Color.WHITE, 2: Color(1.15, 0.85, 0.62), 3: Color(0.72, 0.92, 0.75), 4: Color(0.85, 0.92, 1.15), 5: Color(1.1, 0.55, 0.55)}
 const CH_FOG := {1: Color(0.7, 0.78, 0.9, 0.07), 2: Color(0.85, 0.65, 0.45, 0.06), 3: Color(0.6, 0.8, 0.65, 0.16),
 	4: Color(0.85, 0.92, 1.0, 0.1), 5: Color(0.6, 0.25, 0.25, 0.08)}
 var fogs: Array = []
@@ -976,9 +977,13 @@ func step_battle() -> void:
 				sfx({"slam": "boss_slam", "rain": "boss_rain", "roar": "boss_roar"}.get(e["id"], "boss_slam"))
 				var bcol: Color = Color(1.0, 0.8, 0.35) if e["id"] == "roar" else Color(1.0, 0.4, 0.2)
 				for p2 in e["pos"]:
-					burst(p2 + FIELD_OFFSET, bcol, 18, 3.0, 2.5)
-					light(p2, e["radius"] + 16.0, Color(bcol.r, bcol.g, bcol.b, 0.7), 14)
-				shake = maxf(shake, 6.0 if e["id"] == "slam" else 3.0)
+					burst(p2 + FIELD_OFFSET, bcol, 30, 4.0, 3.0)
+					light(p2, e["radius"] + 30.0, Color(bcol.r, bcol.g, bcol.b, 0.9), 18)
+					rings.append({"pos": p2, "r0": 6.0, "r1": e["radius"] + 18.0, "t": 0, "life": 16, "color": bcol})
+					play_fx("fire_burst" if e["id"] == "rain" else "dust", p2, 2.2, e["id"] == "rain")
+				floats.append({"pos": e["pos"][0] + FIELD_OFFSET + Vector2(-30, -60), "text": PD.BOSS_SKILLS[e["id"]]["name"], "color": bcol, "size": 20, "t": 50, "life": 50, "pop": true})
+				do_flash(bcol, 6)
+				shake = maxf(shake, 9.0 if e["id"] == "slam" else 5.0)
 				hitstop = maxi(hitstop, 3)
 			"heal":
 				sfx("heal")
@@ -1011,7 +1016,11 @@ func step_battle() -> void:
 						hitstop = maxi(hitstop, 2)
 						shake = maxf(shake, 2.0)
 				else:
-					light(e["pos"], 14.0, Color(1.0, 0.3, 0.25, 0.5), 8)
+					# (2026-12-01 "도깨비랑 보스가 유닛을 공격을 안 하는 것 같던데") 맞는 건 규칙에서 되고 있었지만,
+					# 병사가 맞는 숫자를 지난번에 빼서 안 보였다 → 병사가 맞으면 붉은 숫자 + 붉은 번쩍 + 움찔
+					light(e["pos"], 18.0, Color(1.0, 0.25, 0.2, 0.7), 10)
+					impacts.append({"pos": e["pos"] - d * 3.0, "t": 6, "life": 6, "size": 10.0, "color": Color(1.0, 0.45, 0.4), "rot": randf() * 0.8})
+					damage_number(e["unit"], e["pos"], amt, Color(1.0, 0.4, 0.35))
 			"death":
 				if e["team"] == "enemy":
 					sfx("die_big" if e["big"] else "die", 1.0, 0.12)
@@ -3005,7 +3014,18 @@ func _draw_house(i: int) -> void:
 			draw_line(c + Vector2(12, -12), c + Vector2(-6, 10), Color(0.08, 0.06, 0.06), 2.0)
 			return
 	var tint := Color(1, 0.86, 0.78) if st == 1 else Color.WHITE
+	# 챕터마다 다른 마을 (2026-12-01 "챕터별로 배경이라던지 집 이미지가 변한것 같지 않던데"):
+	# 그림 field/house_ch<N> 이 있으면 그것, 없으면 지붕·벽 색을 챕터 분위기로 물들인다
+	var hn := "field/house_ch%d" % bg_chapter
+	if bg_chapter >= 2 and tex(hn) != null:
+		if draw_sprite(hn, c, sc * 32.0 / tex(hn).get_height(), tint):
+			return
+	tint = tint * CH_HOUSE.get(bg_chapter, Color.WHITE)
 	if draw_sprite("field/house", c, sc, tint if st != 2 else Color(0.3, 0.25, 0.25)):
+		if bg_chapter == 4 and st == 0:
+			# 얼음 고개: 지붕에 눈
+			draw_rect(Rect2(c + Vector2(-26, -22), Vector2(52, 4)), Color(0.92, 0.95, 1.0, 0.9))
+			draw_rect(Rect2(c + Vector2(-20, -26), Vector2(40, 4)), Color(0.92, 0.95, 1.0, 0.9))
 		return
 	var dk := 0.6 if st == 2 else 0.0
 	draw_rect(Rect2(c + Vector2(-22, -6), Vector2(44, 28)), C["village"].darkened(dk))

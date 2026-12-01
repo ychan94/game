@@ -1440,3 +1440,14 @@ func test_meta_cap_applies_mid_run() -> bool:
 	run.meta = {"cap": 2.0}
 	check(run.cap() == PD.ARMY_CAP_START + 2, "판 도중 강화가 바로 적용")
 	return true
+
+
+## 즐겨찾기 병사는 보내기·가마 제물에서 빠진다 (2026-12-01)
+func test_favorite_protected() -> bool:
+	var run = KilnRun.new(9)
+	var s: Dictionary = run._add_soldier("spear", "fire", "normal", 1, true)
+	check(run.toggle_fav(s["id"]) and s["fav"], "즐겨찾기 켜기")
+	check(not run.release(s["id"]), "즐겨찾기는 보낼 수 없다")
+	check(run.sacrifice([s["id"]])["count"] == 0, "즐겨찾기는 가마에 바쳐지지 않는다")
+	check(not run.toggle_fav(s["id"]) and run.release(s["id"]), "끄면 다시 보낼 수 있다")
+	return true

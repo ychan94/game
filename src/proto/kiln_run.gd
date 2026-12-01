@@ -276,9 +276,18 @@ func best_combo() -> String:
 
 
 ## 병사 돌려보내기: 부대에서 빼고 흙 조금
+## 즐겨찾기 (2026-12-01 "원하는 유닛 즐겨찾기"): 즐겨찾기 병사는 보내기·가마 제물에서 빠진다
+func toggle_fav(id: int) -> bool:
+	var s := soldier(id)
+	if s.is_empty():
+		return false
+	s["fav"] = not s.get("fav", false)
+	return s["fav"]
+
+
 func release(id: int) -> bool:
 	var s := soldier(id)
-	if s.is_empty() or is_queued(id) or state != "prep":
+	if s.is_empty() or is_queued(id) or state != "prep" or s.get("fav", false):
 		return false
 	_remove(id)
 	if not s.get("equip", {}).is_empty():
@@ -546,7 +555,7 @@ func sacrifice(ids: Array) -> Dictionary:
 		if in_army(id) or is_queued(id):
 			continue
 		var s := soldier(id)
-		if s.is_empty():
+		if s.is_empty() or s.get("fav", false):
 			continue
 		gain += sacrifice_value(s)
 		_remove(id)

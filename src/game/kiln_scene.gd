@@ -367,7 +367,7 @@ func _draw_prologue_top(ci: CanvasItem) -> void:
 
 # ---------------- 가마 강화 (병사를 제물로) ----------------
 func _sac_list() -> Array:
-	var list: Array = run.reserve.filter(func(x): return not run.is_queued(x["id"]))
+	var list: Array = run.reserve.filter(func(x): return not run.is_queued(x["id"]) and not x.get("fav", false))   # 즐겨찾기는 바치지 않는다
 	list.sort_custom(func(a, b): return run.soldier_power(a) < run.soldier_power(b))   # 약한 병사부터
 	return list
 
@@ -919,8 +919,16 @@ func _physics_process(_d: float) -> void:
 					state = "title"
 			elif clicked("to_meta2"):
 				battle = null
-				meta_from = "title"
+				# 밤을 넘긴 판이면 전술 강화 뒤 로비로 돌아온다 (예전에는 처음 화면으로 가서, 저장 전 판을 다시 불러왔다)
+				if run.state == "prep":
+					selected = -1
+					_save_run()
+					meta_from = "prep"
+				else:
+					KilnRun.clear_save()
+					meta_from = "title"
 				state = "meta"
+	_sync_meta()
 	draw_flash = maxi(0, draw_flash - 1)
 	tick_fx()
 	queue_redraw()
@@ -947,6 +955,22 @@ const META_ICON := {"core": "clay", "wall": "armor", "repair": "scroll", "beacon
 	"night_clay": "clay", "hunter": "pearl", "aura": "shard", "c_heal": "gourd", "clay": "clay", "ticket": "ticket", "night_pearl": "pearl", "bounty": "ticket",
 	"purse": "pearl", "reroll": "scale", "haggle": "pearl", "train": "blade", "tough": "armor", "swift": "whetstone", "eagle": "charm", "focus": "scroll",
 	"fire": "fire", "glaze": "gourd", "shard": "shard", "favor": "bell", "c_pow": "fire", "c_cd": "bell", "c_first": "ember"}
+
+
+## 판이 진행 중이면 전술 강화 효과를 늘 최신으로 (2026-12-01 "아직까지 부대편성 증가에 대한 오류가 해결이 안 됐어")
+## 판을 시작할 때·살 때만 받던 것을, 어느 화면에서 샀든·불러온 판이든 바로 맞춘다 (시작 보너스는 _init 에서만 쓰여 영향 없음)
+var _meta_sig := ""
+
+func _sync_meta() -> void:
+	if run == null or meta == null or run.state != "prep":
+		return
+	var e: Dictionary = meta.effects()
+	var sig := str(e)
+	if sig == _meta_sig and run.meta.hash() == e.hash():
+		return
+	_meta_sig = sig
+	run.meta = e
+	run._apply_kiln_level()
 
 
 func _meta_input() -> void:
@@ -3340,7 +3364,9 @@ func _reserve_view() -> Array:
 			return a["id"] < b["id"])
 	else:
 		list.reverse()
-	return list
+	# 즐겨찾기를 맨 앞으로
+	var favs: Array = list.filter(func(x): return x.get("fav", false))
+	return favs + list.filter(func(x): return not x.get("fav", false))
 
 
 func _army_cell(i: int) -> Rect2:
@@ -3393,6 +3419,13 @@ func _barracks_input() -> void:
 		res_pick = -1
 		return
 	# (2026-12-01 "대기 병사에 있어도 전직하고 합성이 되도록") 편성 화면에서 고른 병사로 바로 전직·합치기
+	for s0 in run.army + run.reserve:
+		if clicked("fav%d" % s0["id"]):
+			var on: bool = run.toggle_fav(s0["id"])
+			sfx("click")
+			float_text(get_local_mouse_position() + Vector2(-20, -16), "즐겨찾기 ★" if on else "즐겨찾기 해제", UI["gold"] if on else UI["muted"])
+			_save_run()
+			return
 	var focus: int = res_pick if res_pick >= 0 else selected
 	if focus >= 0 and clicked("bk_merge"):
 		var gs: Array = run.merge_groups().filter(func(g): return g.has(focus))
@@ -3464,6 +3497,17 @@ func _barracks_input() -> void:
 			return
 
 
+func _draw_fav_star(c: Vector2, r: float, col: Color, filled: bool) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var a: float = -PI / 2.0 + i * PI / 5.0
+		pts.append(c + Vector2.from_angle(a) * (r if i % 2 == 0 else r * 0.45))
+	if filled:
+		draw_colored_polygon(pts, col)
+	pts.append(pts[0])
+	draw_polyline(pts, Color(0.1, 0.07, 0.04, 0.9) if filled else col, 1.0)
+
+
 ## 작은 병사 칸 (대기실·부대 공용)
 func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := Color(-1, 0, 0)) -> void:
 	buttons.append({"rect": r, "id": id})
@@ -3486,6 +3530,14 @@ func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := C
 	_draw_stars(Vector2(r.get_center().x, r.end.y - 4), s["star"])
 	if s["tier"] != "normal":
 		draw_circle(r.position + Vector2(6, 6), 2.5, UI["gold"] if s["tier"] == "legend" else C["text"])
+	if state == "barracks":
+		# 즐겨찾기 별 (오른쪽 위): 누르면 켜고 끈다
+		var fr := Rect2(r.end.x - 13, r.position.y + 1, 12, 12)
+		buttons.append({"rect": fr.grow(1), "id": "fav%d" % s["id"]})
+		var fav: bool = s.get("fav", false)
+		var fhov: bool = fr.grow(1).has_point(get_local_mouse_position())
+		if fav or hov:
+			_draw_fav_star(fr.get_center(), 5.0, Color(1.0, 0.82, 0.25) if fav else Color(1, 1, 1, 0.55 if fhov else 0.3), fav)
 	if state == "barracks" and promo_pick and bk_promo_base >= 0:
 		if run.can_promote(bk_promo_base, s["id"]):
 			draw_rect(r.grow(1), Color(1.0, 0.85, 0.3, 0.6 + 0.4 * sin(t * 0.25)), false, 2.0)
@@ -3536,7 +3588,7 @@ func _draw_barracks() -> void:
 			button(Rect2(info.position.x + 6, by, bw, 22), "부대로", "to_army", UI["gold"], run.army.size() < run.cap(), true)
 		button(Rect2(info.position.x + 6 + (bw + 4), by, bw, 22), "합치기", "bk_merge", C["accent"], can_merge, can_merge)
 		button(Rect2(info.position.x + 6 + (bw + 4) * 2, by, bw, 22), "전직", "bk_promo", Color(1.0, 0.75, 0.35), can_pr, can_pr)
-		button(Rect2(info.position.x + 6 + (bw + 4) * 3, by, bw, 22), "정말?" if release_armed == fid else "보내기", "release", C["danger"] if release_armed == fid else UI["muted"], not run.is_queued(fid))
+		button(Rect2(info.position.x + 6 + (bw + 4) * 3, by, bw, 22), "정말?" if release_armed == fid else ("★ 보호" if fs.get("fav", false) else "보내기"), "release", C["danger"] if release_armed == fid else UI["muted"], not run.is_queued(fid) and not fs.get("fav", false))
 		text(info.position + Vector2(8, 62), "대기 병사를 고른 채 부대 병사를 누르면 맞바꿉니다" if not in_army else "", UI["muted"])
 	else:
 		text(info.position + Vector2(8, 16), "대기실 병사를 누르면 부대로 들어갑니다", C["text"])
@@ -3566,6 +3618,11 @@ func _draw_barracks() -> void:
 		if not hs.is_empty():
 			var mp := get_local_mouse_position()
 			draw_unit_tip(hs, mp + (Vector2(14, -40) if mp.x < 380 else Vector2(-250, -40)))
+	elif fid >= 0 and not promo_pick:
+		# (2026-12-01 "클릭하면 상세한 스펙을 볼 수 있게") 고른 병사의 자세한 정보를 오른쪽 위에 고정
+		var ps: Dictionary = run.soldier(fid)
+		if not ps.is_empty():
+			draw_unit_tip(ps, Vector2(392, 60))
 	if show_help:
 		_draw_help()
 

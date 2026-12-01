@@ -118,6 +118,53 @@ def combo_of(name):
     return None
 
 
+def field_of(name):
+    """챕터 배경·집 그림이면 저장할 이름 (field/battlefield_chN · field/house_chN), 아니면 None"""
+    import re
+    low = name.lower()
+    m = re.search(r"(?:챕터|ch)\s*_?([2-5])", low)
+    if not m:
+        return None
+    n = m.group(1)
+    if "배경" in name or "battlefield" in low or "bg" in low:
+        return "battlefield_ch" + n
+    if "집" in name or "house" in low:
+        return "house_ch" + n
+    return None
+
+
+def convert_field(src, dst_name):
+    img = Image.open(src)
+    if dst_name.startswith("battlefield"):
+        w, h = 640, 260
+        img = img.convert("RGB")
+        sw, sh = img.size
+        if sw / sh > w / h:
+            nw = int(sh * w / h)
+            img = img.crop(((sw - nw) // 2, 0, (sw - nw) // 2 + nw, sh))
+        else:
+            nh = int(sw * h / w)
+            img = img.crop((0, (sh - nh) // 2, sw, (sh - nh) // 2 + nh))
+        img = img.resize((w, h), Image.LANCZOS).quantize(96, method=Image.Quantize.MEDIANCUT).convert("RGB")
+    else:
+        a = key_background(np.array(img.convert("RGBA")))
+        img = Image.fromarray(a, "RGBA")
+        bb = img.getbbox()
+        if bb:
+            img = img.crop(bb)
+        s2 = 64.0 / max(img.size)
+        img = img.resize((max(1, round(img.size[0] * s2)), max(1, round(img.size[1] * s2))), Image.LANCZOS)
+        a2 = np.array(img)
+        a2[..., 3] = np.where(a2[..., 3] >= 128, 255, 0)
+        canvas = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        canvas.alpha_composite(Image.fromarray(a2, "RGBA"), ((64 - img.size[0]) // 2, 64 - img.size[1] - 4))
+        img = canvas
+    dst = os.path.join(ROOT, "assets/sprites/field/%s.png" % dst_name)
+    img.save(dst)
+    print("%s → %s %s" % (os.path.basename(src), os.path.relpath(dst, ROOT), img.size))
+    return os.path.relpath(dst, ROOT)
+
+
 BEAST_KO = {"청룡": "dragon", "백호": "baekho", "주작": "jujak", "현무": "hyeonmu"}
 
 
@@ -250,6 +297,11 @@ def main():
         if not files:
             print("art/incoming/skill_fx/ 가 비어 있습니다")
         for f in files:
+            fd = field_of(f)
+            if fd:
+                protect(convert_field(os.path.join(INBOX, f), fd))
+                shutil.move(os.path.join(INBOX, f), os.path.join(keep, f))
+                continue
             ct = cutin_of(f)
             if ct:
                 protect(convert_cutin(os.path.join(INBOX, f), ct))

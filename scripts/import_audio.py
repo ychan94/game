@@ -134,6 +134,10 @@ def main():
                 tgt = -9.0 if name.startswith("combo") else (-13.0 if name.startswith(("atk", "hit", "die")) else -11.0)
                 x = x * (10 ** (tgt / 20) / (np.sqrt(e.max()) + 1e-9))
                 x = np.tanh(x / 0.89) * 0.89
+                # 전투 중 수십 번 겹치는 소리는 짧게 자른다 (기본 공격·맞음 0.45초 · 스킬 1.2초 · 합동 2.5초)
+                cap = 0.45 if name.startswith(("atk", "hit", "die")) else (2.5 if name.startswith("combo") else 1.2)
+                if len(x) > cap * sr:
+                    x = fade_end(x[: int(cap * sr)], min(0.15, cap * 0.3), sr)
                 x = fade_end(x, 0.03, sr)
                 q = 4
             else:

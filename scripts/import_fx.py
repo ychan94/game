@@ -115,6 +115,45 @@ def combo_of(name):
     return None
 
 
+BEAST_KO = {"청룡": "dragon", "백호": "baekho", "주작": "jujak", "현무": "hyeonmu"}
+
+
+def cutin_of(name):
+    """컷신 그림이면 저장할 이름 (cutin_<합동> 또는 cutin_guardian_<신수>), 아니면 None"""
+    low = name.lower()
+    if "cutin" not in low and "컷신" not in name:
+        return None
+    for k, b in BEAST_KO.items():
+        if k in name or b in low:
+            if "guardians" not in low and "사신" not in name:
+                return "cutin_guardian_" + b
+    c = combo_of(name.replace("cutin", "combo"))
+    if c:
+        return "cutin_" + c
+    for el, ko in [("water", "물"), ("fire", "불"), ("earth", "흙")]:
+        if el in low or ko in name:
+            return "cutin_" + el
+    return None
+
+
+def convert_cutin(src, dst_name):
+    """컷신: 칸 비율(560×220 · 신수 한 마리 280×220)에 맞게 가운데를 잘라 줄이고 64색으로 (색 그대로)"""
+    w, h = (280, 220) if "guardian_" in dst_name else (560, 220)
+    img = Image.open(src).convert("RGB")
+    sw, sh = img.size
+    if sw / sh > w / h:
+        nw = int(sh * w / h)
+        img = img.crop(((sw - nw) // 2, 0, (sw - nw) // 2 + nw, sh))
+    else:
+        nh = int(sw * h / w)
+        img = img.crop((0, (sh - nh) // 2, sw, (sh - nh) // 2 + nh))
+    img = img.resize((w, h), Image.LANCZOS).quantize(64, method=Image.Quantize.MEDIANCUT).convert("RGB")
+    dst = os.path.join(ROOT, "assets/sprites/fx/%s.png" % dst_name)
+    img.save(dst)
+    print("%s → %s (%dx%d, 64색)" % (os.path.basename(src), os.path.relpath(dst, ROOT), w, h))
+    return os.path.relpath(dst, ROOT)
+
+
 def role_of(name):
     low = name.lower()
     for r in sorted(ROLES, key=len, reverse=True):
@@ -165,6 +204,11 @@ def main():
         if not files:
             print("art/incoming/skill_fx/ 가 비어 있습니다")
         for f in files:
+            ct = cutin_of(f)
+            if ct:
+                protect(convert_cutin(os.path.join(INBOX, f), ct))
+                shutil.move(os.path.join(INBOX, f), os.path.join(keep, f))
+                continue
             cb = combo_of(f)
             r = cb or role_of(f)
             if r is None:

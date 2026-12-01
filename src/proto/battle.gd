@@ -89,8 +89,12 @@ var boss_stage := false           # 최종 보스 밤: 전술 뽑기는 보스 �
 var boss_draft_done := false
 var combo_pow_mul := 1.0          # 전술 강화: 합동 기술 피해 배율
 var combo_heal := 0.0             # 전술 강화: 합동 기술 때 모든 아군 회복
-var combo_cd_mul := 1.0          # 전술 강화: 합동 기술 재사용 배율
-var combo_first_cut := 0         # 전술 강화: 첫 발동 앞당김 (프레임)
+var combo_cd_mul := 1.0          # (예전) 합동 기술 재사용 배율 — 2026-12-01 부터 쓰지 않음
+var combo_first_cut := 0         # (예전) 첫 발동 앞당김 — 2026-12-01 부터 쓰지 않음
+## 합동 기술 (2026-12-01 "1판에 2번만 사용 가능 … 플레이어가 원할 때 사용"): 한 밤에 combo_left 번, 쓰겠다고 할 때만
+var combo_left: int = D.COMBO_USES
+var combo_cast := false
+var combo_auto := -1             # 이 프레임이 되면 저절로 쓴다 (맛보기 전투·도감 영상용, -1 이면 안 씀)
 var done := false
 var result := ""
 var stats := {"kills": 0, "specials": 0, "synergies": 0, "damage": 0.0}
@@ -363,7 +367,7 @@ func _tick_boss_casts() -> void:
 
 ## 가마 불씨 ------------------------------------------------------------
 func ember_ready() -> bool:
-	return ember >= ember_need and not done
+	return D.EMBER_ON and ember >= ember_need and not done
 
 
 ## 누른 자리에 불씨를 떨어뜨린다 (가득 찼을 때만). 화면 밖·마을 뒤는 전장 안으로 당긴다
@@ -717,10 +721,33 @@ func _special(u: U) -> void:
 			_element_burst(t, u.element, 30.0, u)
 
 
-## 합동 기술 (병사 조합): 로비에서 고른 것(combo_id) 하나만. 필요한 병사가 살아 있으면 재사용마다 발동
+## 합동 기술을 지금 쓸 수 있나: 고른 것이 있고, 남은 횟수가 있고, 필요한 병사가 살아 있다
+func combo_ready() -> bool:
+	if combo_id == "" or combo_left <= 0 or done or pending != "" or combo_cast:
+		return false
+	var roles: Array = []
+	for u in units:
+		if u.alive and u.team == "ally" and not roles.has(u.kind):
+			roles.append(u.kind)
+	return D.combo_ok(combo_id, roles)
+
+
+## 플레이어가 합동 기술을 쓴다 (다음 프레임에 나간다)
+func cast_combo() -> bool:
+	if not combo_ready():
+		return false
+	combo_cast = true
+	return true
+
+
+## 합동 기술 (병사 조합): 로비에서 고른 것(combo_id) 하나만. 플레이어가 쓸 때만, 한 밤에 combo_left 번
 func _synergy() -> void:
-	if combo_id == "":
+	if combo_auto >= 0 and frame >= combo_auto:
+		combo_auto = -1
+		cast_combo()
+	if combo_id == "" or not combo_cast:
 		return
+	combo_cast = false
 	var roles: Array = []
 	var n := 0
 	var cr: Array = D.combo_roles(combo_id)
@@ -730,15 +757,9 @@ func _synergy() -> void:
 				roles.append(u.kind)
 			if cr.has(u.kind):
 				n += 1
-	if not D.combo_ok(combo_id, roles):
-		synergy_t.erase(combo_id)
+	if not D.combo_ok(combo_id, roles) or combo_left <= 0:
 		return
-	if not synergy_t.has(combo_id):
-		synergy_t[combo_id] = maxi(30, roundi(D.SYNERGY_FIRST * combo_cd_mul) - combo_first_cut)
-	synergy_t[combo_id] -= 1
-	if synergy_t[combo_id] > 0:
-		return
-	synergy_t[combo_id] = roundi(D.SYNERGY_EVERY * combo_cd_mul)
+	combo_left -= 1
 	stats["synergies"] += 1
 	var c: Dictionary = D.COMBOS[combo_id]
 	# 피해: 조합에 드는 병사(살아 있는 그 종류 모두)의 공격력 합 × pct × 전술 강화

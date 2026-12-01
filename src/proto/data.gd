@@ -325,14 +325,14 @@ const SYNERGY_COUNT := 3         # (예전) 같은 속성 3이면 합동 기술 
 ## pct: 파도가 적 하나에 주는 피해 = 조합에 드는 병사들(부대에 있는 그 종류 모두)의 공격력 합 × pct (2026-11-28 "조합에 들어가는 병사와 유닛의 공격력을 합한 거에 퍼센트 데미지")
 ## bonus: 파도와 함께 오는 효과 (atk 모든 아군 공격력 / shield 보호막 / heal 회복 / stun 기절 / slow 느리게)
 const COMBOS := {
-	"tide": {"name": "해일 진격", "needs": ["spear", "shield", "archer"], "element": "water", "pct": 2.0, "bonus": "slow", "desc": "물마루가 전장을 휩쓸어 적을 밀어내고 느리게 한다"},
-	"blaze": {"name": "화염 폭풍", "needs": ["slinger", "cannon", "archer"], "element": "fire", "pct": 2.6, "bonus": "", "desc": "불길이 전장을 훑고 지나가며 모두 불태운다"},
-	"quake": {"name": "대지 가르기", "needs": ["axe", "shield", "cavalry"], "element": "earth", "pct": 2.0, "bonus": "stun", "desc": "땅을 갈라 적을 2.5초 기절시킨다"},
-	"march": {"name": "진군의 함성", "needs": ["general", "spear", "cavalry"], "element": "fire", "pct": 1.6, "bonus": "atk", "desc": "불 파도와 함께 모든 아군 6초간 공격력 +60%"},
-	"fortress": {"name": "철벽진", "needs": ["shield", "haetae", "hyeonmu"], "element": "earth", "pct": 1.2, "bonus": "shield", "desc": "흙 파도와 함께 모든 아군에게 최대 체력 40% 보호막"},
-	"rite": {"name": "큰 굿판", "needs": ["healer", "cheoyong", "twin"], "element": "water", "pct": 1.6, "bonus": "heal", "desc": "맑은 물결과 함께 모든 아군 체력 60% 회복"},
-	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 2.8, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
-	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 4.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +60%"},
+	"tide": {"name": "해일 진격", "needs": ["spear", "shield", "archer"], "element": "water", "pct": 3.0, "bonus": "slow", "desc": "물마루가 전장을 휩쓸어 적을 밀어내고 느리게 한다"},
+	"blaze": {"name": "화염 폭풍", "needs": ["slinger", "cannon", "archer"], "element": "fire", "pct": 3.9, "bonus": "", "desc": "불길이 전장을 훑고 지나가며 모두 불태운다"},
+	"quake": {"name": "대지 가르기", "needs": ["axe", "shield", "cavalry"], "element": "earth", "pct": 3.0, "bonus": "stun", "desc": "땅을 갈라 적을 2.5초 기절시킨다"},
+	"march": {"name": "진군의 함성", "needs": ["general", "spear", "cavalry"], "element": "fire", "pct": 2.4, "bonus": "atk", "desc": "불 파도와 함께 모든 아군 6초간 공격력 +60%"},
+	"fortress": {"name": "철벽진", "needs": ["shield", "haetae", "hyeonmu"], "element": "earth", "pct": 1.8, "bonus": "shield", "desc": "흙 파도와 함께 모든 아군에게 최대 체력 40% 보호막"},
+	"rite": {"name": "큰 굿판", "needs": ["healer", "cheoyong", "twin"], "element": "water", "pct": 2.4, "bonus": "heal", "desc": "맑은 물결과 함께 모든 아군 체력 60% 회복"},
+	"volley": {"name": "명궁 일제 사격", "needs": ["archer", "sniper", "slinger"], "element": "water", "pct": 4.2, "bonus": "slow", "desc": "화살비가 물결처럼 쏟아져 적을 느리게 한다"},
+	"guardians": {"name": "사신 강림", "needs": [], "any": [["dragon", "baekho", "jujak", "hyeonmu"], 2], "element": "fire", "pct": 6.0, "bonus": "atk", "desc": "신화 둘이 힘을 합쳐 거대한 불 파도 + 공격력 +60%"},
 }
 const EMBER_NEED := 20             # 가마 불씨: 도깨비 20마리 잡으면 가득
 const EMBER_NEED_FIRST := 10       # 첫 판 첫 밤은 10마리
@@ -404,6 +404,8 @@ static func combo_need_text(id: String) -> String:
 	if c.has("any"):
 		parts.append("%s 중 %d종" % ["·".join(c["any"][0].map(func(r): return ROLE_NAME_KILN[r])), c["any"][1]])
 	return " + ".join(parts)
+const COMBO_USES := 2            # 합동 기술: 한 밤에 2번, 플레이어가 원할 때 (2026-12-01). 횟수가 줄어 위력은 1.5배로 (pct)
+const EMBER_ON := false          # 가마 불씨(불덩이): 2026-12-01 "딱히 필요가 없어 보여" → 끔 (돌격 덩치도 함께)
 const SYNERGY_FIRST := 360       # 첫 합동 기술은 6초 뒤 (2026-11-28 "쿨타임이 너무 짧은 것 같아": 3초 → 6초)
 const SYNERGY_EVERY := 900       # 그 뒤 15초마다 (8초 → 15초)
 const SYNERGY_POWER := 12.0      # 합동 기술 기본 위력 (같은 속성 3마리 기준). 높으면 승부가 합동 기술 하나로 갈린다
@@ -504,7 +506,7 @@ static func wave_plan(night := 1, big_army := false, chapter := 1) -> Array:
 		plan.append([f2, "imp", st.call("imp")])
 	for f3 in brutes:
 		plan.append([f3, "brute", st.call("brute")])
-	if n == 1 and big_army:
+	if n == 1 and big_army and EMBER_ON:
 		# 첫 밤 긴장 (2026-12-01 "E"): 병사를 무시하고 마을로 곧장 돌진하는 단단한 덩치 한 마리 — 가마 불씨를 쓸 자리
 		plan.append([FIRST_NIGHT_CHARGER_AT, "brute", {"hp": ENEMIES["brute"]["hp"] * FIRST_NIGHT_CHARGER_HP * ch_mul, "sneak": true, "heavy": true, "charger": true, "name": "돌격 덩치", "speed": ENEMIES["brute"]["speed"] * FIRST_NIGHT_CHARGER_SPEED}])
 	for i in (ARMY_RUSH + (n - 1) * ARMY_RUSH_PER_NIGHT) if big_army else (WAVE_RUSH + (n - 1) * 2):

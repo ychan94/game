@@ -841,6 +841,10 @@ func step_battle() -> void:
 	if hitstop > 0:
 		hitstop -= 1
 		return
+	# (2026-12-01 "카드 선택하는 중에 스킬 효과음이 계속 중복해서 커지는") 고르는 동안 전투는 멈추는데,
+	# 멈추기 전 마지막 프레임의 일(스킬·소리)을 매 프레임 다시 처리하고 있었다
+	if battle.pending != "":
+		return
 	battle.step()
 	for u in battle.units:
 		if u.team == "enemy" and u.name == "돌격 덩치" and not boss_seen.has(u.id):
@@ -3242,23 +3246,29 @@ func draw_battle_hud(title: String) -> void:
 		text(Vector2(0, 345), "아군은 알아서 싸웁니다 · Esc 일시정지", C["dim"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)   # 첫 4초만
 
 
-## 합동 기술마다: 유약 색 원이 차오르고, 다 차면 발동. 남은 초를 함께 보여 준다
+## 합동 기술 버튼 (2026-12-01 "1판에 2번 … 플레이어가 원할 때"): 누르거나 Q. 남은 횟수 ●●
+const COMBO_BTN := Rect2(470, 8, 164, 40)
+
 func _draw_synergy_cooldowns() -> void:
-	var i := 0
-	for e in battle.synergy_t:
-		var left: int = battle.synergy_t[e]
-		var total: float = PD.SYNERGY_FIRST if battle.stats["synergies"] == 0 else PD.SYNERGY_EVERY
-		var k: float = clampf(1.0 - left / total, 0.0, 1.0)
-		var c := Vector2(600 - i * 56, 22)
-		var el: String = PD.COMBOS[e]["element"] if PD.COMBOS.has(e) else e
-		var col: Color = C[el].lightened(0.3)
-		draw_circle(c, 14.0, Color(0.08, 0.07, 0.1))
-		draw_arc(c, 12.0, -PI / 2.0, -PI / 2.0 + TAU * k, 32, col, 4.0)
-		if left < 30:
-			draw_circle(c, 15.0 + 2.0 * sin(t * 0.6), Color(col.r, col.g, col.b, 0.35))
-		text(c + Vector2(-20, 5), "%d" % ceili(left / 60.0), C["text"], 12, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
-		text(c + Vector2(-50, 30), fit(PD.COMBOS[e]["name"] if PD.COMBOS.has(e) else PD.SYNERGY_NAME.get(e, e), 100.0), col, 12, 100.0, HORIZONTAL_ALIGNMENT_CENTER)
-		i += 1
+	if battle.combo_id == "" or not PD.COMBOS.has(battle.combo_id):
+		return
+	var c: Dictionary = PD.COMBOS[battle.combo_id]
+	var col: Color = C[c["element"]].lightened(0.3)
+	var ok: bool = battle.combo_ready()
+	var r := COMBO_BTN
+	buttons.append({"rect": r, "id": "combo_go"})
+	if ok:
+		glow(self, r.get_center(), 70.0, Color(col.r, col.g, col.b, 0.18 + 0.1 * sin(t * 0.2)))
+	rrect(r, Color(0.08, 0.06, 0.1, 0.95) if not ok else col.darkened(0.55))
+	rline(r, col if ok else Color("4a4458"))
+	if has_method("draw_combo_icon"):
+		call("draw_combo_icon", battle.combo_id, r.position + Vector2(20, 20), 26.0)
+	draw_string(font_bold, r.position + Vector2(38, 17), fit(c["name"], 90.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col if ok else Color("8a8494"))
+	var st: String = "누르거나 Q" if ok else ("이번 밤 다 씀" if battle.combo_left <= 0 else "병사 부족")
+	draw_string(font_bold, r.position + Vector2(38, 33), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI["gold"] if ok else Color("8a8494"))
+	for k in battle.combo_left + battle.stats["synergies"]:
+		var on: bool = k < battle.combo_left
+		draw_circle(r.position + Vector2(r.size.x - 34 + k * 12, 29), 4.0, col if on else Color("3a3346"))
 
 
 func draw_result(win: bool, retry: String) -> void:

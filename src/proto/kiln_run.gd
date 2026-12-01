@@ -627,8 +627,7 @@ func start_night():
 	b.village_hp = village_hp
 	b.combo_id = combo
 	b.combo_pow_mul = 1.0 + meta.get("combo_pow", 0.0)
-	b.combo_cd_mul = maxf(0.4, 1.0 - meta.get("combo_cd", 0.0))
-	b.combo_first_cut = int(meta.get("combo_first", 0.0))
+	b.combo_left = D.COMBO_USES + mini(1, int(meta.get("combo_uses", 0.0)))
 	b.combo_heal = meta.get("combo_heal", 0.0)
 	b.village_guard += meta.get("village_guard", 0.0)
 	for s in army:

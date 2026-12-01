@@ -48,6 +48,8 @@ func play(seed_value: int, heat: int, max_chapter := 1) -> Dictionary:
 			b.step()
 			if b.ember_ready():
 				b.cast_ember(b.ember_best_spot())   # 봇도 가마 불씨를 쓴다 (가장 몰린 곳)
+			if b.combo_left > 0 and (b._count("enemy") >= 8 or b.units.any(func(u): return u.alive and u.kind in PD.BOSSES)):
+				b.cast_combo()   # 봇: 적이 몰렸거나 보스가 있으면 합동 기술 (한 밤 2번)
 			# 봇도 고르기에 답한다 (2026-11-28 전술 뽑기·원군): 첫 카드 / 가장 센 대기실 병사 3명
 			if b.pending == "draft":
 				run.roll_draft()
@@ -455,6 +457,7 @@ func test_synergy_wave_sweeps_left_to_right() -> bool:
 	near.hp = 100000.0
 	far.hp = 100000.0
 	var order: Array = []
+	b.cast_combo()
 	for i in PD.SYNERGY_FIRST + 120:
 		near.pos = Vector2(120, 100)
 		far.pos = Vector2(560, 100)
@@ -1032,6 +1035,7 @@ func test_combo_damage_from_atk_sum() -> bool:
 	t.armor = 0.0
 	t.speed = 0.0
 	var ev := {}
+	b.cast_combo()
 	for i in PD.SYNERGY_FIRST + 120:
 		t.pos = Vector2(400, 130)
 		var hp0: float = t.hp
@@ -1321,32 +1325,37 @@ func test_event_match_unique() -> bool:
 
 
 
-## 가마 불씨: 잡을 때마다 차고, 가득 차면 누른 자리에 떨어져 반경 안 도깨비만 맞는다 (2026-12-01 "D")
-func test_kiln_ember() -> bool:
+## 가마 불씨(불덩이)는 끔 (2026-12-01 사용자 "딱히 필요가 없어 보여") — 가득 차도 쓸 수 없고, 첫 밤 돌격 덩치도 없다
+func test_kiln_ember_off() -> bool:
 	var b = Battle.new(5, [])
-	b.spawn_queue = []
-	b.ember_power = 50.0
-	check(not b.cast_ember(Vector2(400, 130)), "가득 차지 않으면 못 쓴다")
-	var near = b.add_enemy("goblin", 130.0)
-	near.pos = Vector2(400, 130)
-	near.max_hp = 200.0
-	near.hp = 200.0
-	var far = b.add_enemy("goblin", 30.0)
-	far.pos = Vector2(400, 30)
-	far.max_hp = 200.0
-	far.hp = 200.0
 	b.ember = b.ember_need
-	check(b.ember_ready(), "도깨비 %d마리면 가득" % PD.EMBER_NEED)
-	check(b.cast_ember(Vector2(400, 130)) and b.ember == 0, "쓰면 게이지가 비고")
-	check(near.hp == 200.0, "바로 터지지 않고 떨어지는 동안 기다린다")
-	for i in PD.EMBER_FALL + 1:
+	check(not PD.EMBER_ON and not b.ember_ready() and not b.cast_ember(Vector2(400, 130)), "불덩이는 쓸 수 없다")
+	check(not PD.wave_plan(1, true, 1).any(func(e): return e[2].get("charger", false)), "첫 밤 돌격 덩치 없음")
+	return true
+
+
+## 합동 기술: 저절로 나가지 않고, 플레이어가 쓸 때만, 한 밤에 2번 (2026-12-01 사용자)
+func test_combo_player_two_uses() -> bool:
+	var b = Battle.new(6, [])
+	b.spawn_queue = []
+	b.combo_id = "tide"
+	for r in ["spear", "shield", "archer"]:
+		var u = b.add_ally(r, "water", "normal", r)
+		u.max_hp = 1000000.0
+		u.hp = u.max_hp
+	var e = b.add_enemy("goblin", 130.0)
+	e.hp = 1000000.0
+	e.max_hp = 1000000.0
+	e.speed = 0.0
+	for i in PD.SYNERGY_FIRST + PD.SYNERGY_EVERY + 60:
 		b.step()
-	check(near.hp < 200.0 and near.burn_t > 0, "떨어진 자리의 도깨비는 맞고 불탄다")
-	check(far.hp == 200.0, "반경 밖은 안 맞는다")
-	var k0: int = b.ember
-	near.hp = 1.0
-	b._hurt(near, 5.0, null, false)
-	check(b.ember == k0 + 1, "도깨비를 잡으면 게이지가 찬다")
+	check(b.stats["synergies"] == 0, "기다려도 저절로 나가지 않는다")
+	var used := 0
+	for k in 3:
+		if b.cast_combo():
+			used += 1
+		b.step()
+	check(used == PD.COMBO_USES and b.stats["synergies"] == PD.COMBO_USES and b.combo_left == 0, "원할 때 바로, 한 밤에 %d번 (%d)" % [PD.COMBO_USES, used])
 	return true
 
 

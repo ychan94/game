@@ -45,8 +45,8 @@ const NODES := {
 	"favor": {"name": "가마신의 총애", "branch": "kiln", "desc": "내기 꽝 천장 -1", "key": "bet_pity", "per": 1.0, "max": 3, "cost": [2, 3, 4], "need": "shard"},
 	# 합동
 	"c_pow": {"name": "합을 맞추다", "branch": "combo", "desc": "합동 기술 피해 +15%", "key": "combo_pow", "per": 0.15, "max": 3, "cost": [1, 3, 5], "need": "core"},
-	"c_cd": {"name": "손발이 척척", "branch": "combo", "desc": "합동 기술 재사용 -10%", "key": "combo_cd", "per": 0.1, "max": 2, "cost": [3, 5], "need": "c_pow"},
-	"c_first": {"name": "선제 신호", "branch": "combo", "desc": "첫 합동 기술이 2초 빨리", "key": "combo_first", "per": 120.0, "max": 1, "cost": [4], "need": "c_cd"},
+	"c_cd": {"name": "손발이 척척", "branch": "combo", "desc": "한 밤에 합동 기술 +1번", "key": "combo_uses", "per": 1.0, "max": 1, "cost": [5], "need": "c_pow"},
+	"c_first": {"name": "선제 신호", "branch": "combo", "desc": "합동 기술 피해 +20%", "key": "combo_pow", "per": 0.2, "max": 1, "cost": [4], "need": "c_cd"},
 	"c_heal": {"name": "함께 숨 고르기", "branch": "combo", "desc": "합동 기술 때 모든 아군 체력 10% 회복", "key": "combo_heal", "per": 0.1, "max": 1, "cost": [5], "need": "c_first"},
 }
 const BRANCH_NAME := {"core": "마을", "army": "부대", "supply": "보급", "unit": "병사", "shop": "상점", "kiln": "가마", "combo": "합동"}
@@ -68,7 +68,7 @@ func _init(save_path := SAVE) -> void:
 
 
 func level(id: String) -> int:
-	return levels.get(id, 0)
+	return mini(levels.get(id, 0), NODES[id]["max"]) if NODES.has(id) else 0   # 최대 단계가 줄어든 칸 (예전 저장)
 
 
 func cost(id: String) -> int:

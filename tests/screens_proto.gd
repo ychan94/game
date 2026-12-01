@@ -204,6 +204,16 @@ func _all() -> void:
 	k.state = "barracks"
 	k.res_pick = run.reserve[3]["id"]
 	await _snap("p05i_kiln_barracks")
+	# 편성 화면에서 대기 병사로 전직 (재료 고르는 중)
+	var pb: Dictionary = run._add_soldier("spear", "fire", "normal", 3, true)
+	run._add_soldier("shield", "fire", "normal", 1, true)
+	k.res_pick = pb["id"]
+	await _snap("p05i5_barracks_pick")
+	k.promo_pick = true
+	k.bk_promo_base = pb["id"]
+	await _snap("p05i6_barracks_promo")
+	k.promo_pick = false
+	k.bk_promo_base = -1
 	# 가마 강화: 대기실 병사를 제물로
 	run.kiln_exp = 20
 	k.sac_pick = [run.reserve[0]["id"], run.reserve[1]["id"], run.reserve[4]["id"]]
@@ -299,9 +309,7 @@ func _all() -> void:
 			await _snap("p06b_kiln_synergy_wave")
 		if i == 700:
 			await _snap("p06c_kiln_battle_busy")
-			k.battle.ember = k.battle.ember_need   # 불덩이 준비 안내
-			await _frames(4)
-			await _snap("p06c2_kiln_ember_ready")
+
 			var who: Array = []
 			for u in k.battle.units:
 				if u.team == "ally" and u.element == "fire" and who.size() < 5:

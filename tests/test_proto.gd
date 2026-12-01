@@ -67,6 +67,7 @@ func test_combo_needs_roles() -> bool:
 		for r in case[0]:
 			b.add_ally(r, "fire", "normal", "t")
 		var fired := ""
+		b.cast_combo()
 		for i in PD.SYNERGY_FIRST + 40:
 			b.step()
 			for e in b.events:

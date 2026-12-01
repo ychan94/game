@@ -305,7 +305,7 @@ func _start_prologue() -> void:
 	b.no_rout = true
 	b.village_hp = 99999.0
 	b.combo_id = "tide"
-	b.synergy_t["tide"] = 240
+	b.combo_auto = 240
 	var team := [["spear", "water", Vector2(200, 80)], ["shield", "water", Vector2(214, 130)], ["archer", "water", Vector2(130, 110)], ["axe", "fire", Vector2(200, 180)]]
 	for m in team:
 		var u = b.add_ally(m[0], m[1], "normal", PD.ROLE_NAME_KILN[m[0]], PD.STAR_MUL[3], {"star": 3}, m[2])
@@ -868,6 +868,8 @@ func _physics_process(_d: float) -> void:
 			if battle.pending != "":
 				_pending_input()
 			else:
+				if (clicked("combo_go") or pressed(KEY_Q)) and battle.cast_combo():
+					sfx("click")
 				_tip_input()
 			step_battle()
 			if int(opt["speed"]) >= 2 and battle.pending == "" and not battle.done:
@@ -1235,7 +1237,7 @@ func _start_battle() -> void:
 ## 전투 중 끌기: 병사에서 손가락까지 점선 + 도착 표시, 이동 중인 병사의 목적지
 ## 가마 불씨 게이지 (전장 아래 왼쪽) + 가득 차면 마우스 자리에 떨어질 원
 func _draw_ember_gauge() -> void:
-	if battle == null or not ("ember" in battle) or battle.pending != "":
+	if battle == null or not ("ember" in battle) or battle.pending != "" or not PD.EMBER_ON:
 		return
 	var r := Rect2(8, 330, 156, 20)
 	var ready: bool = battle.ember_ready()
@@ -3349,8 +3351,15 @@ func _res_cell(li: int) -> Rect2:
 	return Rect2(272 + (li % RES_COLS) * 40, 74 + (li / RES_COLS) * 48, MINI.x, MINI.y)
 
 
+var bk_promo_base := -1   # 편성 화면: 전직할 병사 (재료를 고르는 중)
+
+
 func _barracks_input() -> void:
 	if clicked("lobby") or pressed(KEY_ESCAPE):
+		if promo_pick:
+			promo_pick = false
+			bk_promo_base = -1
+			return
 		state = "prep"
 		res_pick = -1
 		return
@@ -3383,6 +3392,36 @@ func _barracks_input() -> void:
 		selected = -1
 		res_pick = -1
 		return
+	# (2026-12-01 "대기 병사에 있어도 전직하고 합성이 되도록") 편성 화면에서 고른 병사로 바로 전직·합치기
+	var focus: int = res_pick if res_pick >= 0 else selected
+	if focus >= 0 and clicked("bk_merge"):
+		var gs: Array = run.merge_groups().filter(func(g): return g.has(focus))
+		if not gs.is_empty():
+			var ids: Array = [focus] + gs[0].filter(func(x): return x != focus)
+			var m: Dictionary = run.merge(ids)
+			if not m.is_empty():
+				float_text(Vector2(140, 200), "합치기! ★%d" % m["star"], C["accent"], 20)
+				burst(Vector2(130, 200), UI["gold"], 24, 3.0, 2.5)
+				sfx("star_up")
+				selected = m["id"] if run.in_army(m["id"]) else -1
+				res_pick = -1 if selected >= 0 else m["id"]
+		return
+	if focus >= 0 and clicked("bk_promo"):
+		promo_pick = not promo_pick
+		bk_promo_base = focus
+		return
+	if promo_pick and bk_promo_base >= 0:
+		for s2 in run.army + run.reserve:
+			if clicked(("bcard%d" if run.in_army(s2["id"]) else "rcard%d") % s2["id"]):
+				if run.can_promote(bk_promo_base, s2["id"]):
+					var pm: Dictionary = run.promote(bk_promo_base, s2["id"])
+					sfx("reveal_legend")
+					show_banner("전직! %s" % pm["name"], "흡수한 스킬: %s" % PD.skill_name(pm["promo"], pm["element"]), C["accent"], 100)
+					do_flash(C["accent"], 14)
+					shake = 6.0
+				promo_pick = false
+				bk_promo_base = -1
+				return
 	if selected >= 0 and clicked("to_res"):
 		run.to_reserve(selected)
 		selected = -1
@@ -3447,7 +3486,12 @@ func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := C
 	_draw_stars(Vector2(r.get_center().x, r.end.y - 4), s["star"])
 	if s["tier"] != "normal":
 		draw_circle(r.position + Vector2(6, 6), 2.5, UI["gold"] if s["tier"] == "legend" else C["text"])
-	if state == "barracks" and _can_promo(s):
+	if state == "barracks" and promo_pick and bk_promo_base >= 0:
+		if run.can_promote(bk_promo_base, s["id"]):
+			draw_rect(r.grow(1), Color(1.0, 0.85, 0.3, 0.6 + 0.4 * sin(t * 0.25)), false, 2.0)
+		elif s["id"] != bk_promo_base:
+			rrect(r, Color(0, 0, 0, 0.55))
+	elif state == "barracks" and _can_promo(s):
 		_draw_promo_badge(r)
 	if run.is_queued(s["id"]):
 		rrect(r, Color(0.05, 0.03, 0.02, 0.65))
@@ -3472,17 +3516,28 @@ func _draw_barracks() -> void:
 	var info := Rect2(14, 240, 236, 92)
 	rrect(info, UI["deep"])
 	var cur: Dictionary = run.soldier(selected) if selected >= 0 else {}
-	if res_pick >= 0:
-		var rp: Dictionary = run.soldier(res_pick)
-		text(info.position + Vector2(8, 16), fit(rp.get("name", ""), 220.0), GRADE_COL[PD.ROLE_GRADE[rp["role"]]])
-		text(info.position + Vector2(8, 32), "부대에 넣으면 로비에서 전직할 수 있어요" if _can_promo(rp) else "부대 병사를 누르면 맞바꿉니다", UI["gold"] if _can_promo(rp) else UI["muted"])
-		button(Rect2(info.position.x + 8, info.position.y + 40, 104, 22), "부대로", "to_army", UI["gold"], run.army.size() < run.cap(), true)
-		button(Rect2(info.position.x + 118, info.position.y + 40, 104, 22), "정말?" if release_armed == res_pick else "돌려보내기", "release", C["danger"] if release_armed == res_pick else UI["muted"], not run.is_queued(res_pick))
-	elif not cur.is_empty():
-		text(info.position + Vector2(8, 16), fit(cur["name"], 220.0), GRADE_COL[PD.ROLE_GRADE[cur["role"]]])
-		text(info.position + Vector2(8, 32), "대기실 병사를 고르면 맞바꿀 수 있어요", UI["muted"])
-		button(Rect2(info.position.x + 8, info.position.y + 40, 104, 22), "대기실로", "to_res", UI["gold"], run.reserve.size() < PD.RESERVE_MAX)
-		button(Rect2(info.position.x + 118, info.position.y + 40, 104, 22), "정말?" if release_armed == selected else "돌려보내기", "release", C["danger"] if release_armed == selected else UI["muted"], not run.is_queued(selected))
+	var fid: int = res_pick if res_pick >= 0 else selected
+	if promo_pick and bk_promo_base >= 0:
+		var pb: Dictionary = run.soldier(bk_promo_base)
+		text(info.position + Vector2(8, 16), fit("전직: %s" % pb.get("name", ""), 220.0), UI["gold"])
+		text(info.position + Vector2(8, 34), "빛나는 병사(부대·대기 모두)를 눌러 재료로", C["text"])
+		button(Rect2(info.position.x + 8, info.position.y + 40, 104, 22), "그만두기", "bk_promo", UI["muted"])
+	elif fid >= 0:
+		var fs: Dictionary = run.soldier(fid)
+		var in_army: bool = run.in_army(fid)
+		text(info.position + Vector2(8, 16), fit(fs.get("name", ""), 220.0), GRADE_COL[PD.ROLE_GRADE[fs["role"]]])
+		var can_merge: bool = run.merge_groups().any(func(g): return g.has(fid))
+		var can_pr: bool = _can_promo(fs)
+		var bw := 54.0
+		var by: float = info.position.y + 26
+		if in_army:
+			button(Rect2(info.position.x + 6, by, bw, 22), "대기로", "to_res", UI["gold"], run.reserve.size() < PD.RESERVE_MAX)
+		else:
+			button(Rect2(info.position.x + 6, by, bw, 22), "부대로", "to_army", UI["gold"], run.army.size() < run.cap(), true)
+		button(Rect2(info.position.x + 6 + (bw + 4), by, bw, 22), "합치기", "bk_merge", C["accent"], can_merge, can_merge)
+		button(Rect2(info.position.x + 6 + (bw + 4) * 2, by, bw, 22), "전직", "bk_promo", Color(1.0, 0.75, 0.35), can_pr, can_pr)
+		button(Rect2(info.position.x + 6 + (bw + 4) * 3, by, bw, 22), "정말?" if release_armed == fid else "보내기", "release", C["danger"] if release_armed == fid else UI["muted"], not run.is_queued(fid))
+		text(info.position + Vector2(8, 62), "대기 병사를 고른 채 부대 병사를 누르면 맞바꿉니다" if not in_army else "", UI["muted"])
 	else:
 		text(info.position + Vector2(8, 16), "대기실 병사를 누르면 부대로 들어갑니다", C["text"])
 		text(info.position + Vector2(8, 32), "자리가 없으면 골라 두고 부대 병사와 맞바꿔요", UI["muted"])
@@ -3519,7 +3574,7 @@ func _draw_barracks() -> void:
 ## 합동 기술 고르기: 병사 조합마다 하나씩. 하나만 골라 쓴다 (2026-11-28)
 func _draw_combo_pick() -> void:
 	_draw_topbar("합동 기술 고르기", true)
-	text(Vector2(14, 70), fit("부대에 필요한 병사가 모두 있으면, 고른 하나만 전투에서 %d초 뒤 첫 발동, 그 뒤 %d초마다" % [PD.SYNERGY_FIRST / PD.FPS, PD.SYNERGY_EVERY / PD.FPS], 612.0), UI["muted"])
+	text(Vector2(14, 70), fit("부대에 필요한 병사가 모두 있으면, 고른 하나를 전투에서 원할 때 (버튼 또는 Q) · 한 밤에 %d번" % PD.COMBO_USES, 612.0), UI["muted"])
 	var have: Array = run.army_roles()
 	var i := 0
 	for id in PD.COMBOS:
@@ -3788,7 +3843,7 @@ func _draw_codex_skill(r: String) -> void:
 
 
 func _draw_codex_combos() -> void:
-	text(Vector2(14, 64), fit("필요한 병사가 부대에 모두 있으면 쓸 수 있다 · 로비에서 하나만 고른다 · %d초 뒤 첫 발동, 그 뒤 %d초마다" % [PD.SYNERGY_FIRST / PD.FPS, PD.SYNERGY_EVERY / PD.FPS], 612.0), UI["muted"])
+	text(Vector2(14, 64), fit("필요한 병사가 부대에 모두 있으면 쓸 수 있다 · 로비에서 하나만 고른다 · 전투에서 원할 때 (버튼 또는 Q), 한 밤에 %d번" % PD.COMBO_USES, 612.0), UI["muted"])
 	var i := 0
 	for id in PD.COMBOS:
 		var c: Dictionary = PD.COMBOS[id]
@@ -3957,7 +4012,8 @@ func _preview_tick() -> void:
 			for i in u.skill_t.size():
 				u.skill_t[i] = 0
 	if preview["kind"] == "combo" and pt % 300 == 20:
-		battle.synergy_t[preview["combo"]] = 1
+		battle.combo_left = 2
+		battle.cast_combo()
 	if battle._count("enemy") < 4:
 		_preview_enemies(battle)
 	battle.done = false

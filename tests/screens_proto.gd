@@ -328,12 +328,13 @@ func _all() -> void:
 	await _frames(140)
 	await _snap("p07_kiln_night_end")
 	# 챕터 대장들
-	for c in [[1, "chief", "p07b_kiln_chief"], [2, "gumiho", "p07d_kiln_gumiho"], [5, "king", "p07e_kiln_king"]]:
+	for c in [[1, "chief", "p07b_kiln_chief"], [2, "gumiho", "p07d_kiln_gumiho"], [3, "imugi", "p07d3_kiln_imugi"], [4, "reaper", "p07d4_kiln_reaper"], [5, "king", "p07e_kiln_king"]]:
 		run.chapter = c[0]
 		run.night = 6
 		run.state = "prep"
 		k.fought = Vector2i(run.chapter, run.night)
 		k.battle = run.start_night()
+		k.bg_chapter = run.chapter
 		k.battle.village_hp = 99999.0
 		k.boss_seen.clear()
 		k.state = "battle"

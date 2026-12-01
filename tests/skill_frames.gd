@@ -71,6 +71,20 @@ func _all(which: String, only: String) -> void:
 				await _frames(3)
 			_strip("skill_%s_%s" % [r, e], fr)
 			k.pv_close_now()
+	if which == "battle":
+		# 실제 밤 전투: 병사들이 걷고 때리는 모습 (몸 움직임 확인)
+		var run = k.run
+		for r in ["spear", "axe", "archer", "cavalry", "shield", "twin"]:
+			run._add_soldier(r, PD.ELEMENTS[randi() % 3], "normal", 1, false)
+		k.state = "battle"
+		k.battle = run.start_night()
+		while k.battle.frame < 330:
+			await physics_frame
+		var fr3: Array = []
+		for j in 16:
+			fr3.append(await _grab())
+			await _frames(4)
+		_strip("battle_motion", fr3)
 	if which in ["combo", "all"]:
 		k.codex_tab = "combo"
 		for id in PD.COMBOS:

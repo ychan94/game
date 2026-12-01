@@ -241,6 +241,14 @@ func draw_glow(ci: CanvasItem) -> void:
 var ground_tex: Texture2D        # 바닥 한 장 (Codex 배경 그림 field/battlefield 가 있으면 그걸 쓴다)
 var vignette_tex: Texture2D      # 가장자리 어둡게
 var fireflies: Array = []
+## 챕터마다 다른 전장 (2026-12-01 "챕터마다 유닛이 달라지는 것처럼 배경도 달라져야 해")
+## 바탕 그림 field/battlefield_ch<N>.png (없으면 battlefield) · 밤 색감 · 날씨 입자
+var bg_chapter := 1
+var weather: Array = []
+const CH_NIGHT := {1: Color(0.08, 0.12, 0.3, 0.12), 2: Color(0.3, 0.12, 0.04, 0.12), 3: Color(0.05, 0.2, 0.14, 0.18),
+	4: Color(0.3, 0.4, 0.6, 0.14), 5: Color(0.35, 0.02, 0.06, 0.16)}
+const CH_FOG := {1: Color(0.7, 0.78, 0.9, 0.07), 2: Color(0.85, 0.65, 0.45, 0.06), 3: Color(0.6, 0.8, 0.65, 0.16),
+	4: Color(0.85, 0.92, 1.0, 0.1), 5: Color(0.6, 0.25, 0.25, 0.08)}
 var fogs: Array = []
 
 
@@ -335,7 +343,48 @@ func _make_ground() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+## 날씨: 2 낙엽 · 3 늪 안개 방울 · 4 눈 · 5 불티
+func _tick_weather() -> void:
+	var want: int = {2: 26, 3: 18, 4: 60, 5: 30}.get(bg_chapter, 0)
+	while weather.size() < want:
+		weather.append({"pos": Vector2(randf_range(0, 640), randf_range(-20, 260)), "ph": randf() * TAU, "s": randf_range(0.6, 1.4)})
+	if weather.size() > want:
+		weather.resize(want)
+	for w in weather:
+		w["ph"] += 0.04
+		var v := Vector2.ZERO
+		match bg_chapter:
+			2: v = Vector2(-0.5 + sin(w["ph"]) * 0.6, 0.45) * w["s"]
+			3: v = Vector2(0.15, -0.12) * w["s"]
+			4: v = Vector2(-0.25 + sin(w["ph"] * 0.7) * 0.25, 0.7) * w["s"]
+			5: v = Vector2(0.2 + sin(w["ph"]) * 0.3, -0.6) * w["s"]
+		w["pos"] += v
+		if w["pos"].y > 265:
+			w["pos"] = Vector2(randf_range(0, 680), -8)
+		elif w["pos"].y < -10:
+			w["pos"] = Vector2(randf_range(0, 640), 262)
+		w["pos"].x = wrapf(w["pos"].x, -10, 650)
+
+
+func _draw_weather(ci: CanvasItem, o: Vector2) -> void:
+	for w in weather:
+		var p: Vector2 = (o + w["pos"]).round()
+		match bg_chapter:
+			2:
+				var c: Color = Color(0.85, 0.42, 0.15, 0.85) if int(w["s"] * 10) % 2 == 0 else Color(0.7, 0.3, 0.12, 0.85)
+				var flip: float = sin(w["ph"] * 2.0)
+				ci.draw_rect(Rect2(p, Vector2(3.0 * absf(flip) + 1.0, 2)), c)
+			3:
+				glow(ci, p, 18.0 * w["s"], Color(0.6, 0.85, 0.7, 0.05), 0.35)
+			4:
+				ci.draw_rect(Rect2(p, Vector2(2, 2) if w["s"] > 1.0 else Vector2(1, 1)), Color(0.95, 0.97, 1.0, 0.85))
+			5:
+				var a: float = 0.5 + 0.5 * sin(w["ph"] * 3.0)
+				ci.draw_rect(Rect2(p, Vector2(2, 2)), Color(1.0, 0.5, 0.15, 0.8 * a))
+
+
 func _tick_atmosphere() -> void:
+	_tick_weather()
 	for f in fireflies:
 		f["ph"] += 0.05
 		f["vel"] = (f["vel"] + Vector2(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05))).limit_length(0.5)
@@ -392,7 +441,9 @@ func draw_background(ci: CanvasItem) -> void:
 		return
 	ci.draw_rect(Rect2(Vector2.ZERO, VIEW), C["bg"])
 	var o := FIELD_OFFSET + _shake_now
-	var bf := tex("field/battlefield")
+	var bf := tex("field/battlefield_ch%d" % bg_chapter) if bg_chapter >= 2 else null
+	if bf == null:
+		bf = tex("field/battlefield")
 	if bf != null:
 		ci.draw_texture_rect(bf, Rect2(o, Vector2(640, 260)), false)
 	else:
@@ -421,8 +472,9 @@ func draw_back(ci: CanvasItem) -> void:
 		return
 	var o := FIELD_OFFSET + _shake_now
 	glow(ci, o + Vector2(560, -40), 260.0, Color(0.55, 0.65, 0.95, 0.10))   # 달빛
+	var fogc: Color = CH_FOG.get(bg_chapter, CH_FOG[1])
 	for g in fogs:
-		glow(ci, o + g["pos"], g["r"], Color(0.7, 0.78, 0.9, 0.07), 0.35)
+		glow(ci, o + g["pos"], g["r"], fogc, 0.35)
 	for i in HOUSES.size():
 		if _house_state(i) == 0:
 			continue
@@ -450,7 +502,8 @@ func draw_front(ci: CanvasItem) -> void:
 	for i in 3:
 		var fx_x: float = fmod(t * (0.25 + i * 0.1) + i * 230.0, 900.0) - 130.0
 		glow(ci, o + Vector2(fx_x, 245 - i * 8), 120.0, Color(0.75, 0.82, 0.95, 0.06), 0.25)
-	ci.draw_rect(Rect2(o, Vector2(640, 260)), Color(0.08, 0.12, 0.3, 0.12))   # 푸른 밤
+	ci.draw_rect(Rect2(o, Vector2(640, 260)), CH_NIGHT.get(bg_chapter, CH_NIGHT[1]))   # 챕터마다 밤 색감
+	_draw_weather(ci, o)
 	ci.draw_texture_rect(vignette_tex, Rect2(o + Vector2(-40, -30), Vector2(720, 320)), false)
 
 
@@ -620,6 +673,17 @@ func _tick_music() -> void:
 		_mus_b.stop()
 
 
+## 전투가 끝나면 남은 스킬·합동 기술 연출을 다 걷는다 (2026-12-01 "클리어했는데, 스킬 이펙트가 자꾸 눈에 아른아른")
+## 전투가 멈추면 합동 기술 파도 벽·궁극기 입자·고리가 그 자리에 멈춘 채 계속 일렁였다
+func clear_battle_fx() -> void:
+	for arr in [anims, rings, beams, dashes, hitfx, ult_parts, ult_marks, wave_parts, lights, impacts, swooshes, arrows, fx, shot_lines]:
+		arr.clear()
+	ult = {}
+	cutin = {}
+	if battle != null:
+		battle.waves.clear()
+
+
 func tick_fx() -> void:
 	t += 1
 	_tick_music()
@@ -638,6 +702,7 @@ func tick_fx() -> void:
 		m["hit"] = maxi(0, m["hit"] - 1)
 		m["atk"] = maxi(0, m.get("atk", 0) - 1)
 		m["dash_t"] = maxi(0, m.get("dash_t", 0) - 1)
+		m["cast"] = maxi(0, m.get("cast", 0) - 1)
 		m["kb"] *= 0.75
 		m["squash"] *= 0.8
 	if not cutin.is_empty():
@@ -1549,22 +1614,31 @@ func enemy_sheet(kind: String) -> String:
 
 
 ## 지금 보여 줄 칸: 맞음 > 공격 > 걷기 > 서 있기
-func sheet_frame(m: Dictionary, uid: int) -> int:
+## 시트 칸 배치 두 가지 (칸 수 = 그림 너비 / 높이로 알아낸다)
+##   12칸: 서기 0–1 · 걷기 2–7 · 공격 8–10 · 맞음 11
+##   16칸 (2026-12-01 움직임 다시 그리기): 서기 0–3 · 걷기 4–9 · 공격 10–13(준비·때림·뻗음·돌아옴) · 스킬 14 · 맞음 15
+func sheet_frame(m: Dictionary, uid: int, n := 12) -> int:
+	var v2: bool = n >= 16
 	if m.get("hit", 0) > 4:
-		return 11
+		return 15 if v2 else 11
+	if v2 and m.get("cast", 0) > 0:
+		return 14
 	var atk: int = m.get("atk", 0)
 	if atk > 0:
+		# 몸 움직임(준비 35% · 때리기 20% · 돌아오기)과 칸을 맞춘다: 준비 → 때린 칸을 오래 → 돌아오는 칸
 		var k: float = 1.0 - float(atk) / maxf(1.0, m.get("atk_d", 1))
-		return 8 + mini(2, int(k * 3.0))
+		if v2:
+			return 10 if k < 0.35 else (11 if k < 0.55 else (12 if k < 0.8 else 13))
+		return 8 if k < 0.35 else (9 if k < 0.75 else 10)
 	if m.get("walking", false):
-		return 2 + int(m.get("walk", 0.0) / 1.6) % 6
-	return int((t + uid * 7) / 30) % 2
+		return (4 if v2 else 2) + int(m.get("walk", 0.0) / 1.6) % 6
+	return int((t + uid * 7) / (12 if v2 else 30)) % (4 if v2 else 2)
 
 
 ## 시트의 한 칸을 발 기준으로 그린다 (rot·찌그러짐·뒤집기 포함)
 func draw_sheet_frame(tx: Texture2D, frame: int, base: Vector2, pos: Vector2, scale_k: float, sq: float, tint: Color, rot := 0.0, flip := 1.0) -> void:
 	var fs: float = tx.get_height()
-	var src := Rect2(fs * clampi(frame, 0, SHEET_FRAMES - 1), 0, fs, fs)
+	var src := Rect2(fs * clampi(frame, 0, int(tx.get_width() / fs) - 1), 0, fs, fs)
 	var sz := Vector2(fs, fs) * scale_k
 	draw_set_transform(base + pos + Vector2(0, SHEET_FOOT * scale_k), rot, Vector2((1.0 + sq) * flip, 1.0 - sq))
 	draw_texture_rect_region(tx, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), src, tint)
@@ -1573,7 +1647,7 @@ func draw_sheet_frame(tx: Texture2D, frame: int, base: Vector2, pos: Vector2, sc
 
 ## ★3·★4·★5 병사 발밑에 도는 별 기운 (fx/star_aura_N.png, 8칸 반복) — 2026-12-01 지시서 16
 func _draw_star_aura(u, p: Vector2) -> void:
-	if u.star < 3:
+	if u.star < 3 or (battle != null and battle.done):
 		return
 	var tx := tex("fx/star_aura_%d" % mini(5, u.star))
 	if tx == null:
@@ -1979,6 +2053,9 @@ const FX_RAMP := {
 }
 
 
+const FX_HUE := {"water": 0.46, "fire": 0.05, "earth": 0.09}
+
+
 func fx_tint_tex(name: String, element: String) -> Texture2D:
 	var src := tex(name)
 	if src == null or not FX_RAMP.has(element):
@@ -1990,17 +2067,15 @@ func fx_tint_tex(name: String, element: String) -> Texture2D:
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
-	var stops: Array = FX_RAMP[element].map(func(h): return Color(h))
+	# 색상만 유약 색으로 바꾸고 밝기·채도는 그대로 (밝기 띠로 바꾸면 넓은 밝은 면이 하얀 판이 되어 버렸다)
+	var hue: float = FX_HUE[element]
+	var sat_k: float = 0.75 if element == "earth" else 1.0
 	for y in img.get_height():
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
 			if c.a <= 0.0:
 				continue
-			var l: float = clampf(maxf(c.r, maxf(c.g, c.b)) * 0.6 + (c.r * 0.3 + c.g * 0.55 + c.b * 0.15) * 0.4, 0.0, 1.0)
-			var f: float = l * (stops.size() - 1)
-			var i0: int = mini(stops.size() - 2, int(f))
-			var nc: Color = stops[i0].lerp(stops[i0 + 1], f - i0)
-			nc.a = c.a
+			var nc := Color.from_hsv(hue, clampf(maxf(c.s, 0.25 * c.v) * sat_k, 0.0, 1.0), c.v, c.a)
 			img.set_pixel(x, y, nc)
 	var out := ImageTexture.create_from_image(img)
 	_sheet_cache[key] = out
@@ -2067,6 +2142,7 @@ func _skill_fx(e: Dictionary) -> void:
 		for i in 12:
 			ult_parts.append({"pos": p + Vector2(0, -12), "vel": Vector2.from_angle(i * TAU / 12.0) * 3.5, "t": 0, "life": 22, "size": 6.0, "color": Color(1.0, 0.85, 0.35), "shape": "glow", "grav": 0.0})
 	start_attack_motion(e["unit"], role, (targets[0] - p) if not targets.is_empty() else Vector2.RIGHT)
+	_mv(e["unit"])["cast"] = 14   # 16칸 시트면 스킬 칸(14)을 잠깐 보여 준다
 	# Codex 스킬 이펙트 그림 (assets/sprites/fx/skill_<역할>.png) — 병사 유약 색으로 칠해서, 별만큼 크게.
 	# 쏘는 스킬은 쏘는 손 앞, 돌진은 도착한 자리에서 진행 방향으로
 	var face: Vector2 = (targets[0] - p) if not targets.is_empty() else Vector2.RIGHT
@@ -2075,7 +2151,7 @@ func _skill_fx(e: Dictionary) -> void:
 		fx_at = p + face.normalized() * 14.0 + Vector2(0, -8)
 	elif role in ["spear", "cavalry"]:
 		fx_at = p + face.normalized() * 26.0 + Vector2(0, -8)   # 돌진: 병사가 가려지지 않게 창끝 앞에서 터진다
-	var fx_k: float = 1.15 if role in ["spear", "cavalry"] else (1.5 if role in ["archer", "slinger", "sniper"] else 2.0)
+	var fx_k: float = 1.15 if role in ["spear", "cavalry"] else (1.5 if role in ["archer", "slinger", "sniper", "shield"] else 2.0)
 	play_fx("skill_" + role, fx_at, fx_k * sk, true, face.x < 0.0, el)
 	for tp in targets.slice(0, 6):
 		play_fx("skill_hit_" + role, tp, 1.6 * sk, true, false, el)
@@ -2388,7 +2464,9 @@ func _draw_ult_base() -> void:
 					if ult.has("elems") and be == "":
 						continue   # 이번에 싸우지 않은 신수는 나오지 않는다
 					if nm != "":
-						draw_sheet_frame(glazed_sheet(nm, be if be != "" else "water"), 2 + (ult["t"] / 4) % 6, Vector2.ZERO, bp, 1.6, 0.0, Color(1, 1, 1, 0.8))
+						var btx: Texture2D = glazed_sheet(nm, be if be != "" else "water")
+						var walk0: int = 4 if btx.get_width() / btx.get_height() >= 16 else 2
+						draw_sheet_frame(btx, walk0 + (ult["t"] / 4) % 6, Vector2.ZERO, bp, 1.6, 0.0, Color(1, 1, 1, 0.8))
 					else:
 						draw_sprite(soldier_sprite(beasts[i], ["water", "earth", "fire", "earth"][i]), bp, 3.0, tints[i])
 
@@ -2569,10 +2647,12 @@ func _motion(u, sheet := false) -> Dictionary:
 		if u.kind == "jujak":
 			sq += sin(t * 0.3 + u.id) * 0.06                              # 날갯짓
 	if sheet:
-		off = off * 0.5 + m["kb"] * 0.5   # 시트가 있으면 걷기·공격은 그림 칸이 보여 준다 (튕겨 나가는 것은 그대로)
-		sq = 0.0
-		rot = 0.0
-	elif atk == 0 and not flying:
+		# (2026-12-01 "움직임이 그냥 이미지 뒤집는거 말고는 없어") 시트 칸만으로는 움직임이 너무 작아서,
+		# 공격 내딛기·기울기·눌림을 시트 위에 70% 로 겹친다 (예전에는 시트가 있으면 다 껐다)
+		off = off * 0.7
+		sq *= 0.7
+		rot *= 0.7
+	if atk == 0 and not flying:
 		if m.get("walking", false):
 			# 걸음: 발을 디딜 때마다 통통·좌우로 기우뚱·살짝 눌림, 가는 쪽으로 몸을 기울인다
 			var ph: float = m["walk"]
@@ -2678,7 +2758,7 @@ func draw_enemy_shape(u, base := Vector2.ZERO) -> void:
 	var p: Vector2 = u.pos + mo["off"]
 	if esheet != "":
 		var etx := tex(esheet)
-		draw_sheet_frame(etx, sheet_frame(_mv(u.id), u.id), base, p, 1.0, 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else Color.WHITE, 0.0, 1.0)
+		draw_sheet_frame(etx, sheet_frame(_mv(u.id), u.id, int(etx.get_width() / etx.get_height())), base, p, 1.0, 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else Color.WHITE, 0.0, 1.0)
 		_draw_enemy_status(u, p, u.radius, etx.get_height() * 0.8)
 		return
 	var look := _enemy_look(u)
@@ -2862,10 +2942,10 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 		# 등급 색 얇은 테두리 (일반 회백 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 주황 · 신화 분홍)
 		var stx := silhouette_sheet(sheet)
 		var gcol: Color = GRADE_COL[PD.ROLE_GRADE.get(u.kind, "common")]
-		var fr := sheet_frame(_mv(u.id), u.id)
+		var fr := sheet_frame(_mv(u.id), u.id, int(gtx.get_width() / gtx.get_height()))
 		for oo in [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0, -0.5), Vector2(0, 0.5)]:
 			draw_sheet_frame(stx, fr, base + oo, p, 64.0 / gtx.get_height(), 0.0, Color(gcol.r, gcol.g, gcol.b, 0.95), 0.0, mo["flip"])
-		draw_sheet_frame(gtx, sheet_frame(_mv(u.id), u.id), base, p, 64.0 / gtx.get_height(), 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else tier_tint(u.tier), 0.0, mo["flip"])
+		draw_sheet_frame(gtx, fr, base, p, 64.0 / gtx.get_height(), 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else tier_tint(u.tier), 0.0, mo["flip"])
 		_draw_tier_aura(p + Vector2(0, -6), u.tier, ALLY_SCALE * 0.9)
 	elif u.kind in BEASTS and not has_own_sprite(u.kind, u.element):
 		draw_beast(u.kind, p, ALLY_SCALE, u.element, mo["white"])

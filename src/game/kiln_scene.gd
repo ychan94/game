@@ -293,6 +293,7 @@ var prologue_t := 0
 
 func _start_prologue() -> void:
 	var Battle = load("res://src/proto/battle.gd")
+	bg_chapter = 1
 	var plan: Array = []
 	for i in 34:
 		plan.append([6 + i * 16, "goblin", {"hp": 26.0}])
@@ -877,6 +878,7 @@ func _physics_process(_d: float) -> void:
 				last_embers = run.embers_earned - stars_before
 				meta.embers += last_embers
 				state = "battle_end"
+				clear_battle_fx()
 				end_wait = 48
 				music("")
 				sfx("lose" if run.state == "lost" else ("chapter_clear" if (run.chapter_cleared or run.state == "won") else "win"))
@@ -1151,6 +1153,7 @@ func _prep_input() -> void:
 func _open_deploy() -> void:
 	cutin = {}
 	battle = run.start_night()
+	bg_chapter = run.chapter
 	run.state = "prep"
 	_map_units()
 	uv.clear()
@@ -1218,6 +1221,7 @@ func _start_battle() -> void:
 	_save_run()   # 밤 직전에 저장: 전투 중에 나가면 이 밤의 아침(배치까지)부터 다시
 	fought = Vector2i(run.chapter, run.night)
 	battle = run.start_night()
+	bg_chapter = run.chapter
 	_map_units()
 	boss_seen.clear()
 	uv.clear()

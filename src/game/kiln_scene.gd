@@ -3801,8 +3801,19 @@ func _draw_codex_combos() -> void:
 		var cut := tex("fx/cutin_" + id)
 		if cut != null:
 			var cs: Vector2 = cut.get_size()
-			var ch: float = cs.x * r.size.y / r.size.x
-			draw_texture_rect_region(cut, r, Rect2(0, (cs.y - ch) * 0.45, cs.x, ch), Color(1, 1, 1, 0.95 if hovc else 0.8))
+			var src_r: Rect2
+			if _is_strip(cut):
+				# 움직이는 컷신(정사각 16장면 띠): 한 장면에서 띠를 잘라 쓴다 (띠 전체를 넣으면 16장면이 찌그러져 보였다)
+				# 마우스를 올리면 장면이 흐른다
+				var fs: float = cs.y
+				var nf: int = int(cs.x / fs)
+				var fi: int = (int(t / 5) % nf) if hovc else mini(nf - 1, 9)
+				var bh: float = fs * r.size.y / r.size.x
+				src_r = Rect2(fi * fs, (fs - bh) * 0.4, fs, bh)
+			else:
+				var ch: float = cs.x * r.size.y / r.size.x
+				src_r = Rect2(0, (cs.y - ch) * 0.45, cs.x, ch)
+			draw_texture_rect_region(cut, r, src_r, Color(1, 1, 1, 0.95 if hovc else 0.8))
 			draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]),
 				PackedColorArray([Color(0.05, 0.03, 0.07, 0.92), Color(0.05, 0.03, 0.07, 0.15), Color(0.05, 0.03, 0.07, 0.15), Color(0.05, 0.03, 0.07, 0.92)]))
 		rline(r, col)

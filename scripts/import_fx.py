@@ -48,13 +48,16 @@ def _flood(cand):
         reach = g
 
 
+BG = None   # 그림 전체의 바탕색 (convert 가 정한다). 칸 가장자리가 그림으로 꽉 찬 장면도 바탕을 알 수 있게
+
+
 def key_background(a):
     """배경이 투명이 아니면(흰색·회색·검정 판) 가장자리에서 이어진 배경색만 지운다 — 그림 안의 흰 빛은 남긴다"""
     if (a[..., 3] < 250).mean() > 0.2:
         return a
     rgb = a[..., :3].astype(int)
     edge = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
-    bg = np.median(edge, 0)
+    bg = BG if BG is not None else np.median(edge, 0)
     d = np.abs(rgb - bg).sum(-1)
     cand = d < 45
     a = a.copy()
@@ -175,8 +178,20 @@ def role_of(name):
     return None
 
 
+def global_bg(img):
+    """그림 바깥 테두리 4px 의 가운데 값 (불투명한 그림일 때만)"""
+    global BG
+    a = np.array(img.convert("RGBA"))
+    if (a[..., 3] < 250).mean() > 0.2:
+        BG = None
+        return
+    b = np.concatenate([a[:4, :, :3].reshape(-1, 3), a[-4:, :, :3].reshape(-1, 3), a[:, :4, :3].reshape(-1, 3), a[:, -4:, :3].reshape(-1, 3)])
+    BG = np.median(b, 0)
+
+
 def convert(src, role, grid=None, frames=0, combo=False):
     img = Image.open(src)
+    global_bg(img)
     gx, gy = grid or guess_grid(img)
     cells = to_cells(img, gx, gy)
     if frames:
@@ -186,6 +201,27 @@ def convert(src, role, grid=None, frames=0, combo=False):
     Image.fromarray(strip, "RGBA").save(dst)
     print("%s → %s (%d×%d 격자, %d장면, %dx%d)" % (os.path.basename(src), os.path.relpath(dst, ROOT), gx, gy, len(cells), strip.shape[1], strip.shape[0]))
     return os.path.relpath(dst, ROOT)
+
+
+def soften_dense(path, seed=3):
+    """칸을 거의 꽉 채운 장면(60% 넘게)이 네모난 판처럼 보이지 않게 (2026-12-01 명궁 일제 사격):
+    아주 밝은 무채색 막은 지우고, 가운데에서 멀수록 점을 성기게 흩는다"""
+    a = np.array(Image.open(path)).astype(np.int32)
+    h = a.shape[0]
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:h]
+    r = np.sqrt(((xx - (h - 1) / 2) / (h * 0.5)) ** 2 + ((yy - (h - 1) / 2) / (h * 0.5)) ** 2)
+    for i in range(a.shape[1] // h):
+        f = a[:, i * h:(i + 1) * h]
+        if (f[..., 3] > 0).mean() <= 0.6:
+            continue
+        rgb = f[..., :3] / 255.0
+        mx = rgb.max(-1)
+        sat = (mx - rgb.min(-1)) / np.maximum(mx, 1e-3)
+        f[(mx > 0.86) & (sat < 0.12), 3] = 0
+        keep = rng.random((h, h)) > np.clip((r - 0.62) / 0.38, 0, 1) ** 1.2
+        f[~keep, 3] = 0
+    Image.fromarray(a.astype(np.uint8)).save(path)
 
 
 def protect(path):
@@ -224,7 +260,10 @@ def main():
             if r is None:
                 print("건너뜀 (병사·합동 기술 이름을 못 찾음):", f)
                 continue
-            protect(convert(os.path.join(INBOX, f), r, grid, a.frames, cb is not None))
+            dst = convert(os.path.join(INBOX, f), r, grid, a.frames, cb is not None)
+            if cb is not None:
+                soften_dense(os.path.join(ROOT, dst))
+            protect(dst)
             shutil.move(os.path.join(INBOX, f), os.path.join(keep, f))
         return
     protect(convert(a.src, a.role, grid, a.frames))

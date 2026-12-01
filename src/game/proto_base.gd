@@ -48,6 +48,7 @@ var cutin := {}                  # 합동 기술 컷신 {element, name, count, w
 const CUTIN_LEN := 84
 var rings: Array = []            # 스킬 충격파 고리 [{pos, r0, r1, t, life, color}]
 var beams: Array = []            # 청룡 물기둥 [{from, to, t, life, element}]
+var dashes: Array = []           # 돌진 스킬 잔상 [{from, to, t, life, element, unit}]
 var hitfx: Array = []            # 맞는 순간 (공격 종류마다 다르게) [{pos, kind, t, life, power, dir}]
 var ult := {}                    # 지금 터지는 합동 궁극기 {id, element, t}
 var ult_parts: Array = []        # 궁극기 입자 [{pos, vel, t, life, size, color, shape, grav}]
@@ -104,10 +105,10 @@ func fx_frames(name: String) -> int:
 	return maxi(1, int(tx.get_width() / tx.get_height()))
 
 
-func play_fx(name: String, pos: Vector2, scale_k := 1.0, add := true, flip := false) -> bool:
+func play_fx(name: String, pos: Vector2, scale_k := 1.0, add := true, flip := false, tint := "") -> bool:
 	if fx_frames(name) == 0:
 		return false
-	anims.append({"name": name, "pos": pos, "frame_t": 0, "scale": scale_k, "add": add, "flip": flip})
+	anims.append({"name": name, "pos": pos, "frame_t": 0, "scale": scale_k, "add": add, "flip": flip, "tint": tint})
 	return true
 
 
@@ -115,7 +116,7 @@ func _draw_anims(ci: CanvasItem, o: Vector2, add: bool) -> void:
 	for a in anims:
 		if a["add"] != add:
 			continue
-		var tx := tex("fx/" + a["name"])
+		var tx: Texture2D = fx_tint_tex("fx/" + a["name"], a.get("tint", ""))
 		var n := fx_frames(a["name"])
 		var f: int = mini(n - 1, a["frame_t"] * FX_FPS / 60)
 		var fs: float = tx.get_height()
@@ -163,12 +164,19 @@ func draw_glow(ci: CanvasItem) -> void:
 		rc.a = (1.0 - rk) * 0.9
 		ci.draw_arc(rg["pos"] + o, rr, 0.0, TAU, 40, rc, 3.0 * (1.0 - rk) + 1.0)
 		glow(ci, rg["pos"] + o, rr * 0.9, Color(rc.r, rc.g, rc.b, rc.a * 0.25))
+	for ds in dashes:
+		var dk: float = float(ds["t"]) / ds["life"]
+		var dc: Color = C.get(ds["element"], C["accent"]).lightened(0.35)
+		for i in 9:
+			var q: float = i / 8.0
+			glow(ci, ds["from"].lerp(ds["to"], q) + Vector2(0, -10) + o, (8.0 + 14.0 * q) * dk + 4.0, Color(dc.r, dc.g, dc.b, 0.4 * dk * q))
 	for bm in beams:
 		var bk: float = float(bm["t"]) / bm["life"]
 		var a0: Vector2 = bm["from"] + Vector2(14, -8)
 		var n := 10
 		for i in n:
-			glow(ci, a0.lerp(bm["to"], i / float(n - 1)) + o, 26.0 * bk + 8.0, Color(0.55, 0.85, 1.0, 0.45 * bk))
+			var gcl: Color = C.get(bm["element"], C["water"]).lightened(0.4)
+			glow(ci, a0.lerp(bm["to"], i / float(n - 1)) + o, 26.0 * bk + 8.0, Color(gcl.r, gcl.g, gcl.b, 0.45 * bk))
 	for l in lights:
 		var c: Color = l["color"]
 		c.a *= float(l["t"]) / l["life"]
@@ -233,6 +241,14 @@ func draw_glow(ci: CanvasItem) -> void:
 var ground_tex: Texture2D        # 바닥 한 장 (Codex 배경 그림 field/battlefield 가 있으면 그걸 쓴다)
 var vignette_tex: Texture2D      # 가장자리 어둡게
 var fireflies: Array = []
+## 챕터마다 다른 전장 (2026-12-01 "챕터마다 유닛이 달라지는 것처럼 배경도 달라져야 해")
+## 바탕 그림 field/battlefield_ch<N>.png (없으면 battlefield) · 밤 색감 · 날씨 입자
+var bg_chapter := 1
+var weather: Array = []
+const CH_NIGHT := {1: Color(0.08, 0.12, 0.3, 0.12), 2: Color(0.3, 0.12, 0.04, 0.12), 3: Color(0.05, 0.2, 0.14, 0.18),
+	4: Color(0.3, 0.4, 0.6, 0.14), 5: Color(0.35, 0.02, 0.06, 0.16)}
+const CH_FOG := {1: Color(0.7, 0.78, 0.9, 0.07), 2: Color(0.85, 0.65, 0.45, 0.06), 3: Color(0.6, 0.8, 0.65, 0.16),
+	4: Color(0.85, 0.92, 1.0, 0.1), 5: Color(0.6, 0.25, 0.25, 0.08)}
 var fogs: Array = []
 
 
@@ -327,7 +343,48 @@ func _make_ground() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+## 날씨: 2 낙엽 · 3 늪 안개 방울 · 4 눈 · 5 불티
+func _tick_weather() -> void:
+	var want: int = {2: 26, 3: 18, 4: 60, 5: 30}.get(bg_chapter, 0)
+	while weather.size() < want:
+		weather.append({"pos": Vector2(randf_range(0, 640), randf_range(-20, 260)), "ph": randf() * TAU, "s": randf_range(0.6, 1.4)})
+	if weather.size() > want:
+		weather.resize(want)
+	for w in weather:
+		w["ph"] += 0.04
+		var v := Vector2.ZERO
+		match bg_chapter:
+			2: v = Vector2(-0.5 + sin(w["ph"]) * 0.6, 0.45) * w["s"]
+			3: v = Vector2(0.15, -0.12) * w["s"]
+			4: v = Vector2(-0.25 + sin(w["ph"] * 0.7) * 0.25, 0.7) * w["s"]
+			5: v = Vector2(0.2 + sin(w["ph"]) * 0.3, -0.6) * w["s"]
+		w["pos"] += v
+		if w["pos"].y > 265:
+			w["pos"] = Vector2(randf_range(0, 680), -8)
+		elif w["pos"].y < -10:
+			w["pos"] = Vector2(randf_range(0, 640), 262)
+		w["pos"].x = wrapf(w["pos"].x, -10, 650)
+
+
+func _draw_weather(ci: CanvasItem, o: Vector2) -> void:
+	for w in weather:
+		var p: Vector2 = (o + w["pos"]).round()
+		match bg_chapter:
+			2:
+				var c: Color = Color(0.85, 0.42, 0.15, 0.85) if int(w["s"] * 10) % 2 == 0 else Color(0.7, 0.3, 0.12, 0.85)
+				var flip: float = sin(w["ph"] * 2.0)
+				ci.draw_rect(Rect2(p, Vector2(3.0 * absf(flip) + 1.0, 2)), c)
+			3:
+				glow(ci, p, 18.0 * w["s"], Color(0.6, 0.85, 0.7, 0.05), 0.35)
+			4:
+				ci.draw_rect(Rect2(p, Vector2(2, 2) if w["s"] > 1.0 else Vector2(1, 1)), Color(0.95, 0.97, 1.0, 0.85))
+			5:
+				var a: float = 0.5 + 0.5 * sin(w["ph"] * 3.0)
+				ci.draw_rect(Rect2(p, Vector2(2, 2)), Color(1.0, 0.5, 0.15, 0.8 * a))
+
+
 func _tick_atmosphere() -> void:
+	_tick_weather()
 	for f in fireflies:
 		f["ph"] += 0.05
 		f["vel"] = (f["vel"] + Vector2(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05))).limit_length(0.5)
@@ -384,7 +441,9 @@ func draw_background(ci: CanvasItem) -> void:
 		return
 	ci.draw_rect(Rect2(Vector2.ZERO, VIEW), C["bg"])
 	var o := FIELD_OFFSET + _shake_now
-	var bf := tex("field/battlefield")
+	var bf := tex("field/battlefield_ch%d" % bg_chapter) if bg_chapter >= 2 else null
+	if bf == null:
+		bf = tex("field/battlefield")
 	if bf != null:
 		ci.draw_texture_rect(bf, Rect2(o, Vector2(640, 260)), false)
 	else:
@@ -413,8 +472,9 @@ func draw_back(ci: CanvasItem) -> void:
 		return
 	var o := FIELD_OFFSET + _shake_now
 	glow(ci, o + Vector2(560, -40), 260.0, Color(0.55, 0.65, 0.95, 0.10))   # 달빛
+	var fogc: Color = CH_FOG.get(bg_chapter, CH_FOG[1])
 	for g in fogs:
-		glow(ci, o + g["pos"], g["r"], Color(0.7, 0.78, 0.9, 0.07), 0.35)
+		glow(ci, o + g["pos"], g["r"], fogc, 0.35)
 	for i in HOUSES.size():
 		if _house_state(i) == 0:
 			continue
@@ -442,7 +502,8 @@ func draw_front(ci: CanvasItem) -> void:
 	for i in 3:
 		var fx_x: float = fmod(t * (0.25 + i * 0.1) + i * 230.0, 900.0) - 130.0
 		glow(ci, o + Vector2(fx_x, 245 - i * 8), 120.0, Color(0.75, 0.82, 0.95, 0.06), 0.25)
-	ci.draw_rect(Rect2(o, Vector2(640, 260)), Color(0.08, 0.12, 0.3, 0.12))   # 푸른 밤
+	ci.draw_rect(Rect2(o, Vector2(640, 260)), CH_NIGHT.get(bg_chapter, CH_NIGHT[1]))   # 챕터마다 밤 색감
+	_draw_weather(ci, o)
 	ci.draw_texture_rect(vignette_tex, Rect2(o + Vector2(-40, -30), Vector2(720, 320)), false)
 
 
@@ -515,6 +576,17 @@ func float_text(pos: Vector2, text: String, color: Color, size := 12) -> void:
 	floats.append({"pos": pos, "text": text, "color": color, "size": size, "t": 40, "life": 40})
 
 
+## 테두리 있는 가운데 글씨 (전투 위에 올라가는 글씨는 모두 이것으로 — 바탕에 묻히지 않게)
+func outlined(pos: Vector2, s: String, col: Color, size := 14, width := 640.0, head := true) -> void:
+	var f: Font = font_head if head and size >= 20 else font_bold
+	var w: float = f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var p := Vector2(pos.x + (width - w) / 2.0, pos.y).round()
+	var oc := Color(0.04, 0.03, 0.05, col.a)
+	for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(1, 2)]:
+		draw_string(f, p + o * (2.0 if size >= 20 else 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, oc)
+	draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+
 func show_banner(text: String, sub: String, color: Color, life := 90) -> void:
 	banner = {"text": text, "sub": sub, "color": color, "t": life, "life": life}
 
@@ -537,9 +609,11 @@ var _mus_a: AudioStreamPlayer
 var _mus_b: AudioStreamPlayer
 var _mus_name := ""
 var _mus_fade := 1.0          # 0→1: 새 곡이 커지고 옛 곡이 줄어든다
-const SFX_GAP := {"hit": 3, "hurt": 5, "arrow": 3, "die": 3, "click": 3, "heal": 8, "summon": 10, "skill": 4, "crackle": 20}
+const SFX_GAP := {"skill_hit_fire": 8, "skill_hit_water": 8, "skill_hit_earth": 8, "skill_hit_star5": 20, "hit": 3, "hurt": 5, "arrow": 3, "die": 3, "click": 3, "heal": 8, "summon": 10, "skill": 4, "crackle": 20}
 const SFX_VOL := {"hit": 0.35, "hurt": 0.25, "arrow": 0.3, "die": 0.45, "heal": 0.4, "click": 0.6, "summon": 0.5, "skill": 0.55,
-	"skill_fire": 0.55, "skill_water": 0.55, "skill_earth": 0.6, "die_big": 0.8}
+	"skill_fire": 0.55, "skill_water": 0.55, "skill_earth": 0.6, "die_big": 0.8,
+	"skill_el_fire": 0.45, "skill_el_water": 0.45, "skill_el_earth": 0.45, "skill_hit_fire": 0.5, "skill_hit_water": 0.5, "skill_hit_earth": 0.5,
+	"skill_spear": 0.6, "skill_archer": 0.6, "skill_shield": 0.6, "skill_axe": 0.6, "skill_cavalry": 0.6, "skill_slinger": 0.6, "skill_healer": 0.6, "skill_cannon": 0.6, "skill_twin": 0.6, "skill_general": 0.6, "skill_sniper": 0.6, "skill_haetae": 0.6, "skill_cheoyong": 0.6, "skill_dragon": 0.6, "skill_baekho": 0.6, "skill_jujak": 0.6, "skill_hyeonmu": 0.6}
 
 
 func _audio(path: String) -> AudioStream:
@@ -612,6 +686,17 @@ func _tick_music() -> void:
 		_mus_b.stop()
 
 
+## 전투가 끝나면 남은 스킬·합동 기술 연출을 다 걷는다 (2026-12-01 "클리어했는데, 스킬 이펙트가 자꾸 눈에 아른아른")
+## 전투가 멈추면 합동 기술 파도 벽·궁극기 입자·고리가 그 자리에 멈춘 채 계속 일렁였다
+func clear_battle_fx() -> void:
+	for arr in [anims, rings, beams, dashes, hitfx, ult_parts, ult_marks, wave_parts, lights, impacts, swooshes, arrows, fx, shot_lines]:
+		arr.clear()
+	ult = {}
+	cutin = {}
+	if battle != null:
+		battle.waves.clear()
+
+
 func tick_fx() -> void:
 	t += 1
 	_tick_music()
@@ -629,6 +714,8 @@ func tick_fx() -> void:
 		m["lunge"] = maxi(0, m["lunge"] - 1)
 		m["hit"] = maxi(0, m["hit"] - 1)
 		m["atk"] = maxi(0, m.get("atk", 0) - 1)
+		m["dash_t"] = maxi(0, m.get("dash_t", 0) - 1)
+		m["cast"] = maxi(0, m.get("cast", 0) - 1)
 		m["kb"] *= 0.75
 		m["squash"] *= 0.8
 	if not cutin.is_empty():
@@ -644,6 +731,9 @@ func tick_fx() -> void:
 	for bm in beams:
 		bm["t"] -= 1
 	beams = beams.filter(func(bm): return bm["t"] > 0)
+	for ds in dashes:
+		ds["t"] -= 1
+	dashes = dashes.filter(func(ds): return ds["t"] > 0)
 	for a in arrows:
 		a["t"] -= 1
 		if a["t"] == 0 and a.get("cannon", false):
@@ -755,7 +845,7 @@ func step_battle() -> void:
 	for u in battle.units:
 		if u.team == "enemy" and u.name == "돌격 덩치" and not boss_seen.has(u.id):
 			boss_seen[u.id] = true
-			show_banner("돌격 덩치가 마을로 달려온다!", "병사를 무시하고 돌진 — 가마 불씨(전장 누르기 · F)로 막아라", C["danger"], 120)
+			show_banner("돌격 덩치!", "가마 불씨(F)로 막으세요", C["danger"], 100)
 			shake = maxf(shake, 5.0)
 			sfx("boss_warn", 0.8)
 	for u in battle.units:
@@ -763,7 +853,7 @@ func step_battle() -> void:
 			boss_seen[u.id] = true
 			var sk_names: Array = u.bskills.map(func(z): return PD.BOSS_SKILLS[z]["name"]) if "bskills" in u else []
 			sfx("boss_appear")
-			show_banner("%s 출현!" % u.name, ("보스 스킬: " + " · ".join(sk_names) + " — 붉은 원을 피하라") if not sk_names.is_empty() else "챕터 대장 — 쓰러뜨리면 다음 챕터로", C["danger"], 120)
+			show_banner("%s 출현!" % u.name, "붉은 원을 피하세요" if not sk_names.is_empty() else "", C["danger"], 100)
 			shake = maxf(shake, 8.0)
 	# 합동 기술 파도: 벽 그림(fx/fire_wall·water_wave·earth_crack)이 있으면 세로로 이어 재생, 없으면 입자
 	for w in battle.waves:
@@ -772,9 +862,11 @@ func step_battle() -> void:
 		var el: String = w["element"]
 		var wall: String = {"fire": "fire_wall", "water": "water_wave", "earth": "earth_crack"}[el]
 		if fx_frames(wall) > 0:
-			if battle.frame % 3 == 0:
-				for y in range(16, 260, 40):
-					play_fx(wall, Vector2(w["x"], y), 1.0, el != "earth")
+			# 같은 그림이 바둑판처럼 줄지어 찍히지 않게: 띄엄띄엄, 높이·크기·좌우를 매번 흔든다
+			if battle.frame % 5 == 0:
+				var ph: int = (battle.frame / 5) % 2
+				for y in range(16 + ph * 20, 260, 40):
+					play_fx(wall, Vector2(w["x"] + randf_range(-6, 6), y + randf_range(-10, 10)), randf_range(0.85, 1.2), el != "earth", randf() < 0.3)
 			continue
 		for i in (5 if el == "fire" else 4):
 			var y := randf_range(0.0, 260.0)
@@ -839,7 +931,17 @@ func step_battle() -> void:
 				light(e["pos"], 26.0, Color(0.7, 0.5, 1.0, 0.6), 10)
 			"skill":
 				_skill_fx(e)
-				sfx({"fire": "skill_fire", "water": "skill_water", "earth": "skill_earth"}.get(e.get("element", ""), "skill"))
+				# 병사마다 제 스킬 소리 + 유약 덧소리 (예전에는 17가지 스킬이 유약 소리 3가지를 같이 썼다)
+				var sk_role: String = e.get("role", "")
+				var el_s: String = e.get("element", "")
+				if _audio("res://assets/audio/sfx/skill_%s.ogg" % sk_role) != null:
+					sfx("skill_" + sk_role, 1.0, 0.04)
+					if el_s != "":
+						sfx("skill_el_" + el_s, 1.0, 0.04)
+				else:
+					sfx({"fire": "skill_fire", "water": "skill_water", "earth": "skill_earth"}.get(el_s, "skill"))
+				if e.get("star", 1) >= 4:
+					sfx("skill_hit_star5", 0.6, 0.0)   # 별 4 이상: 쓸 때 한 번만 (예전에는 맞는 적마다 2.5초 종소리)
 			"reinforce":
 				sfx("reinforce")
 			"tactic":
@@ -898,7 +1000,8 @@ func step_battle() -> void:
 					var ic: Color = C.get(e["element"], C["text"]).lightened(0.6) if e["element"] != "" else Color.WHITE
 					impacts.append({"pos": e["pos"] - d * 4.0, "t": 6, "life": 6, "size": 16.0 if amt >= 20.0 else 10.0, "color": ic, "rot": randf() * 0.8})
 					var big := amt >= 20.0
-					damage_number(e["unit"], e["pos"], amt, col.lightened(0.45) if e["element"] != "" else C["text"])
+					if tagk != "" or amt >= DMG_BIG * 0.6:   # 평타 작은 숫자는 빼서 화면을 덜 어지럽게 (스킬·합동·큰 피해만)
+						damage_number(e["unit"], e["pos"], amt, col.lightened(0.45) if e["element"] != "" else C["text"])
 					if big:
 						hitstop = maxi(hitstop, 2)
 						shake = maxf(shake, 2.0)
@@ -964,7 +1067,7 @@ func step_battle() -> void:
 						light(u.pos, 26.0, Color(col.r, col.g, col.b, 0.8), 18)
 						_element_hit_fx(u.pos, e["element"], Vector2.LEFT, true)
 			"rout":
-				show_banner("병사가 모두 쓰러졌다", "도깨비가 마을을 약탈하고 물러간다 · 마을 -%d" % roundi(e["amount"]), C["danger"], 120)
+				show_banner("병사가 모두 쓰러졌다", "마을 -%d" % roundi(e["amount"]), C["danger"], 100)
 				shake = maxf(shake, 8.0)
 				do_flash(C["danger"], 12)
 			"village_hit":
@@ -1221,6 +1324,10 @@ func shake_offset() -> Vector2:
 const DMG_MERGE := 18            # 이 프레임 안에 또 맞으면 합친다
 const DMG_BIG := 25.0            # 이 이상이면 금빛 큰 숫자
 
+var _dmg_frame := -1
+var _dmg_count := 0
+
+
 func damage_number(uid: int, pos: Vector2, amt: float, color: Color) -> void:
 	if not numbers_on:
 		return
@@ -1233,6 +1340,13 @@ func damage_number(uid: int, pos: Vector2, amt: float, color: Color) -> void:
 			if f["amount"] >= DMG_BIG:
 				f["color"] = C["accent"]
 			return
+	# 광역 스킬이 한꺼번에 여럿을 때리면 숫자가 겹쳐 지저분하다 → 한 프레임에 새 숫자는 4개까지
+	if _dmg_frame != Engine.get_physics_frames():
+		_dmg_frame = Engine.get_physics_frames()
+		_dmg_count = 0
+	_dmg_count += 1
+	if _dmg_count > 4:
+		return
 	floats.append({"uid": uid, "pos": pos + FIELD_OFFSET + Vector2(randf_range(-5, 5), -26), "amount": amt,
 		"vel": Vector2(randf_range(-0.9, 0.9), -2.4), "color": C["accent"] if amt >= DMG_BIG else color,
 		"t": 40, "life": 40, "pop_t": 0})
@@ -1301,10 +1415,14 @@ func draw_fx() -> void:
 		var k: float = float(banner["t"]) / banner["life"]
 		var bc: Color = banner["color"].lightened(0.3)
 		bc.a = minf(1.0, k * 3.0)
-		var by: float = 150.0 if battle == null else 66.0
-		draw_rect(Rect2(0, by, 640, 56), Color(0, 0, 0, 0.45 * minf(1.0, k * 3.0)))
-		text(Vector2(0, by + 34), banner["text"], bc, 36, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
-		text(Vector2(0, by + 52), banner["sub"], Color(1, 1, 1, bc.a), 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
+		# (2026-12-01 "폰트들이 어색해") 글씨에 먹빛 테두리 · 큰 글씨는 제목 글꼴 하나 · 설명은 한 줄 굵게
+		var by: float = 150.0 if battle == null else 70.0
+		var a_in: float = minf(1.0, k * 3.0)
+		var slide: float = (1.0 - minf(1.0, (1.0 - k) * 8.0)) * 30.0
+		draw_rect(Rect2(0, by, 640, 50 if banner["sub"] != "" else 40), Color(0, 0, 0, 0.5 * a_in))
+		outlined(Vector2(slide, by + 30), banner["text"], bc, 28, 640.0)
+		if banner["sub"] != "":
+			outlined(Vector2(-slide, by + 45), banner["sub"], Color(0.95, 0.92, 0.85, a_in), 13, 640.0, false)
 
 
 # ---------------- 그림 (Codex 작업물) ----------------
@@ -1524,22 +1642,31 @@ func enemy_sheet(kind: String) -> String:
 
 
 ## 지금 보여 줄 칸: 맞음 > 공격 > 걷기 > 서 있기
-func sheet_frame(m: Dictionary, uid: int) -> int:
+## 시트 칸 배치 두 가지 (칸 수 = 그림 너비 / 높이로 알아낸다)
+##   12칸: 서기 0–1 · 걷기 2–7 · 공격 8–10 · 맞음 11
+##   16칸 (2026-12-01 움직임 다시 그리기): 서기 0–3 · 걷기 4–9 · 공격 10–13(준비·때림·뻗음·돌아옴) · 스킬 14 · 맞음 15
+func sheet_frame(m: Dictionary, uid: int, n := 12) -> int:
+	var v2: bool = n >= 16
 	if m.get("hit", 0) > 4:
-		return 11
+		return 15 if v2 else 11
+	if v2 and m.get("cast", 0) > 0:
+		return 14
 	var atk: int = m.get("atk", 0)
 	if atk > 0:
+		# 몸 움직임(준비 35% · 때리기 20% · 돌아오기)과 칸을 맞춘다: 준비 → 때린 칸을 오래 → 돌아오는 칸
 		var k: float = 1.0 - float(atk) / maxf(1.0, m.get("atk_d", 1))
-		return 8 + mini(2, int(k * 3.0))
+		if v2:
+			return 10 if k < 0.35 else (11 if k < 0.55 else (12 if k < 0.8 else 13))
+		return 8 if k < 0.35 else (9 if k < 0.75 else 10)
 	if m.get("walking", false):
-		return 2 + int(m.get("walk", 0.0) / 1.6) % 6
-	return int((t + uid * 7) / 30) % 2
+		return (4 if v2 else 2) + int(m.get("walk", 0.0) / 1.6) % 6
+	return int((t + uid * 7) / (12 if v2 else 30)) % (4 if v2 else 2)
 
 
 ## 시트의 한 칸을 발 기준으로 그린다 (rot·찌그러짐·뒤집기 포함)
 func draw_sheet_frame(tx: Texture2D, frame: int, base: Vector2, pos: Vector2, scale_k: float, sq: float, tint: Color, rot := 0.0, flip := 1.0) -> void:
 	var fs: float = tx.get_height()
-	var src := Rect2(fs * clampi(frame, 0, SHEET_FRAMES - 1), 0, fs, fs)
+	var src := Rect2(fs * clampi(frame, 0, int(tx.get_width() / fs) - 1), 0, fs, fs)
 	var sz := Vector2(fs, fs) * scale_k
 	draw_set_transform(base + pos + Vector2(0, SHEET_FOOT * scale_k), rot, Vector2((1.0 + sq) * flip, 1.0 - sq))
 	draw_texture_rect_region(tx, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), src, tint)
@@ -1548,7 +1675,7 @@ func draw_sheet_frame(tx: Texture2D, frame: int, base: Vector2, pos: Vector2, sc
 
 ## ★3·★4·★5 병사 발밑에 도는 별 기운 (fx/star_aura_N.png, 8칸 반복) — 2026-12-01 지시서 16
 func _draw_star_aura(u, p: Vector2) -> void:
-	if u.star < 3:
+	if u.star < 3 or (battle != null and battle.done):
 		return
 	var tx := tex("fx/star_aura_%d" % mini(5, u.star))
 	if tx == null:
@@ -1814,9 +1941,8 @@ func _draw_cutin(ci: CanvasItem) -> void:
 	var panels := _cutin_panels()
 	if not panels.is_empty():
 		# 사신 강림: 실제로 싸운 신수만 — 신수 한 마리씩 그린 반쪽 컷신을 나란히 (fx/cutin_guardian_<신수>.png)
-		var slide2: float = (1.0 - pow(1.0 - inn, 3.0))
-		var zoom2: float = 1.0 + 0.06 * cutin["t"] / cutin["life"]
-		ci.draw_set_transform(Vector2(320 + (1.0 - slide2) * 700.0, 196), -0.08, Vector2(zoom2, zoom2))
+		var cam2: Dictionary = _cutin_cam(inn, out)
+		ci.draw_set_transform(cam2["pos"], cam2["rot"], Vector2.ONE)
 		var full := Vector2(560, 220)
 		ci.draw_rect(Rect2(-full / 2.0 - Vector2(4, 4), full + Vector2(8, 8)), Color(1, 0.95, 0.8, a))
 		var pw: float = full.x / panels.size()
@@ -1824,20 +1950,24 @@ func _draw_cutin(ci: CanvasItem) -> void:
 			var ptx: Texture2D = panels[i]
 			var psz: Vector2 = ptx.get_size()
 			var sw: float = minf(psz.x, psz.y * pw / full.y)   # 칸 비율에 맞게 가운데를 잘라 쓴다
-			var src := Rect2((psz.x - sw) / 2.0, 0, sw, psz.y)
+			var src: Rect2 = _cutin_src(Vector2(sw, psz.y), Vector2(pw, full.y))
+			src.position.x += (psz.x - sw) / 2.0
 			ci.draw_texture_rect_region(ptx, Rect2(-full.x / 2.0 + i * pw, -full.y / 2.0, pw, full.y), src, Color(1, 1, 1, a))
 			if i > 0:
 				var x0: float = -full.x / 2.0 + i * pw
 				ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 - 3, -full.y / 2.0), Vector2(x0 + 9, -full.y / 2.0), Vector2(x0 + 3, full.y / 2.0), Vector2(x0 - 9, full.y / 2.0)]), Color(1, 0.95, 0.8, a))
+		_cutin_streaks(ci, full, col, a)
 		ci.draw_set_transform(Vector2.ZERO)
 	elif art != null:
-		# Codex 일러스트: 기울어진 넓은 칸에 천천히 다가가며 (켄 번스)
-		var slide: float = (1.0 - pow(1.0 - inn, 3.0))
-		var zoom: float = 1.0 + 0.06 * cutin["t"] / cutin["life"]
-		ci.draw_set_transform(Vector2(320 + (1.0 - slide) * 700.0, 196), -0.08, Vector2(zoom, zoom))
+		# Codex 일러스트 (2026-12-01 "정말 움직이는 것처럼"): 칸이 오른쪽에서 날아와 흔들리며 멈추고,
+		# 칸 안에서는 카메라가 그림 속으로 밀고 들어가며 옆으로 흐른다. 칸 위로 속도선이 지나가고, 끝날 때는 왼쪽으로 빠진다
+		var cam: Dictionary = _cutin_cam(inn, out)
+		ci.draw_set_transform(cam["pos"], cam["rot"], Vector2.ONE)
 		var sz: Vector2 = Vector2(560, 220)
 		ci.draw_rect(Rect2(-sz / 2.0 - Vector2(4, 4), sz + Vector2(8, 8)), Color(1, 0.95, 0.8, a))
-		ci.draw_texture_rect(art, Rect2(-sz / 2.0, sz), false, Color(1, 1, 1, a))
+		var asz: Vector2 = art.get_size()
+		ci.draw_texture_rect_region(art, Rect2(-sz / 2.0, sz), _cutin_src(asz, sz), Color(1, 1, 1, a))
+		_cutin_streaks(ci, sz, col, a)
 		ci.draw_set_transform(Vector2.ZERO)
 	else:
 		# 그림이 오기 전: 만화 컷처럼 기울어진 칸 셋에 병사 상반신 클로즈업
@@ -1880,6 +2010,42 @@ func _draw_cutin(ci: CanvasItem) -> void:
 		ci.draw_string(font, Vector2(320.0 - w2 / 2.0, 366.0).round(), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a * pop))
 
 
+## 컷신 칸의 자리·기울기: 들어올 때 오른쪽에서 날아와 살짝 지나쳤다 돌아오며 멈추고(흔들림), 머무는 동안 천천히 흐르고, 나갈 때 왼쪽으로
+func _cutin_cam(inn: float, out: float) -> Dictionary:
+	var k: float = float(cutin["t"]) / cutin["life"]
+	var arrive: float = 1.0 - pow(1.0 - inn, 3.0)
+	var over: float = sin(clampf((cutin["t"] - 6) / 14.0, 0.0, 1.0) * PI) * 14.0 * (1.0 - clampf((cutin["t"] - 6) / 14.0, 0.0, 1.0))
+	var leave: float = 1.0 - out
+	var x: float = 320.0 + (1.0 - arrive) * 700.0 - over + 18.0 - k * 36.0 - pow(leave, 2.0) * 760.0
+	var bob: float = sin(cutin["t"] * 0.12) * 2.0
+	return {"pos": Vector2(x, 196.0 + bob), "rot": -0.08 + 0.03 * (1.0 - arrive) + 0.01 * sin(cutin["t"] * 0.09)}
+
+
+## 칸 안의 카메라: 그림의 88% → 72% 를 보며 밀고 들어가고, 왼쪽 위에서 오른쪽으로 흐른다
+func _cutin_src(asz: Vector2, box: Vector2) -> Rect2:
+	var k: float = clampf(float(cutin["t"]) / cutin["life"], 0.0, 1.0)
+	var ease: float = 1.0 - pow(1.0 - k, 2.0)
+	var view: float = lerpf(0.9, 0.74, ease)
+	var w: float = asz.x * view
+	var h: float = minf(asz.y, w * box.y / box.x)
+	w = h * box.x / box.y
+	var pan := Vector2(lerpf(0.15, 0.85, ease), lerpf(0.35, 0.6, ease))
+	return Rect2((asz.x - w) * pan.x, (asz.y - h) * pan.y, w, h)
+
+
+## 칸 위를 가로지르는 속도선 (오른쪽 → 왼쪽으로 계속 흐른다)
+func _cutin_streaks(ci: CanvasItem, sz: Vector2, col: Color, a: float) -> void:
+	var lc: Color = col.lightened(0.7)
+	for i in 9:
+		var y: float = -sz.y / 2.0 + 14.0 + fmod(i * 47.0, sz.y - 28.0)
+		var len: float = 60.0 + fmod(i * 31.0, 90.0)
+		var x: float = sz.x / 2.0 - fmod(cutin["t"] * (14.0 + i * 2.0) + i * 83.0, sz.x + len)
+		var x0: float = maxf(-sz.x / 2.0, x)
+		var x1: float = minf(sz.x / 2.0, x + len)
+		if x1 > x0:
+			ci.draw_line(Vector2(x0, y), Vector2(x1, y), Color(lc.r, lc.g, lc.b, 0.35 * a), 2.0 if i % 3 else 3.0)
+
+
 ## 사신 강림 컷신 칸: 실제 싸운 신수가 2~3마리이고 그 신수 그림이 다 있으면 [텍스처..], 아니면 [] (그때는 넷이 다 나오는 그림)
 const GUARDIANS := ["dragon", "baekho", "jujak", "hyeonmu"]
 
@@ -1905,6 +2071,44 @@ const CUTIN_RAMP := {
 	"fire": ["160706", "3e1412", "7a2a24", "b8463a", "eca08a", "fff0e2"],
 	"earth": ["0b0807", "2a1f19", "4e3a2b", "86694d", "c8ad86", "fbf3e4"],
 }
+
+## 스킬 이펙트 그림을 병사 유약 색으로 (2026-12-01 "스킬 모션 중에 어색하거나 조잡해보이는"):
+## 그림의 밝기는 그대로 두고 색만 청자·진사·흑유 빛으로 바꾼다 (더하기 섞기용 밝은 띠)
+const FX_RAMP := {
+	"water": ["000000", "0b3a33", "1f7a68", "4cc6aa", "a8f0dc", "ffffff"],
+	"fire": ["000000", "4a1208", "a8321a", "f07a32", "ffc870", "fffbe8"],
+	"earth": ["000000", "3a2410", "7a5228", "c0904c", "ecd09a", "fffaf0"],
+}
+
+
+const FX_HUE := {"water": 0.46, "fire": 0.05, "earth": 0.09}
+
+
+func fx_tint_tex(name: String, element: String) -> Texture2D:
+	var src := tex(name)
+	if src == null or not FX_RAMP.has(element):
+		return src
+	var key := name + "|fx|" + element
+	if _sheet_cache.has(key):
+		return _sheet_cache[key]
+	var img: Image = src.get_image().duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	# 색상만 유약 색으로 바꾸고 밝기·채도는 그대로 (밝기 띠로 바꾸면 넓은 밝은 면이 하얀 판이 되어 버렸다)
+	var hue: float = FX_HUE[element]
+	var sat_k: float = 0.75 if element == "earth" else 1.0
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a <= 0.0:
+				continue
+			var nc := Color.from_hsv(hue, clampf(maxf(c.s, 0.25 * c.v) * sat_k, 0.0, 1.0), c.v, c.a)
+			img.set_pixel(x, y, nc)
+	var out := ImageTexture.create_from_image(img)
+	_sheet_cache[key] = out
+	return out
+
 
 func glaze_tint_tex(name: String, element: String) -> Texture2D:
 	var src := tex(name)
@@ -1942,35 +2146,46 @@ func _skill_fx(e: Dictionary) -> void:
 	var star: int = clampi(e.get("star", 1), 1, 5)
 	var scol: Color = [Color(0.92, 0.92, 0.9), Color(0.7, 0.9, 1.0), Color(0.6, 0.8, 1.0), Color(0.85, 0.6, 1.0), Color(1.0, 0.85, 0.35)][star - 1]
 	var name_txt: String = e["name"] + ("  " + "★".repeat(star) if star >= 2 else "")
-	floats.append({"pos": p + FIELD_OFFSET + Vector2(-34, -62 - star * 2), "text": name_txt, "color": scol, "size": 12 if star < 3 else 16, "t": 60, "life": 60})
-	light(p, 40.0 + star * 8.0, Color(col.r, col.g, col.b, 0.8), 16 + star * 2)
+	if star >= 4:   # 스킬 이름 글씨는 별 4 이상만 (모든 스킬마다 떠서 어지러웠다)
+		floats.append({"pos": p + FIELD_OFFSET + Vector2(-34, -62 - star * 2), "text": name_txt, "color": scol, "size": 14, "t": 45, "life": 45})
+	light(p, 34.0 + star * 6.0, Color(col.r, col.g, col.b, 0.7), 14 + star * 2)
 	var sk: float = 1.0 + 0.18 * (star - 1)
-	for i in mini(star, 4):
-		rings.append({"pos": p, "r0": 6.0, "r1": (34.0 + i * 22.0) * sk, "t": -i * 3, "life": 18 + i * 4, "color": scol if i > 0 else col})
-	if star >= 3:
-		# 빛기둥: 하늘에서 내려꽂는 기운
-		for i in 8:
-			lights.append({"pos": p + Vector2(0, -i * 14.0), "radius": 16.0 + star * 2.0, "color": Color(scol.r, scol.g, scol.b, 0.55), "t": 18, "life": 18})
+	var el: String = e["element"]
+	# 기운 모으기 고리: 유약 색 하나 (별 4부터 별빛 고리 하나 더) — 얇은 회색 고리 여러 겹은 지저분해 보여 줄였다
+	rings.append({"pos": p, "r0": 30.0 * sk, "r1": 6.0, "t": 0, "life": 10, "color": col})
+	if star >= 4:
+		rings.append({"pos": p, "r0": 6.0, "r1": 48.0 * sk, "t": -4, "life": 16, "color": scol})
+	# 돌진 스킬: 출발점에서 도착점까지 잔상·바람 줄 (순간이동처럼 보이지 않게)
+	var from: Vector2 = e.get("from", p)
+	if from.distance_to(p) > 12.0:
+		dashes.append({"from": from, "to": p, "t": 12, "life": 12, "element": el, "unit": e["unit"]})
+		dash_motion(e["unit"], from - p, 8)
+		burst(from + FIELD_OFFSET + Vector2(0, 6), Color(0.75, 0.68, 0.58), 8, 2.0, 2.0)
 	if star >= 4:
 		do_flash(Color(scol.r, scol.g, scol.b), 6 + (star - 4) * 4)
 		shake = maxf(shake, 4.0 + (star - 4) * 3.0)
 		hitstop = maxi(hitstop, 2 + (star - 4) * 2)
 		burst(p + FIELD_OFFSET + Vector2(0, -12), scol, 16 + star * 4, 3.5, 2.5)
 	if star >= 5:
-		play_fx("star_aura_5", p, 1.2, false)
+		play_fx("star_aura_5", p, 1.0, false)
 		for i in 12:
 			ult_parts.append({"pos": p + Vector2(0, -12), "vel": Vector2.from_angle(i * TAU / 12.0) * 3.5, "t": 0, "life": 22, "size": 6.0, "color": Color(1.0, 0.85, 0.35), "shape": "glow", "grav": 0.0})
 	start_attack_motion(e["unit"], role, (targets[0] - p) if not targets.is_empty() else Vector2.RIGHT)
-	var gi: int = PD.GRADES.find(PD.ROLE_GRADE.get(role, "common"))
-	if gi >= 3:
-		rings.append({"pos": p, "r0": 4.0, "r1": (70.0 + gi * 12.0) * sk, "t": 0, "life": 26, "color": Color(1.0, 0.9, 0.6)})
-	# Codex 스킬 이펙트 그림이 있으면 재생 (assets/sprites/fx/skill_<역할>.png) — 별만큼 크게
-	play_fx("skill_" + role, p + Vector2(0, -8), 2.0 * sk, true)
-	for tp in targets.slice(0, 8):
-		rings.append({"pos": tp, "r0": 2.0, "r1": 18.0 * sk, "t": 0, "life": 12, "color": col})
-		play_fx("skill_hit_" + role, tp, 1.6 * sk, true)
-		if star >= 3:
-			light(tp, 26.0 * sk, Color(scol.r, scol.g, scol.b, 0.6), 12)
+	_mv(e["unit"])["cast"] = 14   # 16칸 시트면 스킬 칸(14)을 잠깐 보여 준다
+	# Codex 스킬 이펙트 그림 (assets/sprites/fx/skill_<역할>.png) — 병사 유약 색으로 칠해서, 별만큼 크게.
+	# 쏘는 스킬은 쏘는 손 앞, 돌진은 도착한 자리에서 진행 방향으로
+	var face: Vector2 = (targets[0] - p) if not targets.is_empty() else Vector2.RIGHT
+	var fx_at: Vector2 = p + Vector2(0, -8)
+	if role in ["archer", "slinger", "sniper", "cannon"]:
+		fx_at = p + face.normalized() * 14.0 + Vector2(0, -8)
+	elif role in ["spear", "cavalry"]:
+		fx_at = p + face.normalized() * 26.0 + Vector2(0, -8)   # 돌진: 병사가 가려지지 않게 창끝 앞에서 터진다
+	var fx_k: float = 1.15 if role in ["spear", "cavalry"] else (1.5 if role in ["archer", "slinger", "sniper", "shield"] else 2.0)
+	play_fx("skill_" + role, fx_at, fx_k * sk, true, face.x < 0.0, el)
+	for tp in targets.slice(0, 6):
+		play_fx("skill_hit_" + role, tp, 1.6 * sk, true, false, el)
+	for tp in targets.slice(0, 4):
+		light(tp, 20.0 * sk, Color(col.r, col.g, col.b, 0.55), 10)
 	match role:
 		"archer", "cannon":
 			for tp in targets:
@@ -1978,11 +2193,11 @@ func _skill_fx(e: Dictionary) -> void:
 		"jujak":
 			for tp in targets:
 				arrows.append({"from": tp + Vector2(randf_range(-60, 20), -160), "to": tp, "t": 12, "life": 12, "element": "fire", "team": "ally", "cannon": true})
-			do_flash(Color(1.0, 0.5, 0.2), 10)
+			do_flash(col, 6)
 		"dragon":
 			for tp in targets:
-				beams.append({"from": tp + Vector2(-14, -150), "to": tp, "t": 18, "life": 18, "element": "water"})
-			do_flash(Color(0.5, 0.8, 1.0), 14)
+				beams.append({"from": tp + Vector2(-14, -150), "to": tp, "t": 18, "life": 18, "element": el})
+			do_flash(col, 6)
 			shake = maxf(shake, 8.0)
 		"sniper":
 			if not targets.is_empty():
@@ -1998,12 +2213,10 @@ func _skill_fx(e: Dictionary) -> void:
 				for tp in targets:
 					burst(tp + FIELD_OFFSET + Vector2(0, -20), C["accent"], 4, 1.2, 2.0)
 		"general":
-			show_banner("진군의 북!", "모든 병사 공격력 ↑", Color(1.0, 0.6, 0.3), 50)
+			pass   # 진군의 북: 화면 가운데 큰 글씨는 너무 잦아서 뺐다 (이름은 스킬 이펙트로 충분)
 			shake = maxf(shake, 4.0)
 		"hyeonmu", "shield", "healer":
 			pass
-	for tp in targets:
-		light(tp, 22.0, Color(col.r, col.g, col.b, 0.7), 10)
 	if e["lv"] >= 3 or role in ["dragon", "baekho", "jujak", "hyeonmu"]:
 		hitstop = maxi(hitstop, 3)
 		shake = maxf(shake, 5.0)
@@ -2030,6 +2243,7 @@ func hit_impact(e: Dictionary, d: Vector2) -> void:
 	var power: float = clampf(amt / 25.0, 0.6, 2.2) * (1.3 if tag == "skill" else (1.5 if tag == "combo" else 1.0))
 	if tag == "skill":
 		power *= 1.0 + 0.15 * (star - 1)
+	power = minf(power, 2.4)   # 큰 피해여도 맞는 이펙트가 병사·적을 덮을 만큼 커지지 않게
 	var pos: Vector2 = e["pos"] + Vector2(0, -10)
 	if not play_fx("hit_" + kind, pos, 0.8 * power, false, d.x < 0.0):   # 테두리 있는 픽셀 그림 → 보통 섞기 (더하면 하얗게 뭉개진다)
 		hitfx.append({"pos": pos, "kind": kind, "t": 0, "life": 12 if kind != "blunt" else 14, "power": power, "dir": d if d != Vector2.ZERO else Vector2.RIGHT, "rot": randf_range(-0.5, 0.5)})
@@ -2049,8 +2263,6 @@ func hit_impact(e: Dictionary, d: Vector2) -> void:
 	# 소리: 공격 종류마다, 스킬은 유약마다 (별 4 이상은 더 웅장하게)
 	if tag == "skill":
 		sfx("skill_hit_" + (el if el != "" else "fire"), 0.9)
-		if star >= 4:
-			sfx("skill_hit_star5", 0.7)
 	elif tag == "combo":
 		sfx("hit_" + kind, 0.9, 0.1)
 	else:
@@ -2175,8 +2387,10 @@ func _ult_spawn(x: float) -> void:
 			if tt % 2 == 0:
 				ult_parts.append({"pos": Vector2(x, randf_range(0, 260)), "vel": Vector2(randf_range(1.0, 3.0), -randf_range(0.5, 2.5)), "t": 0, "life": 30,
 					"size": randf_range(5.0, 10.0), "color": [Color(0.4, 0.8, 1.0), Color(1, 1, 1), Color(1.0, 0.4, 0.2), Color(0.3, 0.9, 0.7)][randi() % 4], "shape": "glow", "grav": 0.0})
-	if fx_frames("combo_" + ult["id"]) > 0 and tt % 18 == 0:
-		play_fx("combo_" + ult["id"], Vector2(x, 130), 1.6, false)
+	# 앞머리를 따라 궁극기 그림: 벽 모양(해일·철벽)은 벽이 이미 보이므로 생략, 나머지는 위·아래 번갈아 (같은 그림이 줄지어 찍혀 보이지 않게)
+	if fx_frames("combo_" + ult["id"]) > 0 and tt % 26 == 0 and not (ult["id"] in WALL_COMBOS):
+		var lane: int = (tt / 26) % 3
+		play_fx("combo_" + ult["id"], Vector2(x, 60.0 + lane * 75.0 + randf_range(-12, 12)), 1.3 + 0.2 * (lane % 2), false)
 
 
 ## 컷신이 끝나는 순간: 적이 몰린 곳 위로 궁극기 그림이 크게 터진다 (일반 스킬과 확실히 다르게)
@@ -2196,12 +2410,10 @@ func _ult_climax() -> void:
 		if not play_fx("combo_" + ult["id"], sp + Vector2(0, -30), 2.6, false):
 			burst(sp + FIELD_OFFSET, col.lightened(0.4), 40, 5.0, 3.0)
 		light(sp, 90.0, Color(col.r, col.g, col.b, 0.8), 24)
-		rings.append({"pos": sp, "r0": 10.0, "r1": 140.0, "t": 0, "life": 26, "color": col.lightened(0.5)})
 	do_flash(col.lightened(0.6), 18)
 	shake = maxf(shake, 12.0)
 	hitstop = maxi(hitstop, 5)
 	sfx("combo_" + ult["id"], 1.0)
-	floats.append({"pos": Vector2(250, 120), "text": "궁극기!", "color": col.lightened(0.6), "size": 24, "t": 50, "life": 50})
 
 
 func _ult_finish() -> void:
@@ -2279,7 +2491,9 @@ func _draw_ult_base() -> void:
 					if ult.has("elems") and be == "":
 						continue   # 이번에 싸우지 않은 신수는 나오지 않는다
 					if nm != "":
-						draw_sheet_frame(glazed_sheet(nm, be if be != "" else "water"), 2 + (ult["t"] / 4) % 6, Vector2.ZERO, bp, 1.6, 0.0, Color(1, 1, 1, 0.8))
+						var btx: Texture2D = glazed_sheet(nm, be if be != "" else "water")
+						var walk0: int = 4 if btx.get_width() / btx.get_height() >= 16 else 2
+						draw_sheet_frame(btx, walk0 + (ult["t"] / 4) % 6, Vector2.ZERO, bp, 1.6, 0.0, Color(1, 1, 1, 0.8))
 					else:
 						draw_sprite(soldier_sprite(beasts[i], ["water", "earth", "fire", "earth"][i]), bp, 3.0, tints[i])
 
@@ -2340,6 +2554,30 @@ func _draw_ult_glow(ci: CanvasItem, o: Vector2) -> void:
 		glow(ci, p, 10.0 * pw * (1.0 - k2 * 0.5), Color(c2.r, c2.g, c2.b, 0.5 * a))
 
 
+## 돌진 스킬: 병사 그림이 출발점에서 도착점까지 실제로 미끄러져 가게 (offset 은 도착점 기준 출발점)
+func dash_motion(id: int, offset: Vector2, dur: int) -> void:
+	var m := _mv(id)
+	m["dash_v"] = offset
+	m["dash_t"] = dur
+	m["dash_d"] = dur
+
+
+## 돌진 바람 줄: 지나간 길에 짧은 줄 여러 개가 남았다가 사라진다
+func _draw_dash_lines() -> void:
+	for ds in dashes:
+		var dk: float = float(ds["t"]) / ds["life"]
+		var d: Vector2 = ds["to"] - ds["from"]
+		var nrm: Vector2 = d.normalized().orthogonal()
+		var dc: Color = C.get(ds["element"], C["accent"]).lightened(0.55)
+		for i in 5:
+			var side: float = (i - 2) * 5.0
+			var a: float = 0.15 + 0.17 * i
+			var b: float = minf(1.0, a + 0.45)
+			var p0: Vector2 = ds["from"] + d * lerpf(a, 1.0, 1.0 - dk) + nrm * side + Vector2(0, -10)
+			var p1: Vector2 = ds["from"] + d * b + nrm * side + Vector2(0, -10)
+			draw_line(p0, p1, Color(dc.r, dc.g, dc.b, 0.8 * dk), 2.0 if i != 2 else 3.0)
+
+
 func start_attack_motion(id: int, role: String, dir: Vector2) -> void:
 	var m := _mv(id)
 	var d: int = ATK_DUR.get(role, 10)
@@ -2361,6 +2599,9 @@ func _motion(u, sheet := false) -> Dictionary:
 	var sq: float = m["squash"]
 	var flip := 1.0
 	var dir: Vector2 = m["dir"]
+	if m.get("dash_t", 0) > 0:
+		var dq: float = float(m["dash_t"]) / m["dash_d"]
+		off += m["dash_v"] * dq * dq
 	var atk: int = m.get("atk", 0)
 	if atk > 0:
 		var k: float = 1.0 - float(atk) / m["atk_d"]
@@ -2433,10 +2674,12 @@ func _motion(u, sheet := false) -> Dictionary:
 		if u.kind == "jujak":
 			sq += sin(t * 0.3 + u.id) * 0.06                              # 날갯짓
 	if sheet:
-		off = off * 0.5 + m["kb"] * 0.5   # 시트가 있으면 걷기·공격은 그림 칸이 보여 준다 (튕겨 나가는 것은 그대로)
-		sq = 0.0
-		rot = 0.0
-	elif atk == 0 and not flying:
+		# (2026-12-01 "움직임이 그냥 이미지 뒤집는거 말고는 없어") 시트 칸만으로는 움직임이 너무 작아서,
+		# 공격 내딛기·기울기·눌림을 시트 위에 70% 로 겹친다 (예전에는 시트가 있으면 다 껐다)
+		off = off * 0.7
+		sq *= 0.7
+		rot *= 0.7
+	if atk == 0 and not flying:
 		if m.get("walking", false):
 			# 걸음: 발을 디딜 때마다 통통·좌우로 기우뚱·살짝 눌림, 가는 쪽으로 몸을 기울인다
 			var ph: float = m["walk"]
@@ -2542,7 +2785,7 @@ func draw_enemy_shape(u, base := Vector2.ZERO) -> void:
 	var p: Vector2 = u.pos + mo["off"]
 	if esheet != "":
 		var etx := tex(esheet)
-		draw_sheet_frame(etx, sheet_frame(_mv(u.id), u.id), base, p, 1.0, 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else Color.WHITE, 0.0, 1.0)
+		draw_sheet_frame(etx, sheet_frame(_mv(u.id), u.id, int(etx.get_width() / etx.get_height())), base, p, 1.0, 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else Color.WHITE, 0.0, 1.0)
 		_draw_enemy_status(u, p, u.radius, etx.get_height() * 0.8)
 		return
 	var look := _enemy_look(u)
@@ -2671,6 +2914,7 @@ func draw_battle() -> void:
 		bc.a = k
 		draw_line(bm["from"] + Vector2(14, -8), bm["to"], bc, 10.0 * k + 2.0)
 		draw_line(bm["from"] + Vector2(14, -8), bm["to"], Color(1, 1, 1, k), 3.0 * k + 1.0)
+	_draw_dash_lines()
 	_draw_anims(self, Vector2.ZERO, false)
 	_draw_corpses(base)
 	_draw_swooshes()
@@ -2725,10 +2969,10 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 		# 등급 색 얇은 테두리 (일반 회백 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 주황 · 신화 분홍)
 		var stx := silhouette_sheet(sheet)
 		var gcol: Color = GRADE_COL[PD.ROLE_GRADE.get(u.kind, "common")]
-		var fr := sheet_frame(_mv(u.id), u.id)
+		var fr := sheet_frame(_mv(u.id), u.id, int(gtx.get_width() / gtx.get_height()))
 		for oo in [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0, -0.5), Vector2(0, 0.5)]:
 			draw_sheet_frame(stx, fr, base + oo, p, 64.0 / gtx.get_height(), 0.0, Color(gcol.r, gcol.g, gcol.b, 0.95), 0.0, mo["flip"])
-		draw_sheet_frame(gtx, sheet_frame(_mv(u.id), u.id), base, p, 64.0 / gtx.get_height(), 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else tier_tint(u.tier), 0.0, mo["flip"])
+		draw_sheet_frame(gtx, fr, base, p, 64.0 / gtx.get_height(), 0.0, Color(2.5, 2.5, 2.5) if mo["white"] else tier_tint(u.tier), 0.0, mo["flip"])
 		_draw_tier_aura(p + Vector2(0, -6), u.tier, ALLY_SCALE * 0.9)
 	elif u.kind in BEASTS and not has_own_sprite(u.kind, u.element):
 		draw_beast(u.kind, p, ALLY_SCALE, u.element, mo["white"])
@@ -2915,15 +3159,17 @@ func _draw_arrows() -> void:
 
 
 func draw_battle_hud(title: String) -> void:
-	text(Vector2(10, 18), title, C["accent"])
+	# (2026-12-01 "정보를 다 알려주려고 ... 복잡하고 눈에 들어오지 않아") 위 띠는 세 가지만: 어디 · 마을 · 남은 적
+	draw_string(font_bold, Vector2(12, 26), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["accent"])
 	var vk: float = clampf(battle.village_hp / PD.VILLAGE_HP, 0.0, 1.0)
-	text(Vector2(10, 40), "마을", C["dim"])
-	draw_rect(Rect2(44, 31, 200, 10), Color("3a2430"))
-	draw_rect(Rect2(44, 31, 200 * vk, 10), C["good"] if vk > 0.5 else C["accent"] if vk > 0.25 else C["danger"])
-	text(Vector2(250, 40), "%d%%" % roundi(vk * 100.0))
-	text(Vector2(300, 40), "처치 %d" % battle.stats["kills"], C["text"])
+	var bar := Rect2(220, 16, 200, 12)
+	draw_rect(bar.grow(2), Color(0.05, 0.03, 0.05, 0.9))
+	draw_rect(bar, Color("3a2430"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * vk, bar.size.y)), C["good"] if vk > 0.5 else C["accent"] if vk > 0.25 else C["danger"])
+	draw_string(font_bold, Vector2(bar.position.x, bar.position.y + 10), "마을", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.85))
+	draw_string(font_bold, Vector2(bar.end.x - 34, bar.position.y + 10), "%d%%" % roundi(vk * 100.0), HORIZONTAL_ALIGNMENT_RIGHT, 30, 11, Color(1, 1, 1, 0.85))
 	var left: int = battle.spawn_queue.size()
-	text(Vector2(372, 40), "남은 적 %d" % (left + battle._count("enemy")), C["dim"])
+	draw_string(font_bold, Vector2(432, 26), "적 %d" % (left + battle._count("enemy")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["text"])
 	_draw_synergy_cooldowns()
 	# 대장 체력: 화면 아래 큰 바 (이름 + 깎이는 꼬리)
 	for u in battle.units:
@@ -2939,8 +3185,8 @@ func draw_battle_hud(title: String) -> void:
 			text(Vector2(170, 368), u.name, C["danger"].lightened(0.3))
 			text(Vector2(170, 368), "%d / %d" % [ceili(u.hp), roundi(u.max_hp)], C["text"], 12, 300.0, HORIZONTAL_ALIGNMENT_RIGHT)
 			break
-	if not battle_paused_ui():
-		text(Vector2(0, 345), "아군은 알아서 싸웁니다 · Esc 일시정지", C["dim"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
+	if not battle_paused_ui() and bg_chapter == 1 and battle.frame < 240:
+		text(Vector2(0, 345), "아군은 알아서 싸웁니다 · Esc 일시정지", C["dim"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)   # 첫 4초만
 
 
 ## 합동 기술마다: 유약 색 원이 차오르고, 다 차면 발동. 남은 초를 함께 보여 준다

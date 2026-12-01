@@ -267,6 +267,14 @@ func _all() -> void:
 	k.promo_pick = true
 	await _snap("p05g_kiln_promo")
 	k.promo_pick = false
+	k.selected = -1
+	k.state = "prep"
+	if not run.in_army(sp3["id"]):
+		var out: Dictionary = run.army[0]
+		run.reserve.erase(sp3)
+		run.army[0] = sp3
+		run.reserve.append(out)
+	await _snap("p05g2_kiln_promo_badge")
 	# 배치 화면 (진영 시너지 · 정보창)
 	k._open_deploy()
 	k.tip_sid = run.army[1]["id"]
@@ -328,12 +336,13 @@ func _all() -> void:
 	await _frames(140)
 	await _snap("p07_kiln_night_end")
 	# 챕터 대장들
-	for c in [[1, "chief", "p07b_kiln_chief"], [2, "gumiho", "p07d_kiln_gumiho"], [5, "king", "p07e_kiln_king"]]:
+	for c in [[1, "chief", "p07b_kiln_chief"], [2, "gumiho", "p07d_kiln_gumiho"], [3, "imugi", "p07d3_kiln_imugi"], [4, "reaper", "p07d4_kiln_reaper"], [5, "king", "p07e_kiln_king"]]:
 		run.chapter = c[0]
 		run.night = 6
 		run.state = "prep"
 		k.fought = Vector2i(run.chapter, run.night)
 		k.battle = run.start_night()
+		k.bg_chapter = run.chapter
 		k.battle.village_hp = 99999.0
 		k.boss_seen.clear()
 		k.state = "battle"

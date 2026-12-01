@@ -1,0 +1,14 @@
+ M src/game/kiln_scene.gd
+ M src/game/proto_base.gd
+ M tests/screens_proto.gd
+?? assets/sprites/field/battlefield_ch2.png
+?? assets/sprites/field/battlefield_ch2.png.import
+?? assets/sprites/field/battlefield_ch3.png
+?? assets/sprites/field/battlefield_ch3.png.import
+?? assets/sprites/field/battlefield_ch4.png
+?? assets/sprites/field/battlefield_ch4.png.import
+?? assets/sprites/field/battlefield_ch5.png
+?? assets/sprites/field/battlefield_ch5.png.import
+?? scripts/make_chapter_bg.py
+?? tests/skill_frames.gd.uid
+?? "work/2026-12-01-\352\267\270\353\246\2743\354\242\205/"

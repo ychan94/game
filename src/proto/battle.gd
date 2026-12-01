@@ -151,7 +151,9 @@ func add_ally(role: String, element: String, tier: String, name: String, stat_mu
 	u.skill_pow = 1.0 + mods.get("skill", 0.0)
 	u.cdr = clampf(mods.get("cdr", 0.0), 0.0, 0.6)
 	for r in u.skills:
-		u.skill_t.append(roundi(D.SKILLS[r]["cd"] * D.SKILL_FIRST * (1.0 - u.cdr)))
+		# 같은 병사끼리 첫 스킬이 겹치지 않게 id 로 어긋나게 (난수를 쓰지 않아 같은 시드 = 같은 결과)
+		var spread: float = (float((u.id * 37 + u.skills.find(r) * 11) % 21) / 10.0 - 1.0) * D.SKILL_FIRST_SPREAD
+		u.skill_t.append(maxi(1, roundi(D.SKILLS[r]["cd"] * (D.SKILL_FIRST + spread) * (1.0 - u.cdr))))
 	units.append(u)
 	if home != Vector2.INF:
 		u.home = home
@@ -476,6 +478,8 @@ func _act(u: U) -> void:
 		else:
 			u.tgt = null
 			# 화면 오른쪽 끝에서는 달려 들어온다 (2026-12-01 첫 1분: 밤 시작 3초 안에 첫 맞붙음)
+			# (2026-12-01 "일정 거리를 오고 난 뒤부터 갑자기 슬로우") 화면 끝에서 달려오다 470 에서 갑자기 느려지던 것 없앰:
+			# 화면 밖(오른쪽 끝 너머)에서만 빨리 들어오고, 화면 안에서는 처음부터 제 걸음
 			u.pos.x -= maxf(spd, D.ENEMY_RUSH_SPEED) if u.pos.x > D.ENEMY_RUSH_X and spd > 0.0 else spd
 			if target != null and absf(target.pos.y - u.pos.y) > 4.0 and u.pos.distance_to(target.pos) < 120.0:
 				u.pos.y += signf(target.pos.y - u.pos.y) * spd * 0.6
@@ -619,7 +623,7 @@ func _attack(u: U, t: U) -> void:
 					if o.alive and o.team != u.team and o != t and o.pos.distance_to(t.pos) < 32.0:
 						_hurt(o, u.atk * D.FIRE_SPLASH, u, true)
 			"water":
-				t.slow_t = D.SLOW_FRAMES
+				t.slow_t = maxi(t.slow_t, D.SLOW_FRAMES)
 			"earth":
 				_push(t, D.KNOCKBACK)
 
@@ -791,7 +795,7 @@ func _move_waves_inner() -> void:
 					"stun":
 						u.stun_t = maxi(u.stun_t, D.COMBO_STUN)
 					"slow":
-						u.slow_t = maxi(u.slow_t, D.SLOW_FRAMES * 3)
+						u.slow_t = maxi(u.slow_t, D.SLOW_FRAMES * 2)
 		w["hit"] = hit
 	waves = waves.filter(func(w): return w["x"] < FIELD.size.x + 20.0)
 
@@ -848,7 +852,7 @@ func _element_burst(t: U, element: String, power: float, src) -> void:
 		"water":
 			_hurt(t, power * 0.6, src, true)
 			_push(t, 80.0)   # 대장은 밀리지 않는다 (밀기·느려짐이 걸음과 맞비겨 멈추지 않게)
-			t.slow_t = D.SLOW_FRAMES * 2
+			t.slow_t = maxi(t.slow_t, roundi(D.SLOW_FRAMES * 1.5))
 		"earth":
 			_hurt(t, power * 0.6, src, true)
 			t.stun_t = 90
@@ -862,7 +866,7 @@ func _combo_hit(t: U, element: String, dmg: float) -> void:
 			t.burn_t = D.BURN_FRAMES
 		"water":
 			_push(t, 80.0)
-			t.slow_t = D.SLOW_FRAMES * 2
+			t.slow_t = maxi(t.slow_t, roundi(D.SLOW_FRAMES * 1.5))
 		"earth":
 			t.stun_t = maxi(t.stun_t, 90)
 
@@ -906,7 +910,13 @@ func _nearest_enemies(p: Vector2, n: int, max_d := INF) -> Array:
 ## 스킬 한 번. lv: ★3 = 1, ★4 = 2, ★5 = 3. 위력 = 1 + 0.5 × lv (비급서는 따로 곱한다)
 func _skill(u: U, role: String) -> void:
 	_hit_tag = "skill"
+	var p0: Vector2 = u.pos
 	_skill_inner(u, role)
+	# 화면이 돌진(창병·기마) 궤적을 그리도록 쓰기 전 자리도 남긴다
+	for i in range(events.size() - 1, -1, -1):
+		if events[i]["kind"] == "skill" and events[i]["unit"] == u.id:
+			events[i]["from"] = p0
+			break
 	_apply_knockback(D.SKILL_KNOCKBACK)
 	_hit_tag = ""
 
@@ -977,7 +987,7 @@ func _skill_inner(u: U, role: String) -> void:
 		"healer":
 			for o in _allies():
 				if o.pos.distance_to(u.pos) <= u.range + 30.0:
-					var amt: float = minf(o.max_hp - o.hp, u.heal * 1.5 * (1.0 + 0.5 * lv) * u.skill_pow)
+					var amt: float = minf(o.max_hp - o.hp, u.heal * 1.7 * (1.0 + 0.5 * lv) * u.skill_pow)
 					o.hp += amt
 					helped.append(o)
 					if lv >= 3:
@@ -1004,11 +1014,11 @@ func _skill_inner(u: U, role: String) -> void:
 				hits.append(t4)
 		"general":
 			for o in _allies():
-				o.buff_t = 300
-				o.buff_val = 0.3 + 0.1 * lv
+				o.buff_t = 420
+				o.buff_val = 0.35 + 0.1 * lv
 				helped.append(o)
 				if lv >= 3:
-					o.haste_t = 300
+					o.haste_t = 420
 		"sniper":
 			var t5 = _nearest_enemies(u.pos, 1, u.range + 40.0)
 			if not t5.is_empty():
@@ -1032,7 +1042,7 @@ func _skill_inner(u: U, role: String) -> void:
 		"dragon":
 			for o in _enemies():
 				_hurt(o, atk * D.SKILLS["dragon"]["pct"] * pw, u, true)
-				o.slow_t = maxi(o.slow_t, 180)
+				o.slow_t = maxi(o.slow_t, D.SKILL_WATER_SLOW)
 				hits.append(o)
 		"baekho":
 			var best = null
@@ -1057,7 +1067,7 @@ func _skill_inner(u: U, role: String) -> void:
 				hits.append(t6)
 		"hyeonmu":
 			for o in _allies():
-				o.shield_hp += o.max_hp * (0.2 + 0.05 * lv) * u.skill_pow
+				o.shield_hp += o.max_hp * (0.3 + 0.07 * lv) * u.skill_pow
 				helped.append(o)
 	# 유약 효과 (청자 느리게 · 진사 화상 · 흑유 기절+보호막 / 돕는 스킬은 회복 · 공격력 · 보호막)
 	match u.element:

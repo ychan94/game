@@ -89,7 +89,7 @@ func day() -> int:
 
 
 func cap() -> int:
-	return mini(D.ARMY_CAP_MAX, D.ARMY_CAP_START + (day() - 1) * D.ARMY_CAP_PER_NIGHT) + int(meta.get("cap", 0.0))
+	return mini(D.ARMY_CAP_MAX, D.ARMY_CAP_START + int(meta.get("cap", 0.0)))
 
 
 func chapter_info() -> Dictionary:

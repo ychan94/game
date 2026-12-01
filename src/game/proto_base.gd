@@ -576,6 +576,17 @@ func float_text(pos: Vector2, text: String, color: Color, size := 12) -> void:
 	floats.append({"pos": pos, "text": text, "color": color, "size": size, "t": 40, "life": 40})
 
 
+## 테두리 있는 가운데 글씨 (전투 위에 올라가는 글씨는 모두 이것으로 — 바탕에 묻히지 않게)
+func outlined(pos: Vector2, s: String, col: Color, size := 14, width := 640.0, head := true) -> void:
+	var f: Font = font_head if head and size >= 20 else font_bold
+	var w: float = f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var p := Vector2(pos.x + (width - w) / 2.0, pos.y).round()
+	var oc := Color(0.04, 0.03, 0.05, col.a)
+	for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(1, 2)]:
+		draw_string(f, p + o * (2.0 if size >= 20 else 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, oc)
+	draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+
 func show_banner(text: String, sub: String, color: Color, life := 90) -> void:
 	banner = {"text": text, "sub": sub, "color": color, "t": life, "life": life}
 
@@ -598,9 +609,11 @@ var _mus_a: AudioStreamPlayer
 var _mus_b: AudioStreamPlayer
 var _mus_name := ""
 var _mus_fade := 1.0          # 0→1: 새 곡이 커지고 옛 곡이 줄어든다
-const SFX_GAP := {"hit": 3, "hurt": 5, "arrow": 3, "die": 3, "click": 3, "heal": 8, "summon": 10, "skill": 4, "crackle": 20}
+const SFX_GAP := {"skill_hit_fire": 8, "skill_hit_water": 8, "skill_hit_earth": 8, "skill_hit_star5": 20, "hit": 3, "hurt": 5, "arrow": 3, "die": 3, "click": 3, "heal": 8, "summon": 10, "skill": 4, "crackle": 20}
 const SFX_VOL := {"hit": 0.35, "hurt": 0.25, "arrow": 0.3, "die": 0.45, "heal": 0.4, "click": 0.6, "summon": 0.5, "skill": 0.55,
-	"skill_fire": 0.55, "skill_water": 0.55, "skill_earth": 0.6, "die_big": 0.8}
+	"skill_fire": 0.55, "skill_water": 0.55, "skill_earth": 0.6, "die_big": 0.8,
+	"skill_el_fire": 0.45, "skill_el_water": 0.45, "skill_el_earth": 0.45, "skill_hit_fire": 0.5, "skill_hit_water": 0.5, "skill_hit_earth": 0.5,
+	"skill_spear": 0.6, "skill_archer": 0.6, "skill_shield": 0.6, "skill_axe": 0.6, "skill_cavalry": 0.6, "skill_slinger": 0.6, "skill_healer": 0.6, "skill_cannon": 0.6, "skill_twin": 0.6, "skill_general": 0.6, "skill_sniper": 0.6, "skill_haetae": 0.6, "skill_cheoyong": 0.6, "skill_dragon": 0.6, "skill_baekho": 0.6, "skill_jujak": 0.6, "skill_hyeonmu": 0.6}
 
 
 func _audio(path: String) -> AudioStream:
@@ -832,7 +845,7 @@ func step_battle() -> void:
 	for u in battle.units:
 		if u.team == "enemy" and u.name == "돌격 덩치" and not boss_seen.has(u.id):
 			boss_seen[u.id] = true
-			show_banner("돌격 덩치가 마을로 달려온다!", "병사를 무시하고 돌진 — 가마 불씨(전장 누르기 · F)로 막아라", C["danger"], 120)
+			show_banner("돌격 덩치!", "가마 불씨(F)로 막으세요", C["danger"], 100)
 			shake = maxf(shake, 5.0)
 			sfx("boss_warn", 0.8)
 	for u in battle.units:
@@ -840,7 +853,7 @@ func step_battle() -> void:
 			boss_seen[u.id] = true
 			var sk_names: Array = u.bskills.map(func(z): return PD.BOSS_SKILLS[z]["name"]) if "bskills" in u else []
 			sfx("boss_appear")
-			show_banner("%s 출현!" % u.name, ("보스 스킬: " + " · ".join(sk_names) + " — 붉은 원을 피하라") if not sk_names.is_empty() else "챕터 대장 — 쓰러뜨리면 다음 챕터로", C["danger"], 120)
+			show_banner("%s 출현!" % u.name, "붉은 원을 피하세요" if not sk_names.is_empty() else "", C["danger"], 100)
 			shake = maxf(shake, 8.0)
 	# 합동 기술 파도: 벽 그림(fx/fire_wall·water_wave·earth_crack)이 있으면 세로로 이어 재생, 없으면 입자
 	for w in battle.waves:
@@ -918,7 +931,17 @@ func step_battle() -> void:
 				light(e["pos"], 26.0, Color(0.7, 0.5, 1.0, 0.6), 10)
 			"skill":
 				_skill_fx(e)
-				sfx({"fire": "skill_fire", "water": "skill_water", "earth": "skill_earth"}.get(e.get("element", ""), "skill"))
+				# 병사마다 제 스킬 소리 + 유약 덧소리 (예전에는 17가지 스킬이 유약 소리 3가지를 같이 썼다)
+				var sk_role: String = e.get("role", "")
+				var el_s: String = e.get("element", "")
+				if _audio("res://assets/audio/sfx/skill_%s.ogg" % sk_role) != null:
+					sfx("skill_" + sk_role, 1.0, 0.04)
+					if el_s != "":
+						sfx("skill_el_" + el_s, 1.0, 0.04)
+				else:
+					sfx({"fire": "skill_fire", "water": "skill_water", "earth": "skill_earth"}.get(el_s, "skill"))
+				if e.get("star", 1) >= 4:
+					sfx("skill_hit_star5", 0.6, 0.0)   # 별 4 이상: 쓸 때 한 번만 (예전에는 맞는 적마다 2.5초 종소리)
 			"reinforce":
 				sfx("reinforce")
 			"tactic":
@@ -977,7 +1000,8 @@ func step_battle() -> void:
 					var ic: Color = C.get(e["element"], C["text"]).lightened(0.6) if e["element"] != "" else Color.WHITE
 					impacts.append({"pos": e["pos"] - d * 4.0, "t": 6, "life": 6, "size": 16.0 if amt >= 20.0 else 10.0, "color": ic, "rot": randf() * 0.8})
 					var big := amt >= 20.0
-					damage_number(e["unit"], e["pos"], amt, col.lightened(0.45) if e["element"] != "" else C["text"])
+					if tagk != "" or amt >= DMG_BIG * 0.6:   # 평타 작은 숫자는 빼서 화면을 덜 어지럽게 (스킬·합동·큰 피해만)
+						damage_number(e["unit"], e["pos"], amt, col.lightened(0.45) if e["element"] != "" else C["text"])
 					if big:
 						hitstop = maxi(hitstop, 2)
 						shake = maxf(shake, 2.0)
@@ -1043,7 +1067,7 @@ func step_battle() -> void:
 						light(u.pos, 26.0, Color(col.r, col.g, col.b, 0.8), 18)
 						_element_hit_fx(u.pos, e["element"], Vector2.LEFT, true)
 			"rout":
-				show_banner("병사가 모두 쓰러졌다", "도깨비가 마을을 약탈하고 물러간다 · 마을 -%d" % roundi(e["amount"]), C["danger"], 120)
+				show_banner("병사가 모두 쓰러졌다", "마을 -%d" % roundi(e["amount"]), C["danger"], 100)
 				shake = maxf(shake, 8.0)
 				do_flash(C["danger"], 12)
 			"village_hit":
@@ -1391,10 +1415,14 @@ func draw_fx() -> void:
 		var k: float = float(banner["t"]) / banner["life"]
 		var bc: Color = banner["color"].lightened(0.3)
 		bc.a = minf(1.0, k * 3.0)
-		var by: float = 150.0 if battle == null else 66.0
-		draw_rect(Rect2(0, by, 640, 56), Color(0, 0, 0, 0.45 * minf(1.0, k * 3.0)))
-		text(Vector2(0, by + 34), banner["text"], bc, 36, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
-		text(Vector2(0, by + 52), banner["sub"], Color(1, 1, 1, bc.a), 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
+		# (2026-12-01 "폰트들이 어색해") 글씨에 먹빛 테두리 · 큰 글씨는 제목 글꼴 하나 · 설명은 한 줄 굵게
+		var by: float = 150.0 if battle == null else 70.0
+		var a_in: float = minf(1.0, k * 3.0)
+		var slide: float = (1.0 - minf(1.0, (1.0 - k) * 8.0)) * 30.0
+		draw_rect(Rect2(0, by, 640, 50 if banner["sub"] != "" else 40), Color(0, 0, 0, 0.5 * a_in))
+		outlined(Vector2(slide, by + 30), banner["text"], bc, 28, 640.0)
+		if banner["sub"] != "":
+			outlined(Vector2(-slide, by + 45), banner["sub"], Color(0.95, 0.92, 0.85, a_in), 13, 640.0, false)
 
 
 # ---------------- 그림 (Codex 작업물) ----------------
@@ -2118,7 +2146,8 @@ func _skill_fx(e: Dictionary) -> void:
 	var star: int = clampi(e.get("star", 1), 1, 5)
 	var scol: Color = [Color(0.92, 0.92, 0.9), Color(0.7, 0.9, 1.0), Color(0.6, 0.8, 1.0), Color(0.85, 0.6, 1.0), Color(1.0, 0.85, 0.35)][star - 1]
 	var name_txt: String = e["name"] + ("  " + "★".repeat(star) if star >= 2 else "")
-	floats.append({"pos": p + FIELD_OFFSET + Vector2(-34, -62 - star * 2), "text": name_txt, "color": scol, "size": 12 if star < 3 else 16, "t": 60, "life": 60})
+	if star >= 4:   # 스킬 이름 글씨는 별 4 이상만 (모든 스킬마다 떠서 어지러웠다)
+		floats.append({"pos": p + FIELD_OFFSET + Vector2(-34, -62 - star * 2), "text": name_txt, "color": scol, "size": 14, "t": 45, "life": 45})
 	light(p, 34.0 + star * 6.0, Color(col.r, col.g, col.b, 0.7), 14 + star * 2)
 	var sk: float = 1.0 + 0.18 * (star - 1)
 	var el: String = e["element"]
@@ -2184,7 +2213,7 @@ func _skill_fx(e: Dictionary) -> void:
 				for tp in targets:
 					burst(tp + FIELD_OFFSET + Vector2(0, -20), C["accent"], 4, 1.2, 2.0)
 		"general":
-			show_banner("진군의 북!", "모든 병사 공격력 ↑", Color(1.0, 0.6, 0.3), 50)
+			pass   # 진군의 북: 화면 가운데 큰 글씨는 너무 잦아서 뺐다 (이름은 스킬 이펙트로 충분)
 			shake = maxf(shake, 4.0)
 		"hyeonmu", "shield", "healer":
 			pass
@@ -2234,8 +2263,6 @@ func hit_impact(e: Dictionary, d: Vector2) -> void:
 	# 소리: 공격 종류마다, 스킬은 유약마다 (별 4 이상은 더 웅장하게)
 	if tag == "skill":
 		sfx("skill_hit_" + (el if el != "" else "fire"), 0.9)
-		if star >= 4:
-			sfx("skill_hit_star5", 0.7)
 	elif tag == "combo":
 		sfx("hit_" + kind, 0.9, 0.1)
 	else:
@@ -3132,15 +3159,17 @@ func _draw_arrows() -> void:
 
 
 func draw_battle_hud(title: String) -> void:
-	text(Vector2(10, 18), title, C["accent"])
+	# (2026-12-01 "정보를 다 알려주려고 ... 복잡하고 눈에 들어오지 않아") 위 띠는 세 가지만: 어디 · 마을 · 남은 적
+	draw_string(font_bold, Vector2(12, 26), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["accent"])
 	var vk: float = clampf(battle.village_hp / PD.VILLAGE_HP, 0.0, 1.0)
-	text(Vector2(10, 40), "마을", C["dim"])
-	draw_rect(Rect2(44, 31, 200, 10), Color("3a2430"))
-	draw_rect(Rect2(44, 31, 200 * vk, 10), C["good"] if vk > 0.5 else C["accent"] if vk > 0.25 else C["danger"])
-	text(Vector2(250, 40), "%d%%" % roundi(vk * 100.0))
-	text(Vector2(300, 40), "처치 %d" % battle.stats["kills"], C["text"])
+	var bar := Rect2(220, 16, 200, 12)
+	draw_rect(bar.grow(2), Color(0.05, 0.03, 0.05, 0.9))
+	draw_rect(bar, Color("3a2430"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * vk, bar.size.y)), C["good"] if vk > 0.5 else C["accent"] if vk > 0.25 else C["danger"])
+	draw_string(font_bold, Vector2(bar.position.x, bar.position.y + 10), "마을", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.85))
+	draw_string(font_bold, Vector2(bar.end.x - 34, bar.position.y + 10), "%d%%" % roundi(vk * 100.0), HORIZONTAL_ALIGNMENT_RIGHT, 30, 11, Color(1, 1, 1, 0.85))
 	var left: int = battle.spawn_queue.size()
-	text(Vector2(372, 40), "남은 적 %d" % (left + battle._count("enemy")), C["dim"])
+	draw_string(font_bold, Vector2(432, 26), "적 %d" % (left + battle._count("enemy")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["text"])
 	_draw_synergy_cooldowns()
 	# 대장 체력: 화면 아래 큰 바 (이름 + 깎이는 꼬리)
 	for u in battle.units:
@@ -3156,8 +3185,8 @@ func draw_battle_hud(title: String) -> void:
 			text(Vector2(170, 368), u.name, C["danger"].lightened(0.3))
 			text(Vector2(170, 368), "%d / %d" % [ceili(u.hp), roundi(u.max_hp)], C["text"], 12, 300.0, HORIZONTAL_ALIGNMENT_RIGHT)
 			break
-	if not battle_paused_ui():
-		text(Vector2(0, 345), "아군은 알아서 싸웁니다 · Esc 일시정지", C["dim"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
+	if not battle_paused_ui() and bg_chapter == 1 and battle.frame < 240:
+		text(Vector2(0, 345), "아군은 알아서 싸웁니다 · Esc 일시정지", C["dim"], 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)   # 첫 4초만
 
 
 ## 합동 기술마다: 유약 색 원이 차오르고, 다 차면 발동. 남은 초를 함께 보여 준다

@@ -478,6 +478,8 @@ func _act(u: U) -> void:
 		else:
 			u.tgt = null
 			# 화면 오른쪽 끝에서는 달려 들어온다 (2026-12-01 첫 1분: 밤 시작 3초 안에 첫 맞붙음)
+			# (2026-12-01 "일정 거리를 오고 난 뒤부터 갑자기 슬로우") 화면 끝에서 달려오다 470 에서 갑자기 느려지던 것 없앰:
+			# 화면 밖(오른쪽 끝 너머)에서만 빨리 들어오고, 화면 안에서는 처음부터 제 걸음
 			u.pos.x -= maxf(spd, D.ENEMY_RUSH_SPEED) if u.pos.x > D.ENEMY_RUSH_X and spd > 0.0 else spd
 			if target != null and absf(target.pos.y - u.pos.y) > 4.0 and u.pos.distance_to(target.pos) < 120.0:
 				u.pos.y += signf(target.pos.y - u.pos.y) * spd * 0.6
@@ -621,7 +623,7 @@ func _attack(u: U, t: U) -> void:
 					if o.alive and o.team != u.team and o != t and o.pos.distance_to(t.pos) < 32.0:
 						_hurt(o, u.atk * D.FIRE_SPLASH, u, true)
 			"water":
-				t.slow_t = D.SLOW_FRAMES
+				t.slow_t = maxi(t.slow_t, D.SLOW_FRAMES)
 			"earth":
 				_push(t, D.KNOCKBACK)
 
@@ -793,7 +795,7 @@ func _move_waves_inner() -> void:
 					"stun":
 						u.stun_t = maxi(u.stun_t, D.COMBO_STUN)
 					"slow":
-						u.slow_t = maxi(u.slow_t, D.SLOW_FRAMES * 3)
+						u.slow_t = maxi(u.slow_t, D.SLOW_FRAMES * 2)
 		w["hit"] = hit
 	waves = waves.filter(func(w): return w["x"] < FIELD.size.x + 20.0)
 
@@ -850,7 +852,7 @@ func _element_burst(t: U, element: String, power: float, src) -> void:
 		"water":
 			_hurt(t, power * 0.6, src, true)
 			_push(t, 80.0)   # 대장은 밀리지 않는다 (밀기·느려짐이 걸음과 맞비겨 멈추지 않게)
-			t.slow_t = D.SLOW_FRAMES * 2
+			t.slow_t = maxi(t.slow_t, roundi(D.SLOW_FRAMES * 1.5))
 		"earth":
 			_hurt(t, power * 0.6, src, true)
 			t.stun_t = 90
@@ -864,7 +866,7 @@ func _combo_hit(t: U, element: String, dmg: float) -> void:
 			t.burn_t = D.BURN_FRAMES
 		"water":
 			_push(t, 80.0)
-			t.slow_t = D.SLOW_FRAMES * 2
+			t.slow_t = maxi(t.slow_t, roundi(D.SLOW_FRAMES * 1.5))
 		"earth":
 			t.stun_t = maxi(t.stun_t, 90)
 
@@ -1040,7 +1042,7 @@ func _skill_inner(u: U, role: String) -> void:
 		"dragon":
 			for o in _enemies():
 				_hurt(o, atk * D.SKILLS["dragon"]["pct"] * pw, u, true)
-				o.slow_t = maxi(o.slow_t, 180)
+				o.slow_t = maxi(o.slow_t, D.SKILL_WATER_SLOW)
 				hits.append(o)
 		"baekho":
 			var best = null

@@ -1230,7 +1230,8 @@ func _start_battle() -> void:
 	var ci: Dictionary = run.chapter_info()
 	if run.night == 1:
 		var nw: String = ci["new"]
-		show_banner("챕터 %d · %s" % [run.chapter, ci["name"]], ("새 적: %s · " % PD.ENEMIES[nw]["name"] if nw != "" else "") + "다섯째 밤에 %s" % PD.ENEMIES[ci["boss"]]["name"] + (" · " + PD.chapter_affinity_text(run.chapter).get_slice(" → ", 0) if run.chapter >= 2 and PD.chapter_affinity_text(run.chapter) != "" else ""), C["accent"], 130)
+		var aff_s: String = PD.chapter_affinity_text(run.chapter)
+		show_banner("챕터 %d · %s" % [run.chapter, ci["name"]], (aff_s.get_slice(" → ", 1) if run.chapter >= 2 and aff_s != "" else ""), C["accent"], 110)
 
 
 ## 전투 중 끌기: 병사에서 손가락까지 점선 + 도착 표시, 이동 중인 병사의 목적지
@@ -1687,7 +1688,7 @@ func _draw() -> void:
 			_draw_deploy()
 		"battle", "night_end", "battle_end":
 			draw_battle()
-			draw_battle_hud("챕터 %d %s — 밤 %d / %d" % [fought.x, PD.CHAPTERS[fought.x - 1]["name"], fought.y, PD.KILN_NIGHTS])
+			draw_battle_hud("%d-%d %s" % [fought.x, fought.y, PD.CHAPTERS[fought.x - 1]["name"]])
 			if state == "night_end":
 				_draw_night_end()
 			elif tip_sid >= 0:
@@ -2735,29 +2736,31 @@ func _draw_night_end() -> void:
 		title = "마을이 무너졌다"
 		sub = "챕터 %d · 밤 %d" % [fought.x, fought.y]
 	elif run.chapter_cleared:
-		title = "챕터 %d 최종 보스 클리어" % fought.x
-		sub = "다음: 챕터 %d · %s" % [run.chapter, run.chapter_info()["name"]]
+		title = "챕터 %d 클리어!" % fought.x
+		sub = "다음은 %s" % run.chapter_info()["name"]
 	elif battle != null and battle.result == "hold":
 		title = "밤 %d — 간신히 버텼다" % fought.y
-		sub = "병사가 모두 쓰러져 마을이 약탈당했다 · 다음 밤에 다시"
+		sub = "마을이 약탈당했다"
 	else:
 		title = "밤 %d 클리어" % fought.y
-		sub = "챕터 %d · %s" % [fought.x, PD.CHAPTERS[fought.x - 1]["name"]]
+		sub = ""
+	# (2026-12-01 "너무 정보를 다 알려주려고 ... 복잡") 기록·불씨는 짧게 한 마디만
 	if run.chapter_cleared and run.state == "prep":
-		sub = "시간 %s%s · %s" % [_fmt_time(run.last_chapter_time), (" · %d위!" % last_rank) if last_rank > 0 else "", sub]
+		sub = "%s · %s%s" % [sub, _fmt_time(run.last_chapter_time), (" · %d위" % last_rank) if last_rank > 0 else ""]
 	if last_embers > 0:
-		sub += "  ·  ★3 불씨 +%d" % last_embers
-	var tw: float = font_bold.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 40.0
+		sub = (sub + " · " if sub != "" else "") + "불씨 +%d" % last_embers
+	var tw: float = font_head.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 40.0
 	var pk: float = clampf((end_t - 18) / 8.0, 0.0, 1.0)
 	var plate := Rect2(320 - tw * pk / 2.0, py - 16, tw * pk, 34)
 	if pk > 0.0:
 		rrect(Rect2(plate.position + Vector2(0, 3), plate.size), (tone.darkened(0.4)))
 		rrect(plate, tone)
 	if pk >= 1.0:
-		draw_string(font_bold, Vector2(320 - (tw - 40.0) / 2.0, py + 9).round(), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UI["lacquer"])
+		var tw2: float = font_head.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_string(font_head, Vector2(320 - tw2 / 2.0, py + 10).round(), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UI["lacquer"])
 	if end_t > 24 and sub != "":
 		var sw: String = fit(sub, 320.0)
-		text(Vector2(320 - font.get_string_size(sw, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0, py + 40), sw, UI["muted"])
+		draw_string(font_bold, Vector2(320 - font_bold.get_string_size(sw, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, py + 42).round(), sw, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI["muted"])
 	# 별: 마을이 얼마나 멀쩡한지 (3 = 거의 그대로)
 	if not lost:
 		var vk: float = clampf(battle.village_hp / PD.VILLAGE_HP, 0.0, 1.0)
@@ -2776,7 +2779,7 @@ func _draw_night_end() -> void:
 	if not lost and not run.last_loot.is_empty() and end_t > 42:
 		var vk2: int = roundi(clampf(battle.village_hp / PD.VILLAGE_HP, 0.0, 1.0) * 100.0)
 		var rule: String = ["진주만", "흙 · 진주", "흙 · 진주", "뽑기권 · 흙 · 진주"][clampi(run.last_loot.get("stars", 3), 0, 3)]
-		text(Vector2(0, py + 94), "전리품 — 마을 %d%% · %s" % [vk2, rule], tone, 12, 640.0, HORIZONTAL_ALIGNMENT_CENTER)
+		var _unused := [vk2, rule]   # 전리품 설명 줄은 뺐다 (그림 칸이 보여 준다)
 		var items: Array = []
 		if run.last_loot["tickets"] > 0:
 			items.append(["ticket", "뽑기권", run.last_loot["tickets"]])

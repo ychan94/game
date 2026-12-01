@@ -148,7 +148,7 @@ const SKILL_NAMES := {
 }
 ## 유약 효과: 공격 스킬은 맞은 적에게, 돕는 스킬은 받은 아군에게
 const SKILL_FIRE_POW := 1.25      # 진사: 피해 +25% + 화상
-const SKILL_WATER_SLOW := 180     # 청자: 맞은 적 3초 느리게 (40%)
+const SKILL_WATER_SLOW := 120     # 청자 스킬: 맞은 적 2초 느리게 (2026-12-01 "슬로우 걸리는 시간을 조금만 줄여줘", 예전 3초)
 const SKILL_EARTH_STUN := 30      # 흑유: 맞은 적 0.5초 기절
 const SKILL_EARTH_SHIELD := 0.15  # 흑유: 쓴 병사 최대 체력 15% 보호막
 const SKILL_SUP_HEAL := 0.10      # 청자 돕는 스킬: 받은 아군 최대 체력 10% 회복
@@ -182,13 +182,13 @@ static func skill_info(role: String, element: String, lv: int) -> Dictionary:
 		"sniper": d = "한 줄을 꿰뚫어 맞은 적 모두 공격력의 %s" % pc.call(sk["pct"])
 		"haetae": d = "앞쪽 반경 %d 적 모두 공격력의 %s + 화상" % [90 + 30 * lv, pc.call(sk["pct"])]
 		"cheoyong": d = "반경 %d 적 모두 공격력의 %s + %.1f초 기절" % [120 + 25 * lv, pc.call(sk["pct"]), (60 + 20 * lv) / 60.0]
-		"dragon": d = "모든 적에게 공격력의 %s + 3초 느리게" % pc.call(sk["pct"])
+		"dragon": d = "모든 적에게 공격력의 %s + 2초 느리게" % pc.call(sk["pct"])
 		"baekho": d = "가장 강한 적에게 덮쳐 공격력의 %s, 주변 기절" % pc.call(sk["pct"])
 		"jujak": d = "깃털 %d개, 하나에 공격력의 %s + 화상" % [8 + 2 * lv, pc.call(sk["pct"])]
 		"hyeonmu": d = "모든 아군에게 최대 체력의 %d%% 보호막" % (30 + 7 * lv)
 	var e := ""
 	if sk["kind"] == "hit":
-		e = {"water": "청자: 맞은 적 3초간 40% 느리게", "fire": "진사: 피해 +25% · 3초 화상", "earth": "흑유: 맞은 적 0.5초 기절 · 나에게 보호막 15%"}.get(element, "")
+		e = {"water": "청자: 맞은 적 2초간 35% 느리게", "fire": "진사: 피해 +25% · 3초 화상", "earth": "흑유: 맞은 적 0.5초 기절 · 나에게 보호막 15%"}.get(element, "")
 	else:
 		e = {"water": "청자: 받은 아군 체력 10% 회복", "fire": "진사: 받은 아군 4초간 공격력 +15%", "earth": "흑유: 받은 아군 보호막 10%"}.get(element, "")
 	var ups := []
@@ -315,8 +315,8 @@ const CREATURE_NAME := {
 const BURN_FRAMES := 120
 const BURN_DPS := 3.0
 const FIRE_SPLASH := 0.3         # 주변 적에게 피해의 30%
-const SLOW_FRAMES := 90
-const SLOW_MUL := 0.5
+const SLOW_FRAMES := 45          # 청자 평타 느려짐 0.75초 (예전 1.5초)
+const SLOW_MUL := 0.65           # 느려지면 걸음 65% (예전 50%)
 const KNOCKBACK := 14.0
 const SPECIAL_EVERY := 360       # 요변·전설은 6초마다 혼자 특수기
 const SYNERGY_COUNT := 3         # (예전) 같은 속성 3이면 합동 기술 — 2026-11-28 부터 병사 조합 합동 기술(COMBOS)로 바뀜
@@ -339,7 +339,7 @@ const EMBER_NEED_FIRST := 10       # 첫 판 첫 밤은 10마리
 const EMBER_BASE := 70.0           # 불씨 피해 (챕터·밤 도깨비 체력 배율을 곱한다)
 const EMBER_RADIUS := 52.0         # 불씨가 터지는 반경
 const EMBER_FALL := 18             # 하늘에서 떨어지는 데 걸리는 프레임
-const ENEMY_RUSH_X := 470.0        # 이 x 보다 오른쪽(화면 끝)에서는 도깨비가 달려 들어온다
+const ENEMY_RUSH_X := 636.0        # 이 x 보다 오른쪽(화면 밖)에서만 빨리 들어온다 (예전 470 — 화면 안에서 갑자기 느려져 보였다)
 const ENEMY_RUSH_SPEED := 3.0      # 그때 속도 (프레임당 px)
 const FIRST_NIGHT_CHARGER_AT := 520   # 첫 밤 돌격 덩치가 나오는 프레임 (밤 시작 약 9초)
 const FIRST_NIGHT_CHARGER_HP := 6.5   # 덩치 체력 ×6.5 (병사는 쫓지 않아 대개 마을에 닿는다 — 불씨 한 번이면 거의 쓰러진다)

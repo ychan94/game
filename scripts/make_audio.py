@@ -549,6 +549,101 @@ def sfx_round2():
     return s
 
 
+def metal(f, dur, amp=1.0):
+    """쇠붙이 울림 (창끝·칼날): 어긋난 배음이 빨리 사라진다"""
+    return chime(f, dur, amp, [(1.0, 1.0, dur * 0.35), (2.76, 0.5, dur * 0.2), (5.4, 0.3, dur * 0.1)])
+
+
+def swish(dur, f0, f1, amp=1.0):
+    """칼·창이 바람을 가르는 소리: 짧고, 가운데가 가장 크다"""
+    x = whoosh(dur, f0, f1, 1.0, 0.35)
+    env = np.sin(np.pi * np.clip(tt(dur) / dur, 0, 1)) ** 1.5
+    return x * env * amp
+
+
+def twang(f, dur=0.35, amp=1.0):
+    """활시위 튕김: 낮은 줄이 살짝 내려가며 떨린다"""
+    return pluck(f, dur, amp, 0.6, -0.04)
+
+
+def growl(dur, lo=60, hi=500, amp=1.0, shape=0.25):
+    """짐승 울음: 낮은 소음에 떨림"""
+    x = fft_filter(noise(dur), lo, hi)
+    trem = 0.7 + 0.3 * np.sin(2 * np.pi * 23 * tt(dur))
+    env = np.minimum(1.0, tt(dur) / 0.03) * np.exp(-tt(dur) / (dur * shape + 1e-3))
+    return x * trem * env * amp
+
+
+def norm_front(x, target_db=-10.0, peak=0.89):
+    """가장 큰 0.15초의 소리 크기를 맞추고(스킬마다 9dB 까지 달랐다), 튀는 끝은 부드럽게 눌러 전체가 작아지지 않게"""
+    w = int(0.15 * SR)
+    e = np.convolve(x ** 2, np.ones(w) / w, "same")
+    r = np.sqrt(np.max(e)) + 1e-9
+    y = x * (10 ** (target_db / 20.0) / r)
+    return np.tanh(y / peak) * peak
+
+
+def blast(dur, f0, f1, amp=1.0, att=0.02):
+    """불·물 뿜기: 빠르게 커졌다가 서서히 (whoosh 는 가운데가 가장 커서 늦게 들렸다)"""
+    x = whoosh(dur, f0, f1, 1.0, 0.6)
+    env = np.minimum(1.0, tt(dur) / att) * np.exp(-tt(dur) / (dur * 0.35))
+    return x / (np.max(np.abs(x)) + 1e-9) * env * amp
+
+
+def sfx_round3():
+    """2026-12-01 "스킬 효과음이 전부 어색해": 스킬 17가지가 유약 3가지 소리를 같이 쓰던 것 →
+    병사마다 제 소리 · 유약은 짧은 덧소리 · 맞는 소리는 짧고 마른 소리 · 합동 기술은 터지는 순간(0초)에 가장 크게"""
+    D4 = 293.66
+    room = lambda x: reverb(x, 0.35, 0.12)          # 짧은 방 울림 (예전 0.9~1.0초 꼬리 → 뭉개졌다)
+    s = {}
+    # ---- 병사마다 스킬 소리 (쓰는 순간 30ms 안에 가장 크다) ----
+    s["skill_spear"] = room(seq([(0, swish(0.16, 1200, 5000, 1.0)), (0.07, metal(1900, 0.35, 0.7)), (0.07, drum(180, 90, 0.18, 0.04, 0.5, 300, 3000, 0.7))]))
+    s["skill_cavalry"] = room(seq([(0, swish(0.14, 800, 4000, 1.0)), (0.07, metal(1500, 0.35, 0.6)), (0.07, drum(150, 80, 0.2, 0.05, 0.5, 100, 2000, 0.8))] + [(0.12 + i * 0.07, drum(140, 90, 0.1, 0.03, 0.4, 100, 1500, 0.45)) for i in range(3)]))
+    s["skill_axe"] = room(seq([(0, swish(0.12, 400, 2500, 1.0)), (0.08, drum(110, 50, 0.3, 0.08, 0.7, 80, 1500, 1.0)), (0.14, swish(0.16, 500, 3000, 0.7))]))
+    s["skill_twin"] = room(seq([(i * 0.075, mix(swish(0.1, 2000, 7000, 0.9), metal(2600 + i * 180, 0.18, 0.4))) for i in range(4)]))
+    s["skill_archer"] = room(seq([(i * 0.06, mix(twang(196 + i * 12, 0.25, 0.8), blast(0.12, 5500, 2500, 0.5, 0.005))) for i in range(4)]))
+    s["skill_sniper"] = room(seq([(0, twang(130.8, 0.4, 1.0)), (0.01, blast(0.16, 7000, 1500, 0.8, 0.005)), (0.14, drum(420, 220, 0.12, 0.02, 0.6, 800, 5000, 0.9))]))
+    s["skill_slinger"] = room(seq([(i * 0.045, fft_filter(noise(0.05), 600, 2500) * np.sin(np.pi * tt(0.05) / 0.05) * 0.5) for i in range(2)] + [(0.08, blast(0.12, 2000, 600, 0.7, 0.005)), (0.16, mix(drum(150, 70, 0.25, 0.06, 0.8, 100, 2500, 1.0), crackle(0.2, 90, 0.5)))]))
+    s["skill_cannon"] = room(seq([(0, fft_filter(noise(0.05), 2000, 8000) * 0.4)] + [(0.02 + i * 0.05, mix(blast(0.16, 3000, 600, 0.6, 0.005), drum(200, 90, 0.1, 0.03, 0.7, 200, 3000, 0.6))) for i in range(6)]))
+    s["skill_shield"] = room(seq([(0, drum(120, 70, 0.3, 0.07, 0.4, 80, 1200, 1.0)), (0, metal(700, 0.4, 0.5)), (0.03, fft_filter(noise(0.2), 100, 900) * np.exp(-tt(0.2) / 0.05) * 0.6)]))
+    s["skill_general"] = reverb(seq([(0, buk(1.0)), (0.16, buk(0.8)), (0.32, buk(1.0)), (0.32, flute(293.66, 0.5, 0.5, 0.12))]), 0.6, 0.15)
+    bell = lambda f: chime(f, 0.35, 0.5, [(1.0, 1.0, 0.12), (2.4, 0.6, 0.08), (4.1, 0.3, 0.05)])
+    s["skill_healer"] = room(seq([(i * 0.045, bell(1700 + (i % 3) * 230)) for i in range(8)] + [(0.1, chime(note(9, D4, PYEONG), 0.6, 0.4))]))
+    s["skill_hyeonmu"] = reverb(seq([(0, drum(70, 45, 0.6, 0.25, 0.3, 40, 500, 1.0)), (0, gong(98, 1.0, 0.5)), (0.05, growl(0.4, 200, 1500, 0.3, 0.3))]), 0.5, 0.15)
+    s["skill_haetae"] = room(seq([(0, growl(0.45, 70, 600, 1.0, 0.4)), (0.04, mix(blast(0.45, 300, 2500, 0.9), crackle(0.4, 100, 0.5)))]))
+    s["skill_baekho"] = room(seq([(0, growl(0.45, 90, 900, 1.0, 0.35)), (0.12, swish(0.12, 1500, 6000, 0.8)), (0.2, swish(0.12, 1500, 6000, 0.8)), (0.28, swish(0.12, 1500, 6000, 0.8))]))
+    cry = np.sin(2 * np.pi * np.cumsum(np.linspace(1800, 2600, int(0.25 * SR)) + 120 * np.sin(2 * np.pi * 18 * tt(0.25))) / SR) * np.exp(-tt(0.25) / 0.12) * 0.5
+    s["skill_jujak"] = room(seq([(0, cry), (0.06, mix(blast(0.4, 2500, 300, 0.9), crackle(0.4, 120, 0.6))), (0.12, drum(120, 60, 0.25, 0.08, 0.5, 100, 2000, 0.8))]))
+    s["skill_dragon"] = reverb(seq([(0, growl(0.55, 60, 500, 0.9, 0.5)), (0, blast(0.55, 200, 2500, 0.9)), (0.1, fft_filter(noise(0.4), 400, 5000) * np.exp(-tt(0.4) / 0.12) * 0.6)]), 0.5, 0.15)
+    s["skill_cheoyong"] = room(seq([(i * 0.11, swish(0.18, 500, 1800, 0.7)) for i in range(3)] + [(0, janggu("deong", 0.8)), (0.22, janggu("kung", 0.6)), (0.33, bell(1500))]))
+    # ---- 유약 덧소리 (짧고 작게, 스킬 소리에 겹친다) ----
+    s["skill_el_fire"] = mix(crackle(0.3, 110, 0.7), fft_filter(noise(0.3), 300, 3000) * np.exp(-tt(0.3) / 0.07) * 0.5)
+    s["skill_el_water"] = mix(fft_filter(noise(0.3), 600, 6000) * np.exp(-tt(0.3) / 0.06) * 0.6, chime(1568, 0.3, 0.3))
+    s["skill_el_earth"] = mix(drum(90, 50, 0.3, 0.08, 0.6, 60, 900, 0.8), crackle(0.25, 60, 0.4))
+    # ---- 스킬에 맞는 소리: 0.35초, 마른 소리 (예전 1.5~1.8초 울림이 여러 마리 겹쳐 뭉개졌다) ----
+    s["skill_hit_fire"] = room(mix(fft_filter(noise(0.3), 300, 4000) * np.exp(-tt(0.3) / 0.06), crackle(0.3, 120, 0.6), drum(140, 60, 0.25, 0.06, 0.4, 100, 2000, 0.8)))
+    s["skill_hit_water"] = room(mix(fft_filter(noise(0.3), 500, 6000) * np.exp(-tt(0.3) / 0.05), drum(220, 110, 0.18, 0.05, 0.2, 200, 2000, 0.6), chime(1318.5, 0.3, 0.25)))
+    s["skill_hit_earth"] = room(mix(drum(90, 45, 0.35, 0.1, 0.7, 60, 1500, 1.0), crackle(0.25, 80, 0.5)))
+    s["skill_hit_star5"] = reverb(seq([(0, metal(1760, 0.5, 0.6)), (0.05, chime(note(9, D4, PYEONG), 0.8, 0.5)), (0.1, chime(note(11, D4, PYEONG), 0.8, 0.5))]), 0.6, 0.2)
+    # ---- 합동 기술: 컷신이 끝나고 터지는 순간(0초)에 가장 크게, 꼬리 1.5초 안 ----
+    s["combo_tide"] = reverb(seq([(0, mix(fft_filter(noise(1.2), 150, 6000) * np.exp(-tt(1.2) / 0.35), buk(1.0), drum(60, 35, 0.9, 0.3, 0.3, 50, 800, 0.9))), (0.1, whoosh(0.9, 1500, 200, 0.6, 0.6))]), 0.9, 0.2)
+    s["combo_blaze"] = reverb(seq([(0, mix(drum(90, 40, 1.0, 0.35, 0.5, 60, 1500, 1.0), buk(0.9), fft_filter(noise(1.0), 200, 4000) * np.exp(-tt(1.0) / 0.3) * 0.8)), (0, crackle(1.2, 140, 0.8))]), 0.9, 0.2)
+    s["combo_quake"] = reverb(seq([(0, drum(50, 28, 1.2, 0.5, 0.6, 30, 600, 1.0))] + [(0.08 + i * 0.12, mix(drum(140, 60, 0.3, 0.08, 0.8, 100, 2500, 0.7), crackle(0.25, 100, 0.4))) for i in range(5)]), 0.9, 0.2)
+    s["combo_march"] = reverb(seq([(0, janggu("deong", 1.0)), (0, buk(1.0)), (0, horn_f(220, 0.9))] + [(0.15 + i * 0.15, buk(0.8 if i % 2 == 0 else 0.55)) for i in range(5)]), 0.9, 0.2)
+    s["combo_fortress"] = reverb(seq([(0, mix(drum(60, 40, 0.9, 0.35, 0.4, 40, 600, 1.0), buk(1.0), gong(98, 1.6, 0.7)))]), 1.0, 0.2)
+    bells = [(i * 0.05, chime(note(i + 5, D4, PYEONG) * 2, 0.5, 0.45, [(1.0, 1.0, 0.25), (2.0, 0.6, 0.15), (3.0, 0.3, 0.08)])) for i in range(10)]
+    s["combo_rite"] = reverb(seq([(0, gong(146.8, 1.6, 0.7)), (0, janggu("deong", 0.9))] + bells), 1.0, 0.25)
+    arrows = [(i * 0.025, whoosh(0.14, 2500, 5500, 0.5, 0.4)) for i in range(12)]
+    thunks = [(0.12 + float(rng.uniform(0, 0.5)), drum(380, 200, 0.1, 0.02, 0.6, 600, 4000, 0.5)) for _ in range(14)]
+    s["combo_volley"] = reverb(seq([(0, twang(146.8, 0.4, 1.0))] + arrows + thunks), 0.7, 0.15)
+    s["combo_guardians"] = reverb(seq([(0, mix(growl(0.9, 60, 800, 1.0, 0.5), gong(73.4, 1.8, 0.9), buk(1.0)))] + [(0.15 + i * 0.05, chime(note(i + 6, D4, PYEONG), 1.0, 0.45)) for i in range(8)]), 1.1, 0.25)
+    return {k: norm_front(v, -9.0 if k.startswith("combo") else (-14.0 if k.startswith("skill_el") else -11.0)) for k, v in s.items()}
+
+
+def horn_f(f, d):
+    return flute(f, d, 1.0, 0.14) + 0.5 * flute(f * 1.5, d, 0.6, 0.1)
+
+
 # ---------------- 쓰기 ----------------
 def write_ogg(path, x, q=4):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -591,6 +686,11 @@ def main():
             x = finish(x, 0.85) if np.max(np.abs(x)) > 0 else x
             write_ogg(os.path.join(OUT, "sfx", name + ".ogg"), fade(x, 0.0005, 0.02), 4)
         print("sfx2", len(sounds2))
+    if not only or "sfx3" in only:
+        sounds3 = sfx_round3()
+        for name, x in sounds3.items():
+            write_ogg(os.path.join(OUT, "sfx", name + ".ogg"), fade(x, 0.0005, 0.02), 4)
+        print("sfx3", len(sounds3))
     return 0
 
 

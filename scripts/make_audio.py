@@ -491,7 +491,10 @@ def sfx_all():
     s["arrow"] = whoosh(0.18, 2500, 5000, 0.6, 0.4)
     s["die"] = mix(fft_filter(noise(0.25), 300, 2500) * np.exp(-tt(0.25) / 0.06) * 0.7, drum(300, 90, 0.2, 0.05, 0.1))   # 도깨비 펑
     s["die_big"] = mix(buk(0.9), fft_filter(noise(0.6), 100, 1500) * np.exp(-tt(0.6) / 0.15) * 0.6)
-    s["heal"] = seq([(0, chime(1318.5, 0.6, 0.5)), (0.06, chime(1760, 0.8, 0.5))])
+    # 2026-12-02 "띵띵 소리": 종소리(1318·1760Hz) 대신 숨결 같은 바람 + 부드러운 나무 톡
+    s["heal"] = mix(whoosh(0.45, 500, 1600, 0.55, 0.7), ui_tap(0.25, 0.7))
+    s["enemy_heal"] = mix(whoosh(0.5, 200, 700, 0.6, 0.6), fft_filter(noise(0.5), 80, 400) * np.exp(-tt(0.5) / 0.2) * 0.3)   # 적 회복: 낮고 탁한 바람
+    s["enemy_shield"] = mix(drum(160, 110, 0.25, 0.06, 0.5, 120, 900, 0.7), ui_tap(0.5, 0.8))                                   # 적 보호막: 둔탁한 등껍질 소리
     s["skill"] = mix(whoosh(0.4, 500, 3000, 0.7), pluck(587.3, 0.5, 0.6, 1.4, 0.05))
     s["skill_fire"] = mix(whoosh(0.5, 200, 2000, 0.9, 0.6), crackle(0.5, 80, 0.5))
     s["skill_water"] = mix(whoosh(0.55, 1500, 400, 0.8, 0.5), chime(1174.7, 0.6, 0.3))
@@ -499,7 +502,7 @@ def sfx_all():
     s["combo"] = reverb(mix(gong(130.8, 2.0, 0.6), janggu("deong", 0.9), whoosh(0.8, 300, 2500, 0.6)), 1.2, 0.25)
     s["summon"] = whoosh(0.5, 200, 800, 0.6, 0.3)
     s["boss_appear"] = reverb(seq([(0, buk(1.0)), (0.25, buk(0.8)), (0.5, buk(0.9)), (0.62, buk(0.7)), (0.74, gong(73.4, 3.5, 1.0))]), 1.8, 0.3)
-    s["boss_warn"] = mix(*[fft_filter(np.sin(2 * np.pi * np.cumsum(np.linspace(220, 440, int(0.5 * SR))) / SR) * 0.5, 100, 4000)])
+    s["boss_warn"] = seq([(0, buk(0.7)), (0.16, buk(0.55))])   # 보스 스킬 예고: 삐 소리(220→440Hz) 대신 북 두 번
     s["boss_slam"] = mix(buk(1.0), drum(70, 35, 0.9, 0.3, 0.5, 40, 500, 1.0), crackle(0.3, 100, 0.4))
     s["boss_rain"] = mix(whoosh(0.4, 3000, 400, 0.6), drum(120, 60, 0.4, 0.1, 0.6, 100, 2500, 0.8))
     s["boss_roar"] = mix(fft_filter(noise(1.0), 80, 700) * np.sin(np.pi * np.clip(tt(1.0) / 1.0, 0, 1)) * 0.9, drum(90, 60, 1.0, 0.5, 0.0, 0, 0, 0.6))

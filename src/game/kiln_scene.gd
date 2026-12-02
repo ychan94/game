@@ -1295,7 +1295,7 @@ func _draw_stages() -> void:
 		var clr: bool = run.is_cleared(stage_ch, n)
 		var boss: bool = n == PD.KILN_NIGHTS
 		var picked: bool = stage_pick == Vector2i(stage_ch, n)
-		var rad: float = 30.0 if boss else 17.0
+		var rad: float = 24.0 if boss else 17.0
 		if open2:
 			buttons.append({"rect": Rect2(p - Vector2(rad, rad), Vector2(rad, rad) * 2.0), "id": "stn_%d" % n})
 		if open2 and not clr:
@@ -1305,7 +1305,7 @@ func _draw_stages() -> void:
 		var mname: String = "stage_node_lock" if not open2 else ("stage_node_boss" if boss else "stage_node")
 		var mtx := tex("ui/" + mname)
 		if mtx != null:
-			var ms: Vector2 = mtx.get_size() * (1.1 if boss else 1.0) * (1.5 if boss and not open2 else 1.0)
+			var ms: Vector2 = mtx.get_size() * (0.9 if boss else 1.0) * (1.25 if boss and not open2 else 1.0)
 			draw_texture_rect(mtx, Rect2(p - ms / 2.0, ms), false, Color.WHITE if (clr or not open2 or boss) else Color(0.85, 0.9, 0.88))
 		else:
 			var face: Color = (Color("8a2a24") if boss else Color("3a2e26")) if open2 else Color("24202a")
@@ -1314,7 +1314,7 @@ func _draw_stages() -> void:
 		if picked:
 			var rtx := tex("ui/stage_node_ring")
 			if rtx != null:
-				var rs: Vector2 = rtx.get_size() * (1.42 if boss else 1.0)
+				var rs: Vector2 = rtx.get_size() * (1.2 if boss else 1.0)
 				draw_texture_rect(rtx, Rect2(p - rs / 2.0, rs), false)
 			else:
 				draw_arc(p, rad + 4.0, 0, TAU, 36, Color(1, 1, 1, 0.95), 2.0)
@@ -1323,15 +1323,12 @@ func _draw_stages() -> void:
 				draw_rect(Rect2(p + Vector2(-5, -2), Vector2(10, 8)), Color("6b6478"))
 				draw_arc(p + Vector2(0, -2), 4.0, PI, TAU, 10, Color("6b6478"), 2.0)
 		elif boss:
-			# 대장 (2026-12-02 "보스 스테이지가 너무 이상해"): 붉은 메달 안쪽 둥근 창에 대장 얼굴이 꼭 맞게 (밖으로 삐져나오지 않게)
-			var bk: String = ci["boss"]
-			var btx := tex("enemy/" + bk)
-			draw_circle(p + Vector2(0, 1), 20.0, Color("1a0a0a"))
-			if btx != null:
-				var bs: float = 34.0 / maxf(btx.get_width(), btx.get_height())
-				var bsz: Vector2 = btx.get_size() * bs
-				draw_texture_rect(btx, Rect2(p + Vector2(-bsz.x / 2.0, -bsz.y / 2.0 + 2.0), bsz), false)
-			draw_arc(p + Vector2(0, 1), 20.0, 0, TAU, 32, Color("d9a441"), 1.5)
+			# 대장 (2026-12-02 "대장 유닛이 들어갈 필요가 없어. 심플하게 … 빨갛게 … 그냥 6"): 붉은 메달에 새긴 숫자
+			var bn := "%d" % n
+			var bw2: float = font_head.get_string_size(bn, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+			var bp2: Vector2 = (p + Vector2(-bw2 / 2.0, 10)).round()
+			draw_string(font_head, bp2 + Vector2(0, 1), bn, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("3a0e0a"))
+			draw_string(font_head, bp2, bn, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("f6e0c0"))
 		else:
 			# 청자 메달에 새긴 숫자 (2026-12-02 "숫자 폰트가 따로 노는 느낌"): 제목 글꼴 + 아래 밝은 줄·위 어두운 줄로 음각
 			var ns := "%d" % n
@@ -1343,26 +1340,18 @@ func _draw_stages() -> void:
 		if clr:
 			var st: int = run.stage_stars(stage_ch, n)
 			for i in 3:
-				var sp := p + Vector2((i - 1) * 9.0, rad + (30.0 if boss else 9.0))
+				var sp := p + Vector2((i - 1) * 9.0, rad + 9.0)
 				if i < st:
 					_draw_stars(sp, 1)
 				else:
 					draw_circle(sp, 2.0, Color("4a3e2a"))
-		if boss:
-			# 메달 아래 한지 이름표: 대장 이름 (잠겼으면 '대장')
-			var bname: String = PD.ENEMIES[ci["boss"]]["name"] if open2 else "대장"
-			var bw: float = font.get_string_size(bname, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
-			var br2 := Rect2(p + Vector2(-bw / 2.0, rad + 4.0), Vector2(bw, 17))
-			if not nine("name_tag_9", br2, 6):
-				rrect(br2, UI["lacquer"])
-			text(br2.position + Vector2(0, 13), bname, Color("2a1a14") if open2 else Color("6b6478"), 12, bw, HORIZONTAL_ALIGNMENT_CENTER)
 	# 아래: 고른 스테이지 이름 + 출전 (2026-12-02 "보상 설명·적 그림·맨 밑 설명은 안 적어도 돼" → 자세한 건 눌렀을 때 카드로)
 	var sc: int = stage_pick.x
 	var sn: int = stage_pick.y
 	var ir := Rect2(8, 304, 410, 40)
 	if not nine("chip_slot_9", ir, 8):
 		rrect(ir, UI["deep"])
-	var head := "스테이지 %d-%d" % [sc, sn] + ("  ·  대장 %s" % PD.ENEMIES[PD.CHAPTERS[sc - 1]["boss"]]["name"] if sn == PD.KILN_NIGHTS else "")
+	var head := "스테이지 %d-%d" % [sc, sn]   # 대장 이름은 빼고 번호만 (2026-12-02)
 	draw_string(font_head, Vector2(22, 331), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI["gold"])
 	text(Vector2(300, 329), "눌러서 자세히", UI["muted"], 11, 108.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	button(Rect2(426, 304, 206, 40), "출전 → 배치  (Enter)", "stage_go", UI["gold"], run.can_start_night(), true)
@@ -1399,8 +1388,12 @@ func _draw_stage_detail(sc: int, sn: int) -> void:
 		if not nine("chip_slot_9", cell, 8):
 			rrect(cell, UI["deep"])
 		var k: String = ks[i]
-		if tex("enemy/" + k) != null:
-			draw_sprite("enemy/" + k, cell.get_center() + Vector2(0, 2), 0.9 if not (k in PD.BOSSES) else 0.7)
+		var etx := tex("enemy/" + k)
+		if etx != null:
+			# 칸 안에 꼭 맞게 (2026-12-02 "몬스터 아이콘이 튀어나와있어")
+			var es: float = 30.0 / maxf(etx.get_width(), etx.get_height())
+			var esz: Vector2 = etx.get_size() * es
+			draw_texture_rect(etx, Rect2(cell.get_center() - esz / 2.0, esz), false)
 		text(Vector2(cell.position.x - 6, cell.end.y + 11), fit(PD.ENEMIES[k]["name"], 52.0), C["text"], 9, 52.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var repeat: bool = run.is_cleared(sc, sn)
 	text(r.position + Vector2(12, h - 10), "다시 하기 — 보상 절반" if repeat else "처음 깨면 보상 모두 · 별 3개면 불씨", UI["muted"] if repeat else C["good"], 11)

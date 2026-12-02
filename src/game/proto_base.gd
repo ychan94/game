@@ -1008,7 +1008,7 @@ func step_battle() -> void:
 				hitstop = maxi(hitstop, 3)
 			"heal" when e.get("team", "") == "enemy":
 				# 적 회복 (나무 정령·늪 무당·주술사): 탁한 자줏빛 기운이 줄을 타고 간다
-				sfx("heal", 0.6)
+				sfx("enemy_heal", 0.7)   # 2026-12-02 종소리 대신 낮고 탁한 바람
 				start_attack_motion(e["unit"], "", e["pos"] - e["from"])
 				var hfx: String = ENEMY_HEAL_FX.get(e.get("who", ""), "")
 				if hfx == "" or not play_fx(hfx, e["pos"] + Vector2(0, -12), 0.6, false):
@@ -3240,29 +3240,7 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 	draw_rect(Rect2(bp, Vector2(28 * hk, 4)), hcol)
 	if u.shield_hp > 0.0:
 		draw_rect(Rect2(bp, Vector2(28 * clampf(u.shield_hp / u.max_hp, 0.0, 1.0), 1)), Color(0.7, 0.9, 1.0))
-	# 상태 표시 (2026-12-02 "버프가 표시되어 있는 것 같은데, 이걸로는 뭔지도 몰라"):
-	# 뜻 모를 점·세모 대신 머리 위에 한 글자 표찰 — 공(공격력↑) 빠(공격 속도↑) 방(방패 벽) 막(보호막) / 느(느려짐) 독 불 · 기절은 도는 별
-	# 요변 금빛 ◆ 는 뺐다 (요변은 로비 카드에서 보인다)
-	var tags: Array = []
-	if u.buff_t > 0:
-		tags.append(["공", Color(1.0, 0.6, 0.25)])
-	if u.haste_t > 0:
-		tags.append(["빠", Color(1.0, 0.85, 0.35)])
-	if u.guard_t > 0:
-		tags.append(["방", Color(0.85, 0.85, 0.75)])
-	if u.shield_hp > 0.0:
-		tags.append(["막", Color(0.6, 0.85, 1.0)])
-	if u.slow_t > 0:
-		tags.append(["느", Color(0.55, 0.75, 1.0)])
-	if u.dot_t > 0:
-		tags.append(["불" if u.burn_t > 0 else "독", Color(1.0, 0.45, 0.25) if u.burn_t > 0 else Color(0.55, 0.95, 0.3)])
-	var tx0: float = u.pos.x - (tags.size() * 11.0 - 1.0) / 2.0
-	for ti in tags.size():
-		var tr2 := Rect2(Vector2(tx0 + ti * 11.0, u.pos.y - 40.0), Vector2(10, 10))
-		draw_rect(tr2.grow(1), Color(0.04, 0.03, 0.05, 0.9))
-		draw_rect(tr2, Color(tags[ti][1].r * 0.35, tags[ti][1].g * 0.35, tags[ti][1].b * 0.35))
-		draw_rect(tr2, tags[ti][1], false, 1.0)
-		draw_string(font_bold, (tr2.position + Vector2(1, 8.5)).round(), tags[ti][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, tags[ti][1].lightened(0.3))
+	# 버프·약화 표시는 병사 머리 위가 아니라 화면 왼쪽 위 한 줄 아이콘으로 모아 보인다 (_draw_status_bar, 2026-12-02)
 	if u.stun_t > 0:
 		for k2 in 3:
 			var a2 := t * 0.15 + k2 * 2.1
@@ -3550,7 +3528,7 @@ func _enemy_fx(e: Dictionary) -> void:
 			light(p, e["radius"] + 30.0, Color(1.0, 0.5, 0.2, 0.9), 16)
 			shake = maxf(shake, 5.0)
 		"shield":
-			sfx("skill_earth", 0.4)
+			sfx("enemy_shield", 0.6)
 			var drew := false
 			for id in e.get("targets", []):
 				var tu = _unit_of(id)
@@ -3577,6 +3555,7 @@ func draw_battle_hud(title: String) -> void:
 	draw_string(font_bold, bar.position + Vector2(0, -4), "마을 %d%%" % roundi(vk * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.9))
 	var left: int = battle.spawn_queue.size()
 	draw_string(font_bold, Vector2(330, 26), "남은 적 %d" % (left + battle._count("enemy")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["text"])
+	_draw_status_bar(Vector2(12, 36))
 	_draw_synergy_cooldowns()
 	# 대장 체력: 화면 아래 큰 바 (이름 + 깎이는 꼬리)
 	for u in battle.units:
@@ -3613,6 +3592,75 @@ func _atk_sfx(e: Dictionary) -> bool:
 
 ## 합동 기술 버튼 (2026-12-01 "1판에 2번 … 플레이어가 원할 때"): 누르거나 Q. 남은 횟수 ●●
 const COMBO_BTN := Rect2(470, 8, 164, 40)
+
+## 지금 걸린 버프·약화 (2026-12-02 "버프는 그냥 왼쪽위에나 어떤 버프가 지금 적용중인지 아이콘으로"):
+## 종류마다 아이콘 하나 + 걸린 병사 수. 마우스를 올리면 이름
+const STATUS_INFO := {
+	"atk": ["공격력 증가", Color(1.0, 0.6, 0.25)], "haste": ["공격 속도 증가", Color(1.0, 0.85, 0.35)], "guard": ["방패 벽 · 받는 피해 감소", Color(0.85, 0.85, 0.75)],
+	"shield": ["보호막", Color(0.6, 0.85, 1.0)], "slow": ["느려짐", Color(0.55, 0.75, 1.0)], "poison": ["독", Color(0.55, 0.95, 0.3)],
+	"burn": ["화상", Color(1.0, 0.45, 0.25)], "stun": ["기절", Color(1.0, 0.85, 0.35)]}
+
+func _draw_status_bar(pos: Vector2) -> void:
+	var cnt := {}
+	for u in battle.units:
+		if not u.alive or u.team != "ally":
+			continue
+		var ks: Array = []
+		if u.buff_t > 0: ks.append("atk")
+		if u.haste_t > 0: ks.append("haste")
+		if u.guard_t > 0: ks.append("guard")
+		if u.shield_hp > 0.0: ks.append("shield")
+		if u.slow_t > 0: ks.append("slow")
+		if u.dot_t > 0: ks.append("burn" if u.burn_t > 0 else "poison")
+		if u.stun_t > 0: ks.append("stun")
+		for k in ks:
+			cnt[k] = cnt.get(k, 0) + 1
+	var x := pos.x
+	var hover := ""
+	for k in STATUS_INFO:
+		if not cnt.has(k):
+			continue
+		var r := Rect2(Vector2(x, pos.y), Vector2(30, 18))
+		var col: Color = STATUS_INFO[k][1]
+		if not nine("chip_slot_9", r, 8):
+			rrect(r, Color(0.05, 0.04, 0.07, 0.9))
+		_status_icon(k, r.position + Vector2(9, 9), col)
+		draw_string(font_bold, (r.position + Vector2(18, 13)).round(), "%d" % cnt[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.9))
+		if r.has_point(get_local_mouse_position()):
+			hover = k
+		x += 33.0
+	if hover != "":
+		var lab: String = STATUS_INFO[hover][0] + " · 병사 %d" % cnt[hover]
+		var tw: float = font.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14.0
+		var tr := Rect2(get_local_mouse_position() + Vector2(8, 10), Vector2(tw, 18))
+		rrect(tr, Color(0.04, 0.03, 0.06, 0.96))
+		rline(tr, UI["gold"])
+		draw_string(font, (tr.position + Vector2(7, 13)).round(), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, C["text"])
+
+
+## 상태 아이콘 (작은 그림): 칼 위 화살표 · 겹 화살표 · 방패 · 보호막 방울 · 눈송이 · 독 방울 · 불꽃 · 별
+func _status_icon(k: String, c: Vector2, col: Color) -> void:
+	match k:
+		"atk":
+			draw_line(c + Vector2(-3, 4), c + Vector2(3, -4), col, 2.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(1, -5), c + Vector2(5, -5), c + Vector2(5, -1)]), col)
+		"haste":
+			for o in [-3.0, 1.0]:
+				draw_polyline(PackedVector2Array([c + Vector2(o, -4), c + Vector2(o + 3, 0), c + Vector2(o, 4)]), col, 1.5)
+		"guard":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-4, -4), c + Vector2(4, -4), c + Vector2(4, 0), c + Vector2(0, 5), c + Vector2(-4, 0)]), col)
+		"shield":
+			draw_arc(c, 4.5, 0, TAU, 14, col, 1.5)
+			draw_rect(Rect2(c + Vector2(-2, -2), Vector2(1, 1)), Color.WHITE)
+		"slow":
+			for a in 3:
+				var d := Vector2.from_angle(a * PI / 3.0) * 4.5
+				draw_line(c - d, c + d, col, 1.0)
+		"poison", "burn":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(3.5, 1), c + Vector2(0, 4.5), c + Vector2(-3.5, 1)]), col)
+		"stun":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(1.5, -1.5), c + Vector2(5, -1), c + Vector2(2, 1.5), c + Vector2(3, 5), c + Vector2(0, 3), c + Vector2(-3, 5), c + Vector2(-2, 1.5), c + Vector2(-5, -1), c + Vector2(-1.5, -1.5)]), col)
+
 
 func _draw_synergy_cooldowns() -> void:
 	if battle.combo_id == "" or not PD.COMBOS.has(battle.combo_id):

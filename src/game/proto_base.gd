@@ -1500,8 +1500,11 @@ func draw_sprite(name: String, center: Vector2, scale_k := 1.0, tint: Color = Co
 
 ## 별(합치기) 단계가 겉모습에도 보이게 (2026-11-28 "합치기 했을 때 어떻게 보이게 되는지"):
 ## ★2 발밑 은빛 고리 · ★3 은빛 뒷빛 · ★4 금빛 뒷빛 + 금 고리 · ★5 금빛 뒷빛 + 반짝이 둘
+var hide_star_ring := false   # 로비 카드처럼 별이 따로 보이는 곳에서는 발밑 별 고리를 뺀다
+
+
 func _draw_star_mark(pos: Vector2, k: float, star: int, behind: bool) -> void:
-	if star < 2:
+	if star < 2 or hide_star_ring:
 		return
 	var silver := Color(0.82, 0.86, 0.95)
 	var gold := Color(1.0, 0.8, 0.35)

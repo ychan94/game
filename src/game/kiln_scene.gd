@@ -31,6 +31,7 @@ var unit_sid := {}       # 전투 유닛 id → 병사 id
 var gfx := {}            # 희귀 이상 등장 연출 {i, grade, need, taps, phase(tap/burst/show), t}
 var gfx_done := {}       # 연출을 마친 결과 칸
 const GFX_TAPS := {"rare": 3, "hero": 3, "legendary": 3, "mythic": 3}   # 2026-12-01 "희귀 이상은 전부다 3번 클릭"
+var card_h := 72.0       # 부대 카드 높이 (줄 수에 따라 바뀐다)
 var army_page := 0       # 부대 칸 쪽 (18칸 넘으면 여러 쪽)
 var meta_from := "title" # 전술 강화를 어디서 열었나 (처음 화면 / 로비)
 var res_page := 0        # 대기실 쪽
@@ -2038,10 +2039,12 @@ func _draw_topbar(title := "", back := false) -> void:
 		text(Vector2(160, 19), "마을", UI["muted"])
 		draw_rect(Rect2(190, 11, 110, 8), Color("3a2430"))
 		draw_rect(Rect2(190, 11, 110 * clampf(run.village_hp / PD.VILLAGE_HP, 0.0, 1.0), 8), C["good"])
+		text(Vector2(190, 19), "%d%%" % roundi(100.0 * run.village_hp / PD.VILLAGE_HP), Color(1, 1, 1, 0.9), 9, 108.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		var boss_night: bool = run.night >= PD.KILN_NIGHTS
-		var warn := "오늘 밤 도깨비 ×%.1f" % (ci["hp"] * (1.0 + PD.NIGHT_HP_GROWTH * (run.night - 1)))
+		# (2026-12-02 "×1.9" 가 무슨 뜻인지 몰라서) 숫자 대신 글: 적 체력이 첫 밤의 몇 배인지
+		var warn := "오늘 밤 적 체력 %.1f배" % (ci["hp"] * (1.0 + PD.NIGHT_HP_GROWTH * (run.night - 1)))
 		if boss_night:
-			warn += " · " + PD.ENEMIES[ci["boss"]]["name"]
+			warn = "오늘 밤 대장 · " + PD.ENEMIES[ci["boss"]]["name"]
 		text(Vector2(160, 38), fit(warn, 136.0), C["danger"] if boss_night else Color("ff9a7a"))
 	var cx0 := 364.0 if back else 300.0
 	if not back:
@@ -2053,10 +2056,25 @@ func _draw_topbar(title := "", back := false) -> void:
 	var chip_tip := {"ticket": "뽑기권 — 흙 없이 뽑기 1번", "clay": "흙 — 뽑기 %d · 다시 굽기에 쓴다" % PD.CLAY_DRAW, "pearl": "진주 — 진주 상점에서 쓴다",
 		"shard": "가마 파편 — 깨진 흙 인형 조각. %d개 모이면 다음 굽기에 요변 1개 확정" % kiln.shard_need}
 	var hover_chip := ""
+	# (2026-12-02 "아이콘만 있어 무엇인지 모른다") 칩마다 작은 이름 + 숫자. 흙이 모자라면 붉게, 파편이 다 모이면 금빛으로 반짝
+	var chip_name := {"ticket": "뽑기권", "clay": "흙", "pearl": "진주", "shard": "파편"}
 	for i in chips.size():
-		var r := Rect2(cx0 + i * 58, 15, 54, 22)
-		chip(r, chips[i][1], chips[i][2])
-		draw_icon(chips[i][0], r.position + Vector2(4, 4), 1.0)
+		var r := Rect2(cx0 + i * 58, 13, 54, 26)
+		var col2: Color = chips[i][2]
+		if chips[i][0] == "clay" and run.clay < PD.CLAY_DRAW:
+			col2 = C["danger"].lightened(0.2)
+		var full: bool = chips[i][0] == "shard" and kiln.shards >= kiln.shard_need
+		if full:
+			col2 = UI["gold"]
+			glow(self, r.get_center(), 34.0, Color(1.0, 0.8, 0.3, 0.16 + 0.1 * sin(t * 0.18)))
+		if not nine("chip_9", r, 6):
+			rrect(r, UI["deep"])
+			rline(r, UI["bronze"])
+		if full:
+			rline(r, Color(1.0, 0.85, 0.35, 0.6 + 0.4 * sin(t * 0.18)))
+		draw_icon(chips[i][0], r.position + Vector2(4, 6), 1.0)
+		text(r.position + Vector2(20, 10), chip_name[chips[i][0]], UI["muted"], 9)
+		draw_string(font_bold, (r.position + Vector2(20, 22)).round(), fit(chips[i][1], 32.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col2)
 		if r.has_point(get_local_mouse_position()):
 			hover_chip = chips[i][0]
 	button(Rect2(600, 15, 26, 22), "?", "help", UI["gold"])
@@ -2073,8 +2091,11 @@ func _draw_topbar(title := "", back := false) -> void:
 func _draw_army_grid(origin: Vector2, title: String) -> void:
 	panel(Rect2(origin, Vector2(404, 244)), title)
 	var cw := 62.0
-	var ch := 72.0
 	var cells: int = maxi(run.cap(), run.army.size())
+	# (2026-12-02 "부대 칸 아래 절반이 비어 있다") 줄 수에 맞춰 카드를 세로로 키워 칸을 채운다 (3줄이면 예전 크기 72)
+	var rows: int = clampi((mini(cells, 18) + 5) / 6, 1, 3)
+	var ch: float = clampf((226.0 - (rows - 1) * 4.0) / rows, 72.0, 150.0)
+	card_h = ch
 	var pages: int = (cells + 17) / 18
 	army_page = clampi(army_page, 0, pages - 1)
 	if pages > 1:
@@ -2102,21 +2123,25 @@ func _draw_army_grid(origin: Vector2, title: String) -> void:
 			rrect(r, Color("221b29").lightened(0.06 if hov else 0.0))
 			draw_rect(Rect2(x + 2, y + ch - 20, cw - 4, 18), Color(0, 0, 0, 0.25))
 		if s["tier"] == "legend":
-			glow(self, Vector2(x + cw / 2.0, y + 30), 30.0, Color(1.0, 0.95, 0.8, 0.14))
+			glow(self, Vector2(x + cw / 2.0, y + ch * 0.42), 30.0, Color(1.0, 0.95, 0.8, 0.14))
 		if not framed or selected == s["id"]:
 			rline(r, rc if selected != s["id"] else UI["gold"])
 		if selected == s["id"]:
 			rline(r.grow(1), UI["gold"])
 		var stx := tex(soldier_sprite(s["role"], s["element"]))
-		var sk: float = 1.25 if stx == null else minf(1.25, 40.0 / stx.get_height())
-		draw_ally_shape(Vector2(x + cw / 2.0, y + 47 - 12.8 * sk), s["role"], s["element"], s["tier"], sk, false, s["star"], s.get("promo", "") != "")
-		# (2026-12-01 "상품이라는 글자는 필요 없어 … 요변도 글자가 아니라 다른 걸로") 요변은 왼쪽 위 무지개빛 보석
+		var big: float = 1.0 + (ch - 72.0) / 72.0 * 0.6   # 카드가 크면 병사도 크게
+		var sk: float = (1.25 if stx == null else minf(1.25, 40.0 / stx.get_height())) * big
+		hide_star_ring = true   # 발밑 별 고리는 카드에서 뺀다 (별은 이름 아래에 있다) — 2026-12-02 "떠 있는 고리"
+		draw_ally_shape(Vector2(x + cw / 2.0, y + (ch - 25.0) - 12.8 * sk), s["role"], s["element"], s["tier"], sk, false, s["star"], s.get("promo", "") != "")
+		hide_star_ring = false
+		# 요변: 카드 테두리에 무지개빛이 천천히 돈다 + 왼쪽 위 금빛 보석 (2026-12-02 "파란 마름모는 귀한 느낌이 안 난다")
 		if s["tier"] == "legend":
+			_draw_yobyeon_frame(r)
 			_draw_yobyeon_gem(Vector2(x + 9, y + 10))
 		var mp: Vector2i = run.merge_progress(s)
 		if s["star"] < PD.MAX_STAR and mp.x >= 2:
-			var mt := "%d/%d" % [mini(mp.x, mp.y), mp.y]
-			text(Vector2(x + cw - 4 - font.get_string_size(mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, y + 13), mt, C["good"] if mp.x >= mp.y else UI["muted"])
+			# 합치기 진행: 숫자 대신 구슬 (같은 병사 셋이 모이면 별 하나 위로). 다 차면 초록
+			_draw_merge_pips(Vector2(x + cw - 6, y + 8), mini(mp.x, mp.y), mp.y)
 		if not s.get("equip", {}).is_empty():
 			draw_icon(s["equip"]["type"], Vector2(x + 3, y + 36), 1.0)
 		if s.get("promo", "") == "" and _can_promo(s, true):
@@ -2124,11 +2149,12 @@ func _draw_army_grid(origin: Vector2, title: String) -> void:
 		# 전직한 병사는 이름 옆에 작게 (전)
 		var nm: String = fit(PD.ROLE_NAME_KILN[s["role"]] + ("(전)" if s.get("promo", "") != "" else ""), cw - 4.0)
 		var nw: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		text(Vector2(x + (cw - nw) / 2.0, y + ch - 10), nm, rc)
-		_draw_stars(Vector2(x + cw / 2.0, y + ch - 3), s["star"])
+		# 이름은 등급 색을 밝게 (어두운 카드 위 보라·파랑이 안 읽혀서) + 별은 카드 안쪽으로 (테두리에 걸쳐 잘리지 않게)
+		text(Vector2(x + (cw - nw) / 2.0, y + ch - 14), nm, rc.lightened(0.35))
+		_draw_stars(Vector2(x + cw / 2.0, y + ch - 7), s["star"])
 		if queued:
 			rrect(r, Color(0.05, 0.03, 0.02, 0.65))
-			text(Vector2(x + 13, y + 40), "가마 안", C["fire"].lightened(0.3))
+			text(Vector2(x + 13, y + ch * 0.55), "가마 안", C["fire"].lightened(0.3))
 		if promo_pick and selected >= 0:
 			if run.can_promote(selected, s["id"]):
 				rline(r.grow(2), Color(1.0, 0.85, 0.3, 0.5 + 0.4 * sin(t * 0.2)))
@@ -2147,10 +2173,16 @@ func _draw_prep() -> void:
 		# 할 수 있는 것을 바로 보여 준다 (2026-11-28 "전직이 가능하거나 합성이 가능한 게 있으면 활성화됐다는 표시")
 		var ng: int = run.merge_groups().size()
 		var np: int = _promo_ready().size()
-		text(Vector2(16, 328), fit("병사를 누르면 정보 · 다시 굽기 · 보내기", 180.0), UI["muted"])
-		# (2026-12-01 "합치기가 아니라 편성으로 ... 편성에 들어가서 자동 편성하기") 편성 화면에서 자동 편성·합치기를 한다
-		_ready_chip(Rect2(200, 312, 100, 22), "편성", "rd_merge", ng > 0, true)   # 합칠 병사가 있으면 깜빡
-		_ready_chip(Rect2(304, 312, 100, 22), "전직 %d" % np, "rd_promo", np > 0)
+		# (2026-12-02) 글이 잘리지 않게 짧게 + 표시 뜻 · 오른쪽 '편성'과 겹치던 버튼, 쓸 수 없는 '전직 0' 은 뺐다 → 할 수 있을 때만 알림
+		text(Vector2(16, 322), "병사를 누르면 정보", UI["muted"])
+		_draw_merge_pips(Vector2(30, 332), 2, 3)
+		text(Vector2(38, 336), "같은 병사 셋 → 별+1", UI["muted"], 9)
+		_draw_yobyeon_gem(Vector2(150, 331))
+		text(Vector2(158, 336), "요변", UI["muted"], 9)
+		if ng > 0:
+			_ready_chip(Rect2(200, 312, 100, 22), "합치기 %d" % ng, "rd_merge", true)
+		if np > 0:
+			_ready_chip(Rect2(304, 312, 100, 22), "전직 %d" % np, "rd_promo", true)
 	else:
 		var gcol: Color = GRADE_COL[PD.ROLE_GRADE[sel["role"]]]
 		text(Vector2(16, 320), fit("%s ★%d · %s" % [sel["name"], sel["star"], PD.TIER_NAME_KILN[sel["tier"]]], 176.0), gcol)
@@ -2185,11 +2217,18 @@ func _draw_prep() -> void:
 		draw_icon(tl[4], r.position + Vector2(9, 8), 2.0)
 		text(r.position + Vector2(44, 27), tl[1], tl[3] if on else Color("6b6478"), 20)   # 제목만 (2026-12-01)
 		text(r.position + Vector2(202, 26), "›", tl[3] if on else Color("6b6478"))
-	# 가마 안 (작게)
-	panel(Rect2(416, 232, 218, 50), "가마 %d / %d" % [run.queue.size(), PD.KILN_SLOTS], C["fire"].lightened(0.2))
-	if run.queue.is_empty():
-		text(Vector2(426, 262), "비어 있음", UI["muted"])
-	else:
+		# 못 쓰거나 모자랄 때만 이유를 작게 (2026-12-02 "장비가 이유 없이 회색" · "흙 0 인데 가마 뽑기가 밝다")
+		var why2 := ""
+		if not on:
+			why2 = "챕터 3부터"
+		elif tl[0] == "go_gacha" and run.clay < PD.CLAY_DRAW and run.tickets <= 0:
+			why2 = "흙 부족"
+		if why2 != "":
+			text(r.position + Vector2(110, 26), why2, C["danger"].lightened(0.2) if on else Color("8a8296"), 11, 86.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	# 가마 안 (작게) — 비어 있으면 칸을 빼고 합동 기술 칸을 크게 (2026-12-02 "비어 있음 칸이 자리만 차지")
+	var kiln_empty: bool = run.queue.is_empty()
+	if not kiln_empty:
+		panel(Rect2(416, 232, 218, 50), "가마 %d / %d" % [run.queue.size(), PD.KILN_SLOTS], C["fire"].lightened(0.2))
 		for i in mini(run.queue.size(), 8):
 			var q: Dictionary = run.queue[i]
 			var qp := Vector2(430 + i * 14.0, 262)
@@ -2202,24 +2241,32 @@ func _draw_prep() -> void:
 	# 합동 기술 (하나만 고른다)
 	var cid: String = run.combo
 	var ctone: Color = C[PD.COMBOS[cid]["element"]].lightened(0.3) if cid != "" else UI["muted"]
-	panel(Rect2(416, 290, 218, 50), "합동 기술", ctone)
+	var cy0: float = 232.0 if kiln_empty else 290.0
+	panel(Rect2(416, cy0, 218, 340.0 - cy0), "합동 기술", ctone)
 	if cid == "":
 		text(Vector2(426, 318), "고르지 않음", UI["muted"])
 	else:
-		text(Vector2(426, 314), fit(PD.COMBOS[cid]["name"], 120.0), ctone)
+		if kiln_empty:
+			# 칸이 크면 무엇이 필요한지·무엇을 하는지도
+			text(Vector2(426, 260), fit(PD.COMBOS[cid]["name"], 200.0), ctone, 16)
+			text(Vector2(426, 278), fit(PD.combo_need_text(cid), 200.0), UI["muted"], 11)
+			text(Vector2(426, 294), fit(PD.combo_dmg_text(cid), 200.0), UI["muted"], 11)
+		else:
+			text(Vector2(426, 314), fit(PD.COMBOS[cid]["name"], 120.0), ctone)
 		var ok: bool = run.combo_ready(cid)
 		if not ok:
 			text(Vector2(426, 330), "병사 부족", C["danger"])
 	var any_ready: bool = PD.COMBOS.keys().any(func(k): return run.combo_ready(k))
 	button(Rect2(552, 306, 76, 24), "고르기", "go_combo", UI["gold"] if any_ready or cid != "" else UI["muted"], true, cid == "" and any_ready)
-	# 아래 큰 버튼
-	button(Rect2(6, 348, 310, 30), "가마에 불 지피기  (스페이스)", "fire_go", Color("ff9a6a"), not run.queue.is_empty())
+	# 아래 큰 버튼 — 가마가 비면 '불 지피기' 는 빼고 '밤 맞이하기' 하나만 크게 (지금 할 일이 하나뿐)
+	if not kiln_empty:
+		button(Rect2(6, 348, 310, 30), "가마에 불 지피기  (스페이스)", "fire_go", Color("ff9a6a"), true)
 	var night_lab := "밤 맞이하기 → 배치  (Enter)"
 	if not run.queue.is_empty():
 		night_lab = "가마를 먼저 여세요"
 	elif run.over_cap() > 0:
 		night_lab = "자리 초과 %d — 합치거나 돌려보내기" % run.over_cap()
-	button(Rect2(324, 348, 310, 30), night_lab, "night_go", UI["gold"], run.can_start_night(), true)
+	button(Rect2(6, 348, 628, 30) if kiln_empty else Rect2(324, 348, 310, 30), night_lab, "night_go", UI["gold"], run.can_start_night(), true)
 	if show_help:
 		_draw_help()
 	elif tut_now != "":
@@ -2227,7 +2274,7 @@ func _draw_prep() -> void:
 	elif not sel.is_empty() and not promo_pick:
 		var idx: int = run.army.find(sel)
 		var cx: float = 14.0 + (idx % 6) * 65.0
-		var cy: float = 70.0 + (idx / 6) * 76.0
+		var cy: float = 70.0 + (idx / 6) * (card_h + 4.0)
 		var ty: float = minf(cy, 296.0 - 172.0)   # 정보창이 아래 버튼을 가리지 않게
 		draw_unit_tip(sel, Vector2(cx + 66.0, ty) if idx % 6 < 3 else Vector2(cx - 212.0, ty))
 
@@ -3520,11 +3567,48 @@ func _draw_fav_star(c: Vector2, r: float, col: Color, filled: bool) -> void:
 ## 작은 병사 칸 (대기실·부대 공용)
 ## 요변 표시: 작은 무지개빛 보석 (글자 대신)
 func _draw_yobyeon_gem(c: Vector2) -> void:
-	var cols := [Color(1.0, 0.45, 0.45), Color(1.0, 0.85, 0.35), Color(0.45, 1.0, 0.7), Color(0.5, 0.7, 1.0)]
-	var pts := PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)])
-	glow(self, c, 9.0, Color(1, 0.9, 0.6, 0.25 + 0.1 * sin(t * 0.15)))
-	draw_colored_polygon(pts, cols[int(t / 12) % cols.size()])
-	draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Color(1, 1, 1, 0.9), 1.0)
+	# 금빛 테 + 안쪽 빛깔이 천천히 바뀌는 보석 (예전: 깜빡이며 색이 바뀌는 작은 파란 마름모)
+	var hue: Color = Color.from_hsv(fmod(t * 0.004, 1.0), 0.55, 1.0)
+	var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, -1), c + Vector2(3, 5), c + Vector2(-3, 5), c + Vector2(-5, -1)])
+	glow(self, c, 10.0, Color(1, 0.85, 0.45, 0.3))
+	draw_colored_polygon(pts, Color("c9962e"))
+	var inner := PackedVector2Array()
+	for q in pts:
+		inner.append(c + (q - c) * 0.6)
+	draw_colored_polygon(inner, hue)
+	draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[4], pts[0]]), Color("fff0b8"), 1.0)
+	draw_rect(Rect2(c + Vector2(-2, -3), Vector2(1, 1)), Color.WHITE)
+
+
+## 요변 카드 테두리: 무지개빛 빛줄기가 테두리를 따라 천천히 돈다
+func _draw_yobyeon_frame(r: Rect2) -> void:
+	var per: float = 2.0 * (r.size.x + r.size.y)
+	var n := 24
+	for i in n:
+		var d: float = fmod(t * 0.9 + i * per / n, per)
+		var p: Vector2
+		if d < r.size.x:
+			p = r.position + Vector2(d, 0)
+		elif d < r.size.x + r.size.y:
+			p = r.position + Vector2(r.size.x, d - r.size.x)
+		elif d < 2.0 * r.size.x + r.size.y:
+			p = r.position + Vector2(r.size.x - (d - r.size.x - r.size.y), r.size.y)
+		else:
+			p = r.position + Vector2(0, r.size.y - (d - 2.0 * r.size.x - r.size.y))
+		var c2: Color = Color.from_hsv(fmod(float(i) / n + t * 0.003, 1.0), 0.5, 1.0, 0.75)
+		draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), c2)
+
+
+## 합치기 구슬: ●●○ (같은 병사 셋이면 별 하나 위로)
+func _draw_merge_pips(right_top: Vector2, have: int, need: int) -> void:
+	var full: bool = have >= need
+	for i in need:
+		var c: Vector2 = right_top + Vector2(-(need - 1 - i) * 7.0, 0)
+		draw_circle(c, 3.0, Color(0.05, 0.04, 0.07, 0.9))
+		if i < have:
+			draw_circle(c, 2.2, C["good"] if full else UI["gold"])
+		else:
+			draw_arc(c, 2.2, 0, TAU, 10, UI["muted"], 1.0)
 
 
 func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := Color(-1, 0, 0)) -> void:

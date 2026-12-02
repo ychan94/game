@@ -610,10 +610,10 @@ func _draw_settings_panel() -> void:
 		var y: float = pr.position.y + 52 + r * 36
 		text(Vector2(pr.position.x + 20, y + 17), row[1], UI["muted"])
 		var cur := _opt_index(row)
-		var n: int = row[2].size()
-		var w: float = (260.0 - (n - 1) * 6.0) / n
-		for i in n:
-			button(Rect2(pr.position.x + 104 + i * (w + 6.0), y, w, 24), row[2][i], "opt_%s_%d" % [row[0], i], UI["gold"] if i == cur else C["dim"], true, i == cur)
+		var ids: Array = []
+		for i in row[2].size():
+			ids.append("opt_%s_%d" % [row[0], i])
+		segmented(Rect2(pr.position.x + 104, y - 2, 260, 28), row[2], ids, cur)
 	button(Rect2(pr.position.x + 104, pr.position.y + 310, 126, 22), "처음 안내 다시 보기", "opt_tut_reset", C["dim"])
 	if not pause_settings:
 		button(Rect2(pr.position.x + 238, pr.position.y + 310, 126, 22), "군주 이름 바꾸기", "opt_rename", C["dim"])
@@ -1248,20 +1248,16 @@ func _draw_stages() -> void:
 	var last: int = mini(run.last_chapter, PD.CHAPTERS.size())
 	# 챕터 칸
 	for c in range(1, PD.CHAPTERS.size() + 1):
-		var r := Rect2(8 + (c - 1) * 126, 54, 122, 26)
+		var r := Rect2(8 + (c - 1) * 126, 56, 122, 24)
 		var open: bool = c <= last and run.stage_unlocked(c, 1)
 		var on: bool = c == stage_ch
-		if open:
-			buttons.append({"rect": r, "id": "stch_%d" % c})
-		rrect(r, UI["lacquer"].lightened(0.08) if on else UI["deep"])
-		rline(r, UI["gold"] if on else (UI["bronze"] if open else Color("3a3346")))
 		var done: bool = run.is_cleared(c, PD.KILN_NIGHTS)
 		var lab: String = "%d %s" % [c, PD.CHAPTERS[c - 1]["name"]]
 		if c > last:
 			lab = "%d 정식판" % c
 		elif not open:
 			lab = "%d  잠김" % c
-		text(r.position + Vector2(0, 18), fit(lab, 112.0), (UI["gold"] if on else C["text"]) if open else Color("6b6478"), 13, 122.0, HORIZONTAL_ALIGNMENT_CENTER)
+		tab(r, lab, "stch_%d" % c, on, open)
 		if done:
 			draw_circle(r.position + Vector2(112, 8), 3.0, C["good"])
 	# 지도: 그 챕터 전장 그림을 바탕으로
@@ -1295,15 +1291,28 @@ func _draw_stages() -> void:
 			buttons.append({"rect": Rect2(p - Vector2(rad, rad), Vector2(rad, rad) * 2.0), "id": "stn_%d" % n})
 		if open2 and not clr:
 			glow(self, p, rad + 18.0, Color(1.0, 0.75, 0.3, 0.25 + 0.12 * sin(t * 0.12)))   # 다음에 깰 곳
-		draw_circle(p + Vector2(0, 3), rad, Color(0, 0, 0, 0.45))
-		var face: Color = (Color("8a2a24") if boss else Color("3a2e26")) if open2 else Color("24202a")
-		draw_circle(p, rad, face)
-		draw_arc(p, rad, 0, TAU, 32, (UI["gold"] if clr else Color("c9b890")) if open2 else Color("4a4458"), 2.0)
+		draw_circle(p + Vector2(0, 4), rad, Color(0, 0, 0, 0.45))
+		# Codex 그림 v2 (2026-12-02): 청자 메달 · 잠긴 흙 메달 · 붉은 대장 메달 · 고른 곳 한지 고리
+		var mname: String = "stage_node_lock" if not open2 else ("stage_node_boss" if boss else "stage_node")
+		var mtx := tex("ui/" + mname)
+		if mtx != null:
+			var ms: Vector2 = mtx.get_size()
+			draw_texture_rect(mtx, Rect2(p - ms / 2.0, ms), false, Color.WHITE if (clr or not open2 or boss) else Color(0.85, 0.9, 0.88))
+		else:
+			var face: Color = (Color("8a2a24") if boss else Color("3a2e26")) if open2 else Color("24202a")
+			draw_circle(p, rad, face)
+			draw_arc(p, rad, 0, TAU, 32, (UI["gold"] if clr else Color("c9b890")) if open2 else Color("4a4458"), 2.0)
 		if picked:
-			draw_arc(p, rad + 4.0, 0, TAU, 36, Color(1, 1, 1, 0.95), 2.0)
+			var rtx := tex("ui/stage_node_ring")
+			if rtx != null:
+				var rs: Vector2 = rtx.get_size() * (1.3 if boss else 1.0)
+				draw_texture_rect(rtx, Rect2(p - rs / 2.0, rs), false)
+			else:
+				draw_arc(p, rad + 4.0, 0, TAU, 36, Color(1, 1, 1, 0.95), 2.0)
 		if not open2:
-			draw_rect(Rect2(p + Vector2(-5, -2), Vector2(10, 8)), Color("6b6478"))
-			draw_arc(p + Vector2(0, -2), 4.0, PI, TAU, 10, Color("6b6478"), 2.0)
+			if mtx == null:
+				draw_rect(Rect2(p + Vector2(-5, -2), Vector2(10, 8)), Color("6b6478"))
+				draw_arc(p + Vector2(0, -2), 4.0, PI, TAU, 10, Color("6b6478"), 2.0)
 		elif boss:
 			var bk: String = ci["boss"]
 			if tex("enemy/" + bk) != null:
@@ -1311,7 +1320,8 @@ func _draw_stages() -> void:
 			else:
 				text(p + Vector2(-20, 6), "대장", C["text"], 14, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
 		else:
-			text(p + Vector2(-20, 7), "%d" % n, C["text"] if not clr else UI["gold"], 18, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
+			# 청자 위 먹 숫자 (그림이 없으면 예전 색)
+			text(p + Vector2(-20, 7), "%d" % n, Color("10201a") if tex("ui/stage_node") != null else (C["text"] if not clr else UI["gold"]), 18, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
 		# 별 (깬 곳)
 		if clr:
 			var st: int = run.stage_stars(stage_ch, n)
@@ -1587,7 +1597,7 @@ func _draw_gfx() -> void:
 			draw_ally_shape(c + Vector2(0, 4 + sin(t * 0.08) * 2.0), r["role"], r["element"], r["tier"], 4.0)
 			var card := Rect2(180, 252 + (1.0 - _ease_back(k3)) * 24.0, 280, 72)
 			rrect(Rect2(card.position + Vector2(0, 3), card.size), Color(0, 0, 0, 0.5))
-			if not nine("card_9", card, 6, Color.WHITE.lerp(gc, 0.6)):
+			if not card_box(card, Color.WHITE.lerp(gc, 0.6)):
 				rrect(card, UI["lacquer"])
 				rline(card, gc)
 			text(card.position + Vector2(0, 18), PD.GRADE_NAME[gfx["grade"]], gc, 12, card.size.x, HORIZONTAL_ALIGNMENT_CENTER)
@@ -2226,11 +2236,12 @@ func _draw_topbar(title := "", back := false) -> void:
 		if full:
 			col2 = UI["gold"]
 			glow(self, r.get_center(), 34.0, Color(1.0, 0.8, 0.3, 0.16 + 0.1 * sin(t * 0.18)))
-		if not nine("chip_9", r, 6):
+		if not nine("chip_slot_9", r, 8) and not nine("chip_9", r, 6):
 			rrect(r, UI["deep"])
 			rline(r, UI["bronze"])
 		if full:
 			rline(r, Color(1.0, 0.85, 0.35, 0.6 + 0.4 * sin(t * 0.18)))
+		medal(r.position + Vector2(11, 13))
 		draw_icon(chips[i][0], r.position + Vector2(4, 6), 1.0)
 		text(r.position + Vector2(20, 10), chip_name[chips[i][0]], UI["muted"], 9)
 		draw_string(font_bold, (r.position + Vector2(20, 22)).round(), fit(chips[i][1], 32.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col2)
@@ -2281,7 +2292,8 @@ func _draw_army_grid(origin: Vector2, title: String) -> void:
 		buttons.append({"rect": r, "id": "card%d" % s["id"]})
 		var rc: Color = GRADE_COL[PD.ROLE_GRADE[s["role"]]]
 		var hov: bool = r.has_point(get_local_mouse_position())
-		var framed: bool = nine("card_9", r, 6, Color.WHITE.lerp(rc, 0.6).lightened(0.08 if hov else 0.0))
+		# 요변은 금테 카드 그림을 바탕으로 (병사 그림보다 먼저 — 덮지 않게)
+		var framed: bool = (s["tier"] == "legend" and nine("card_yobyeon_9", r, 8, Color(1.08, 1.08, 1.08) if hov else Color.WHITE)) or card_box(r, Color.WHITE.lerp(rc, 0.6).lightened(0.08 if hov else 0.0))
 		if not framed:
 			rrect(r, Color("221b29").lightened(0.06 if hov else 0.0))
 			draw_rect(Rect2(x + 2, y + ch - 20, cw - 4, 18), Color(0, 0, 0, 0.25))
@@ -2317,7 +2329,8 @@ func _draw_army_grid(origin: Vector2, title: String) -> void:
 			text(Vector2(x + 13, y + ch * 0.55), "가마 안", C["fire"].lightened(0.3))
 		if selected == s["id"]:
 			# 고른 카드: 흰 테두리 (금테는 요변 표시라 겹치지 않게 — 2026-12-02)
-			draw_rect(r.grow(1), Color(1, 1, 1, 0.95), false, 2.0)
+			if not nine("card_pick_9", r.grow(3), 8):
+				draw_rect(r.grow(1), Color(1, 1, 1, 0.95), false, 2.0)
 		if promo_pick and selected >= 0:
 			if run.can_promote(selected, s["id"]):
 				rline(r.grow(2), Color(1.0, 0.85, 0.3, 0.5 + 0.4 * sin(t * 0.2)))
@@ -2374,9 +2387,12 @@ func _draw_prep() -> void:
 		if on:
 			buttons.append({"rect": r, "id": tl[0]})
 		rrect(Rect2(r.position + Vector2(0, 2), r.size), Color(0, 0, 0, 0.4))
-		rrect(r, UI["lacquer"].lerp(tl[3], 0.1 if hov else 0.0))
-		rline(r, tl[3] if on else Color("4a4458"))
-		rrect(Rect2(r.position + Vector2(6, 5), Vector2(30, 30)), UI["deep"])
+		# 메뉴 칸: Codex 그림 v2 나무 판 (못 쓰면 어두운 판) — 2026-12-02 UI 다듬기
+		if not nine("btn_sub_9" if on else "btn_off_9", r, 8, Color(1.12, 1.12, 1.12) if hov else Color.WHITE):
+			rrect(r, UI["lacquer"].lerp(tl[3], 0.1 if hov else 0.0))
+			rline(r, tl[3] if on else Color("4a4458"))
+		if not nine("chip_slot_9", Rect2(r.position + Vector2(6, 5), Vector2(30, 30)), 8):
+			rrect(Rect2(r.position + Vector2(6, 5), Vector2(30, 30)), UI["deep"])
 		draw_icon(tl[4], r.position + Vector2(9, 8), 2.0)
 		text(r.position + Vector2(44, 27), tl[1], tl[3] if on else Color("6b6478"), 20)   # 제목만 (2026-12-01)
 		text(r.position + Vector2(202, 26), "›", tl[3] if on else Color("6b6478"))
@@ -3405,7 +3421,7 @@ func _draw_card(r: Dictionary, p: Vector2, age: int) -> void:
 	draw_set_transform(p, 0.0, Vector2(sc, sc))
 	var rect := Rect2(-58, -62, 116, 124)
 	rrect(Rect2(rect.position + Vector2(0, 3), rect.size), Color(0, 0, 0, 0.45))
-	if not nine("card_9", rect, 6, Color.WHITE.lerp(gc, 0.55)):
+	if not card_box(rect, Color.WHITE.lerp(gc, 0.55)):
 		rrect(rect, UI["lacquer"])
 		rline(rect, gc)
 	text(Vector2(-50, -44), PD.GRADE_NAME[g], gc)
@@ -3439,7 +3455,7 @@ func _draw_card_small(r: Dictionary, p: Vector2, age: int) -> void:
 	draw_set_transform(p, 0.0, Vector2(sc, sc))
 	var rect := Rect2(-29, -42, 58, 84)
 	rrect(Rect2(rect.position + Vector2(0, 2), rect.size), Color(0, 0, 0, 0.45))
-	if not nine("card_9", rect, 6, Color.WHITE.lerp(gc, 0.55)):
+	if not card_box(rect, Color.WHITE.lerp(gc, 0.55)):
 		rrect(rect, UI["lacquer"])
 		rline(rect, gc)
 	if r["tier"] != "normal":
@@ -3756,8 +3772,9 @@ func _draw_yobyeon_card(r: Rect2) -> void:
 	# 금빛 두 줄 테두리 + 안쪽 위가 은은한 금빛 (움직이지 않는다) + 왼쪽 위 낙관
 	var gold := Color("d9a441")
 	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(r.size.x - 4, r.size.y * 0.35)), Color(1.0, 0.8, 0.4, 0.07))
-	draw_rect(r.grow(-1), gold, false, 2.0)
-	draw_rect(r.grow(-4), Color(1.0, 0.85, 0.5, 0.35), false, 1.0)
+	if tex("ui/card_yobyeon_9") == null:   # Codex 그림 v2 가 있으면 카드 바탕으로 이미 그렸다
+		draw_rect(r.grow(-1), gold, false, 2.0)
+		draw_rect(r.grow(-4), Color(1.0, 0.85, 0.5, 0.35), false, 1.0)
 	_draw_yobyeon_seal(r.position + Vector2(11, 11), 1.0)
 
 
@@ -3770,6 +3787,13 @@ func _draw_yobyeon_seal(c: Vector2, k: float) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -h * 0.75), c + Vector2(h * 0.55, h * 0.1), c + Vector2(h * 0.3, h * 0.6),
 		c + Vector2(-h * 0.3, h * 0.6), c + Vector2(-h * 0.55, h * 0.1)]), w)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -h * 0.1), c + Vector2(h * 0.25, h * 0.35), c + Vector2(-h * 0.25, h * 0.35)]), Color("b8322a"))
+
+
+## 병사 카드 바탕: Codex 그림 v2 (흰 테·윗띠를 등급 색으로 물들임), 없으면 예전 그림
+func card_box(r: Rect2, mod: Color) -> bool:
+	if r.size.x >= 18.0 and r.size.y >= 18.0 and nine("card_frame_9", r, 8, mod):
+		return true
+	return nine("card_9", r, 6, mod)
 
 
 ## 합치기 구슬: ●●○ (같은 병사 셋이면 별 하나 위로)
@@ -3790,7 +3814,7 @@ func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := C
 	var hov: bool = r.has_point(get_local_mouse_position())
 	if hov:
 		hover_sid = s["id"]
-	if not nine("card_9", r, 5, Color.WHITE.lerp(gc, 0.6).lightened(0.1 if hov else 0.0)):
+	if not card_box(r, Color.WHITE.lerp(gc, 0.6).lightened(0.1 if hov else 0.0)):
 		rrect(r, UI["lacquer"])
 		rline(r, gc)
 	if picked and pick_col.r >= 0.0:
@@ -4040,7 +4064,7 @@ func _draw_codex() -> void:
 	for i in CODEX_TABS.size():
 		var tb: Array = CODEX_TABS[i]
 		var on: bool = codex_tab == tb[0]
-		button(Rect2(170 + i * 112, 13, 106, 22), tb[1], "ctab_" + tb[0], UI["gold"], true, on)
+		tab(Rect2(170 + i * 112, 13, 106, 22), tb[1], "ctab_" + tb[0], on)
 	match codex_tab:
 		"unit", "skill":
 			_draw_codex_roles()

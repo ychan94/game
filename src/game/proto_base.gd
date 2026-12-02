@@ -1235,8 +1235,15 @@ func button(rect: Rect2, label: String, id: String, color: Color = C["accent"], 
 		tint = tint.lightened(0.15)
 	if not enabled:
 		tint = Color(0.36, 0.34, 0.4)   # 못 누르는 버튼: 어둡게 (글자는 아래에서 밝게 골라 읽히게)
+	# 2026-12-02 UI 다듬기 (Codex 그림 v2): 주 버튼 붉은 옻칠 · 보조 버튼 나무 · 못 누르는 버튼 — 물들이지 않고 그대로
 	var art_name := "button_primary_9" if primary else "button_9"
-	var art: bool = nine(art_name, r, 6, tint)
+	var v2: bool = tex("ui/btn_main_9") != null and r.size.y >= 18.0
+	if v2:
+		art_name = "btn_off_9" if not enabled else (("btn_main_down_9" if down else "btn_main_9") if primary else "btn_sub_9")
+		tint = Color(1.12, 1.12, 1.12) if hover else Color.WHITE
+		if down:
+			r.position.y -= 1   # 누른 그림이 스스로 1px 내려가 있다
+	var art: bool = nine(art_name, r, 8 if v2 else 6, tint)
 	if not art:
 		rrect(r, fill)
 		draw_rect(Rect2(r.position + Vector2(2, 1), Vector2(r.size.x - 4, 1)), Color(1, 1, 1, 0.08 if not primary else 0.25))
@@ -1247,6 +1254,9 @@ func button(rect: Rect2, label: String, id: String, color: Color = C["accent"], 
 		var avg: Color = _tex_avg(art_name)
 		bg = Color(avg.r * tint.r, avg.g * tint.g, avg.b * tint.b)
 	var tc: Color = _readable_on(bg, edge.lightened(0.15) if not (primary or art) else Color(0, 0, 0, 0), 4.5 if enabled else 3.0)
+	if v2:
+		# 새 그림: 주 버튼은 한지색, 보조 버튼은 그 버튼 색(금빛 등)을 글자에, 못 누르는 버튼은 회색
+		tc = Color("f6e8d0") if primary and enabled else (_readable_on(bg, color.lightened(0.2), 4.5) if enabled else Color("8a8296"))
 	if not enabled:
 		tc.a = 0.85
 	var lab := fit(label, r.size.x - 8.0)
@@ -1312,11 +1322,14 @@ func panel(rect: Rect2, title := "", tone: Color = Color(0, 0, 0, 0)) -> void:
 	var edge: Color = UI["bronze"] if tone.a == 0.0 else tone
 	rrect(Rect2(rect.position + Vector2(0, 3), rect.size), Color(0, 0, 0, 0.35))
 	var g: Color = UI["gold"] if tone.a == 0.0 else tone
-	if not nine("panel_9", rect, 8, Color.WHITE if tone.a == 0.0 else Color.WHITE.lerp(tone, 0.5)):
+	var pv2: bool = tex("ui/panel_lacquer_9") != null and rect.size.x >= 26.0 and rect.size.y >= 26.0
+	if pv2:
+		nine("panel_lacquer_9", rect, 12, Color.WHITE if tone.a == 0.0 else Color.WHITE.lerp(tone, 0.35))
+	elif not nine("panel_9", rect, 8, Color.WHITE if tone.a == 0.0 else Color.WHITE.lerp(tone, 0.5)):
 		rrect(rect, UI["lacquer"])
 		rline(rect, edge)
 		draw_rect(Rect2(rect.position + Vector2(3, 3), rect.size - Vector2(6, 6)), UI["line"], false, 1.0)
-	var corner := tex("ui/panel_corner")
+	var corner := tex("ui/panel_corner_gold") if pv2 else tex("ui/panel_corner")
 	if corner != null:
 		# 왼쪽 위 장식 한 장을 뒤집어 네 모서리에
 		var cs: Vector2 = corner.get_size()
@@ -1324,7 +1337,7 @@ func panel(rect: Rect2, title := "", tone: Color = Color(0, 0, 0, 0)) -> void:
 			for fy2 in [1.0, -1.0]:
 				var at := Vector2(rect.position.x if fx2 > 0 else rect.end.x, rect.position.y if fy2 > 0 else rect.end.y)
 				draw_set_transform(at, 0.0, Vector2(fx2, fy2))
-				draw_texture_rect(corner, Rect2(Vector2(-2, -2), cs), false, Color.WHITE if tone.a == 0.0 else Color.WHITE.lerp(tone, 0.5))
+				draw_texture_rect(corner, Rect2(Vector2(-3, -3) if pv2 else Vector2(-2, -2), cs), false, Color.WHITE if tone.a == 0.0 else Color.WHITE.lerp(tone, 0.5))
 		draw_set_transform(Vector2.ZERO)
 	else:
 		for cx in [rect.position.x + 1, rect.end.x - 7]:
@@ -1336,15 +1349,70 @@ func panel(rect: Rect2, title := "", tone: Color = Color(0, 0, 0, 0)) -> void:
 	if title != "":
 		var tw: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 16.0
 		var tr := Rect2(rect.position + Vector2(10, -8), Vector2(tw, 16))
+		if pv2 and tex("ui/name_tag_9") != null:
+			# 한지 이름표 + 먹 글씨 (2026-12-02)
+			nine("name_tag_9", Rect2(tr.position - Vector2(0, 1), tr.size + Vector2(0, 3)), 6)
+			draw_string(font, (tr.position + Vector2(8, 12)).round(), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("2a1a14") if tone.a == 0.0 else tone.darkened(0.55))
+			return
 		if not nine("title_plate_9", tr, 5, Color.WHITE if tone.a == 0.0 else Color.WHITE.lerp(tone, 0.5)):
 			rrect(tr, UI["lacquer"])
 			rline(tr, g)
 		draw_string(font, (tr.position + Vector2(8, 12)).round(), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, g)
 
 
+## 탭 (2026-12-02): 고른 탭은 한지, 안 고른 탭은 어두운 판. 그림이 없으면 버튼으로
+func tab(rect: Rect2, label: String, id: String, on: bool, enabled := true) -> void:
+	if tex("ui/tab_on_9") == null:
+		button(rect, label, id, UI["gold"], enabled, on)
+		return
+	if enabled:
+		buttons.append({"rect": rect, "id": id})
+	var hover := enabled and not on and rect.has_point(get_local_mouse_position())
+	var r := rect
+	if on:
+		r = Rect2(rect.position - Vector2(0, 3), rect.size + Vector2(0, 3))   # 고른 탭은 조금 높게
+	nine("tab_on_9" if on else "tab_off_9", r, 8, Color(1.15, 1.15, 1.15) if hover else (Color.WHITE if enabled else Color(0.6, 0.6, 0.65)))
+	var tc: Color = Color("2a1a14") if on else (Color("d8ccb8") if enabled else Color("6b6478"))
+	var lab := fit(label, r.size.x - 8.0)
+	var w: float = font_bold.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_string(font_bold, (r.position + Vector2((r.size.x - w) / 2.0, r.size.y / 2.0 + 5.0)).round(), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tc)
+
+
+## 켜기/끄기·고르기 판 (2026-12-02): 홈 안에서 고른 칸만 청자 손잡이. ids[i] 를 누르면 그 칸
+func segmented(rect: Rect2, labels: Array, ids: Array, cur: int) -> void:
+	if tex("ui/toggle_track_9") == null:
+		var w0: float = (rect.size.x - (labels.size() - 1) * 6.0) / labels.size()
+		for i in labels.size():
+			button(Rect2(rect.position.x + i * (w0 + 6.0), rect.position.y, w0, rect.size.y), labels[i], ids[i], UI["gold"] if i == cur else C["dim"], true, i == cur)
+		return
+	nine("toggle_track_9", rect, 7)
+	var n: int = labels.size()
+	var w: float = (rect.size.x - 6.0) / n
+	for i in n:
+		var cr := Rect2(rect.position.x + 3.0 + i * w, rect.position.y + 3.0, w, rect.size.y - 6.0)
+		buttons.append({"rect": cr, "id": ids[i]})
+		var hov: bool = i != cur and cr.has_point(get_local_mouse_position())
+		if i == cur:
+			nine("toggle_knob_9", cr, 6)
+		elif hov:
+			draw_rect(cr.grow(-1), Color(1, 1, 1, 0.06))
+		var lab := fit(labels[i], w - 6.0)
+		var lw: float = font_bold.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		draw_string(font_bold, (cr.position + Vector2((w - lw) / 2.0, cr.size.y / 2.0 + 5.0)).round(), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+			Color("10201a") if i == cur else Color("a89cb4"))
+
+
+## 아이콘 받침 (둥근 놋쇠 고리) — 칩 아이콘 뒤에
+func medal(c: Vector2) -> void:
+	var tx := tex("ui/medal")
+	if tx != null:
+		draw_circle(c, 7.0, Color("120d14"))
+		draw_texture_rect(tx, Rect2(c - tx.get_size() / 2.0, tx.get_size()), false)
+
+
 ## 자원 알약: 아이콘 + 값 (icon_fn 이 그리는 아이콘 자리는 왼쪽 12px)
 func chip(r: Rect2, value: String, col: Color) -> void:
-	if not nine("chip_9", r, 6):
+	if not (r.size.y >= 16.0 and nine("chip_slot_9", r, 8)) and not nine("chip_9", r, 6):
 		rrect(r, UI["deep"])
 		rline(r, UI["bronze"])
 	draw_string(font_bold, (r.position + Vector2(18, r.size.y / 2.0 + 5.0)).round(), fit(value, r.size.x - 20.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)

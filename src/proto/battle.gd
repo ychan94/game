@@ -507,7 +507,7 @@ func _act(u: U) -> void:
 		for o in units:
 			if o.alive and o.team == "enemy" and o.pos.distance_to(u.pos) < D.CHEOYONG_AURA:
 				o.slow_t = maxi(o.slow_t, 2)
-	if u.team == "ally" and u.tier == "legend":
+	if u.team == "ally" and u.tier == "legend" and D.LEGEND_SPECIAL:
 		u.special_t -= 1
 		if u.special_t <= 0:
 			u.special_t = D.SPECIAL_EVERY

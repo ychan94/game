@@ -3547,7 +3547,6 @@ func draw_result(win: bool, retry: String) -> void:
 		"남은 마을 체력  %d%%" % roundi(100.0 * battle.village_hp / PD.VILLAGE_HP),
 		"처치  %d" % battle.stats["kills"],
 		"합동 기술  %d번" % battle.stats["synergies"],
-		"%s 특수기  %d번" % ["요변" if view_style == "kiln" else "전설", battle.stats["specials"]],
 		"걸린 시간  %.1f초" % (battle.frame / 60.0),
 	]
 	var y := 170.0

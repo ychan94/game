@@ -12,7 +12,7 @@ const SYNERGY_NAME := {"water": "해일", "fire": "화염 파도", "earth": "지
 
 # ---------- 품질 ----------
 const TIERS := ["normal", "fine", "legend"]
-const TIER_MUL := {"normal": 1.0, "fine": 1.5, "legend": 2.6}
+const TIER_MUL := {"normal": 1.0, "fine": 1.5, "legend": 3.3}   # 요변 2.6 → 3.3 (2026-12-02 특수기를 끈 만큼 기본 힘으로)
 const TIER_NAME_KILN := {"normal": "보통", "fine": "상품", "legend": "요변"}
 const TIER_NAME_NEST := {"normal": "보통", "fine": "희귀", "legend": "전설"}
 
@@ -318,7 +318,8 @@ const FIRE_SPLASH := 0.3         # 주변 적에게 피해의 30%
 const SLOW_FRAMES := 45          # 청자 평타 느려짐 0.75초 (예전 1.5초)
 const SLOW_MUL := 0.65           # 느려지면 걸음 65% (예전 50%)
 const KNOCKBACK := 14.0
-const SPECIAL_EVERY := 360       # 요변·전설은 6초마다 혼자 특수기
+const SPECIAL_EVERY := 360       # 요변·전설은 6초마다 혼자 특수기 (LEGEND_SPECIAL 이 켜졌을 때만)
+const LEGEND_SPECIAL := false     # 2026-12-02 "요변 애들이 중간중간에 왜 갑자기 빛나는지도 모르겠는데, 이 부분은 없애줘" → 끔 (요변은 힘 2.6배만)
 const SYNERGY_COUNT := 3         # (예전) 같은 속성 3이면 합동 기술 — 2026-11-28 부터 병사 조합 합동 기술(COMBOS)로 바뀜
 ## 합동 기술: 부대에 필요한 병사가 모두 있으면, 로비에서 고른 하나만 쓴다 (2026-11-28 "병사 조합에 따른 합동 공격 ... 무조건 1개만 선택")
 ## needs: 꼭 있어야 하는 병사들, any: [후보 병사들, 몇 종] (신화처럼 고르는 조건), element: 파도·컷신 빛깔

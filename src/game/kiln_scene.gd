@@ -119,6 +119,7 @@ func _continue_run() -> void:
 		_new_run()
 		return
 	run = r
+	run.to_stage_mode()   # 예전 방식으로 저장된 판도 스테이지 지도로 (지나온 밤은 깬 것으로)
 	kiln = run.kiln
 	state = "prep"
 	selected = -1
@@ -664,6 +665,7 @@ func _new_run() -> void:
 	run = KilnRun.new(int(Time.get_unix_time_from_system()), meta.effects() if meta != null else {})
 	if PD.DEMO:
 		run.last_chapter = PD.DEMO_LAST_CHAPTER
+	run.stage_mode = true   # 2026-12-02 스테이지 지도
 	kiln = run.kiln
 	state = "prep"
 	selected = -1
@@ -779,6 +781,8 @@ func _physics_process(_d: float) -> void:
 		"records":
 			if clicked("back") or pressed(KEY_ESCAPE):
 				state = "title"
+		"stages":
+			_stages_input()
 		"prep", "gacha", "shop", "equip":
 			_prep_input()
 			for i in drawn_at:
@@ -890,8 +894,9 @@ func _physics_process(_d: float) -> void:
 				clear_battle_fx()
 				end_wait = 48
 				music("")
-				var end_s: String = "lose" if run.state == "lost" else ("chapter_clear" if (run.chapter_cleared or run.state == "won") else "win")
-				if run.state == "won" and _audio("res://assets/audio/sfx/all_clear.ogg") != null:
+				var lost_now: bool = run.state == "lost" or (run.stage_mode and run.last_lost)
+				var end_s: String = "lose" if lost_now else ("chapter_clear" if (run.chapter_cleared or run.state == "won") else "win")
+				if (run.state == "won" or run.all_cleared) and _audio("res://assets/audio/sfx/all_clear.ogg") != null:
 					end_s = "all_clear"
 				elif end_s == "win" and battle.result == "hold" and _audio("res://assets/audio/sfx/night_hold.ogg") != null:
 					end_s = "night_hold"
@@ -900,7 +905,12 @@ func _physics_process(_d: float) -> void:
 				last_rank = -1
 				if run.chapter_cleared or run.state == "won":
 					last_rank = meta.add_record(fought.x, run.last_chapter_time, "%d명" % run.army.size())
-				if run.state in ["lost", "won"]:
+				if run.stage_mode:
+					if not run.last_lost:
+						meta.lord_exp += 1   # 군주 단계: 깬 스테이지마다 (다시 깨도)
+					if run.chapter_cleared:
+						new_best = meta.note_run(fought.x, fought.y, run.total_kills, run.all_cleared)
+				elif run.state in ["lost", "won"]:
 					KilnRun.clear_save()
 					meta.lord_exp += run.nights_cleared   # 군주 단계: 넘긴 밤만큼
 					new_best = meta.note_run(fought.x, fought.y, run.total_kills, run.state == "won")
@@ -918,6 +928,11 @@ func _physics_process(_d: float) -> void:
 				shake = maxf(shake, 9.0)
 			if end_t < 56:
 				pass
+			elif run.stage_mode and run.last_lost and clicked("retry"):
+				battle = null
+				selected = -1
+				_save_run()
+				_open_stages()   # 진 스테이지를 다시 (지도에서 바로 고른 채로)
 			elif pressed(KEY_ENTER) or pressed(KEY_KP_ENTER) or clicked("next"):
 				if run.state == "prep":
 					state = "prep"
@@ -1181,7 +1196,150 @@ func _prep_input() -> void:
 		_tut_done("fire")
 	elif state == "prep" and run.can_start_night() and (clicked("night_go") or pressed(KEY_ENTER) or pressed(KEY_KP_ENTER)):
 		_tut_done("full")
-		_open_deploy()
+		if run.stage_mode:
+			_open_stages()
+		else:
+			_open_deploy()
+
+
+# ---------------- 스테이지 지도 (2026-12-02) ----------------
+var stage_ch := 1                 # 지도에서 보는 챕터
+var stage_pick := Vector2i(1, 1)  # 고른 스테이지
+
+func _open_stages() -> void:
+	stage_pick = Vector2i(run.chapter, run.night)
+	stage_ch = run.chapter
+	state = "stages"
+
+
+func _stages_input() -> void:
+	if clicked("lobby") or pressed(KEY_ESCAPE):
+		state = "prep"
+		return
+	var last: int = mini(run.last_chapter, PD.CHAPTERS.size())
+	for c in range(1, PD.CHAPTERS.size() + 1):
+		if clicked("stch_%d" % c) and c <= last and run.stage_unlocked(c, 1):
+			stage_ch = c
+			stage_pick = Vector2i(c, 1)
+			for n in range(PD.KILN_NIGHTS, 0, -1):
+				if run.stage_unlocked(c, n):
+					stage_pick = Vector2i(c, n)
+					break
+	for n in range(1, PD.KILN_NIGHTS + 1):
+		if clicked("stn_%d" % n) and run.stage_unlocked(stage_ch, n):
+			stage_pick = Vector2i(stage_ch, n)
+			sfx("click")
+	if pressed(KEY_LEFT) and run.stage_unlocked(stage_pick.x, stage_pick.y - 1):
+		stage_pick.y -= 1
+	if pressed(KEY_RIGHT) and run.stage_unlocked(stage_pick.x, stage_pick.y + 1):
+		stage_pick.y += 1
+	if (clicked("stage_go") or pressed(KEY_ENTER) or pressed(KEY_KP_ENTER)) and run.can_start_night():
+		if run.select_stage(stage_pick.x, stage_pick.y):
+			_open_deploy()
+
+
+## 스테이지 자리 (지도 위 구불구불한 길)
+func _stage_node_pos(n: int) -> Vector2:
+	return Vector2(70.0 + (n - 1) * 100.0, 196.0 + (-22.0 if n % 2 == 0 else 18.0))
+
+
+func _draw_stages() -> void:
+	_draw_topbar("출전", true)
+	var last: int = mini(run.last_chapter, PD.CHAPTERS.size())
+	# 챕터 칸
+	for c in range(1, PD.CHAPTERS.size() + 1):
+		var r := Rect2(8 + (c - 1) * 126, 54, 122, 26)
+		var open: bool = c <= last and run.stage_unlocked(c, 1)
+		var on: bool = c == stage_ch
+		if open:
+			buttons.append({"rect": r, "id": "stch_%d" % c})
+		rrect(r, UI["lacquer"].lightened(0.08) if on else UI["deep"])
+		rline(r, UI["gold"] if on else (UI["bronze"] if open else Color("3a3346")))
+		var done: bool = run.is_cleared(c, PD.KILN_NIGHTS)
+		var lab: String = "%d %s" % [c, PD.CHAPTERS[c - 1]["name"]]
+		if c > last:
+			lab = "%d 정식판" % c
+		elif not open:
+			lab = "%d  잠김" % c
+		text(r.position + Vector2(0, 18), fit(lab, 112.0), (UI["gold"] if on else C["text"]) if open else Color("6b6478"), 13, 122.0, HORIZONTAL_ALIGNMENT_CENTER)
+		if done:
+			draw_circle(r.position + Vector2(112, 8), 3.0, C["good"])
+	# 지도: 그 챕터 전장 그림을 바탕으로
+	var mr := Rect2(8, 86, 624, 210)
+	var bg := tex("field/battlefield_ch%d" % stage_ch) if stage_ch > 1 else tex("field/battlefield")
+	if bg != null:
+		draw_texture_rect(bg, mr, false, Color(0.55, 0.55, 0.6))
+	else:
+		rrect(mr, UI["deep"])
+	draw_rect(mr, Color(0, 0, 0, 0.25))
+	rline(mr, UI["bronze"])
+	var ci: Dictionary = PD.CHAPTERS[stage_ch - 1]
+	text(Vector2(20, 108), "챕터 %d · %s" % [stage_ch, ci["name"]], UI["gold"], 18)
+	# 길
+	for n in range(1, PD.KILN_NIGHTS):
+		var a := _stage_node_pos(n)
+		var b := _stage_node_pos(n + 1)
+		var lit: bool = run.is_cleared(stage_ch, n)
+		for k in 8:
+			var q: Vector2 = a.lerp(b, (k + 0.5) / 8.0)
+			draw_circle(q, 2.0, Color(1.0, 0.85, 0.45, 0.9) if lit else Color(0.5, 0.45, 0.4, 0.6))
+	# 스테이지 자리
+	for n in range(1, PD.KILN_NIGHTS + 1):
+		var p := _stage_node_pos(n)
+		var open2: bool = run.stage_unlocked(stage_ch, n)
+		var clr: bool = run.is_cleared(stage_ch, n)
+		var boss: bool = n == PD.KILN_NIGHTS
+		var picked: bool = stage_pick == Vector2i(stage_ch, n)
+		var rad: float = 22.0 if boss else 17.0
+		if open2:
+			buttons.append({"rect": Rect2(p - Vector2(rad, rad), Vector2(rad, rad) * 2.0), "id": "stn_%d" % n})
+		if open2 and not clr:
+			glow(self, p, rad + 18.0, Color(1.0, 0.75, 0.3, 0.25 + 0.12 * sin(t * 0.12)))   # 다음에 깰 곳
+		draw_circle(p + Vector2(0, 3), rad, Color(0, 0, 0, 0.45))
+		var face: Color = (Color("8a2a24") if boss else Color("3a2e26")) if open2 else Color("24202a")
+		draw_circle(p, rad, face)
+		draw_arc(p, rad, 0, TAU, 32, (UI["gold"] if clr else Color("c9b890")) if open2 else Color("4a4458"), 2.0)
+		if picked:
+			draw_arc(p, rad + 4.0, 0, TAU, 36, Color(1, 1, 1, 0.95), 2.0)
+		if not open2:
+			draw_rect(Rect2(p + Vector2(-5, -2), Vector2(10, 8)), Color("6b6478"))
+			draw_arc(p + Vector2(0, -2), 4.0, PI, TAU, 10, Color("6b6478"), 2.0)
+		elif boss:
+			var bk: String = ci["boss"]
+			if tex("enemy/" + bk) != null:
+				draw_sprite("enemy/" + bk, p + Vector2(0, -2), 0.9)
+			else:
+				text(p + Vector2(-20, 6), "대장", C["text"], 14, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
+		else:
+			text(p + Vector2(-20, 7), "%d" % n, C["text"] if not clr else UI["gold"], 18, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
+		# 별 (깬 곳)
+		if clr:
+			var st: int = run.stage_stars(stage_ch, n)
+			for i in 3:
+				var sp := p + Vector2((i - 1) * 9.0, rad + 9.0)
+				if i < st:
+					_draw_stars(sp, 1)
+				else:
+					draw_circle(sp, 2.0, Color("4a3e2a"))
+		text(p + Vector2(-40, -rad - 6), "대장" if boss else ("밤 %d" % n), UI["muted"] if open2 else Color("5a5466"), 11, 80.0, HORIZONTAL_ALIGNMENT_CENTER)
+	# 고른 스테이지 정보
+	var ir := Rect2(8, 302, 410, 40)
+	rrect(ir, UI["deep"])
+	rline(ir, UI["bronze"])
+	var sc: int = stage_pick.x
+	var sn: int = stage_pick.y
+	var repeat: bool = run.is_cleared(sc, sn)
+	var head := "스테이지 %d-%d" % [sc, sn] + ("  ·  대장 %s" % PD.ENEMIES[PD.CHAPTERS[sc - 1]["boss"]]["name"] if sn == PD.KILN_NIGHTS else "")
+	text(Vector2(18, 318), head, UI["gold"], 14)
+	text(Vector2(18, 336), "이미 깬 곳 — 보상 절반" if repeat else "처음 — 보상 모두 · 별 3개면 불씨", C["good"] if not repeat else UI["muted"], 11)
+	# 나오는 적 (그림)
+	var ks: Array = PD.chapter_enemies(sc)
+	for i in mini(ks.size(), 6):
+		var ep := Vector2(250 + i * 28, 334)
+		if tex("enemy/" + ks[i]) != null:
+			draw_sprite("enemy/" + ks[i], ep, 0.7)
+	button(Rect2(426, 302, 206, 40), "출전 → 배치  (Enter)", "stage_go", UI["gold"], run.can_start_night(), true)
+	text(Vector2(8, 360), "깬 스테이지는 언제든 다시 할 수 있습니다. 지면 판이 끝나지 않고 그 스테이지를 다시 하면 됩니다.", UI["muted"], 11, 624.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## 배치 화면 열기: 전장에 병사를 미리 세워 두고 끌어서 옮긴다 (전투는 아직 안 돈다)
@@ -1729,6 +1887,8 @@ func _draw() -> void:
 				_draw_preview()
 		"gacha":
 			_draw_gacha()
+		"stages":
+			_draw_stages()
 		"shop":
 			_draw_shop()
 		"equip":
@@ -2039,7 +2199,7 @@ func _draw_topbar(title := "", back := false) -> void:
 		# 왼쪽 위: 군주 도장 + 이름, 그 아래 챕터·아침
 		_draw_lord_seal(Vector2(12, 9), 30.0)
 		text(Vector2(48, 20), fit(meta.lord_name if meta.lord_name != "" else "이름 없는 군주", 104.0), UI["gold"])
-		text(Vector2(48, 40), fit("챕터 %d · 아침 %d/%d" % [run.chapter, run.night, PD.KILN_NIGHTS], 106.0), C["text"])
+		text(Vector2(48, 40), fit(("다음 스테이지 %d-%d" % [run.chapter, run.night]) if run.stage_mode else ("챕터 %d · 아침 %d/%d" % [run.chapter, run.night, PD.KILN_NIGHTS]), 106.0), C["text"])
 		# (2026-12-02 "마을 체력은 왜 보이고, 오늘 밤 적 체력 1.9배는 뭐하러") 로비에서는 뺐다 — 마을은 전투 화면 위에 있다.
 		# 남긴 것: 챕터 이름, 대장이 나오는 밤이면 그 이름만
 		text(Vector2(160, 20), fit(ci["name"], 136.0), UI["muted"])
@@ -2264,7 +2424,7 @@ func _draw_prep() -> void:
 	# 아래 큰 버튼 — 가마가 비면 '불 지피기' 는 빼고 '밤 맞이하기' 하나만 크게 (지금 할 일이 하나뿐)
 	if not kiln_empty:
 		button(Rect2(6, 348, 310, 30), "가마에 불 지피기  (스페이스)", "fire_go", Color("ff9a6a"), true)
-	var night_lab := "밤 맞이하기 → 배치  (Enter)"
+	var night_lab := ("출전 — 스테이지 고르기  (Enter)" if run.stage_mode else "밤 맞이하기 → 배치  (Enter)")
 	if not run.queue.is_empty():
 		night_lab = "가마를 먼저 여세요"
 	elif run.over_cap() > 0:
@@ -2821,7 +2981,7 @@ static func _ease_back(x: float) -> float:
 
 
 func _draw_night_end() -> void:
-	var lost: bool = run.state == "lost"
+	var lost: bool = run.state == "lost" or (run.stage_mode and run.last_lost)
 	var tone: Color = C["danger"] if lost else UI["gold"]
 	draw_rect(Rect2(Vector2.ZERO, VIEW), Color(0, 0, 0, 0.55 * clampf(end_t / 10.0, 0.0, 1.0)))
 	var py: float = lerpf(-260.0, 92.0, _ease_back((end_t - 4) / 16.0))
@@ -2830,7 +2990,23 @@ func _draw_night_end() -> void:
 	# 제목 판 (도장처럼 펼쳐짐)
 	var title := ""
 	var sub := ""
-	if run.state == "won" and run.last_chapter < PD.CHAPTERS.size():
+	if run.stage_mode:
+		# 스테이지 지도 (2026-12-02)
+		if lost:
+			title = "마을이 무너졌다"
+			sub = "스테이지 %d-%d — 부대를 다듬고 다시 도전" % [fought.x, fought.y]
+		elif run.all_cleared and run.last_chapter < PD.CHAPTERS.size():
+			title = "데모 클리어! 챕터 %d 대장 격파" % fought.x
+			sub = "챕터 %d부터는 정식판에서" % (fought.x + 1)
+		elif run.all_cleared:
+			title = "모든 챕터를 지켰다!"
+		elif run.chapter_cleared:
+			title = "챕터 %d 클리어!" % fought.x
+			sub = "다음 챕터 %s 열림" % PD.CHAPTERS[mini(fought.x, PD.CHAPTERS.size() - 1)]["name"]
+		else:
+			title = "스테이지 %d-%d 클리어" % [fought.x, fought.y]
+			sub = "다시 깬 곳 · 보상 절반" if run.last_repeat else ""
+	elif run.state == "won" and run.last_chapter < PD.CHAPTERS.size():
 		title = "데모 클리어! 챕터 %d 최종 보스 격파" % run.last_chapter
 		sub = "데모는 여기까지입니다 — 챕터 %d부터는 정식판에서" % (run.last_chapter + 1)
 	elif run.state == "won":
@@ -2909,7 +3085,12 @@ func _draw_night_end() -> void:
 			var nm: String = fit(items[i][1], w - 4.0)
 			text(Vector2(cx - font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0, py + 164), nm, C["text"])
 	if end_t >= 56:
-		if run.state == "prep":
+		if run.stage_mode and lost:
+			button(Rect2(160, py + 184, 150, 30), "로비로  (Enter)", "next", UI["gold"], true, true)
+			button(Rect2(330, py + 184, 150, 30), "다시 도전", "retry", UI["gold"])
+		elif run.stage_mode:
+			button(Rect2(220, py + 184, 200, 30), "로비로  (Enter)", "next", UI["gold"], true, true)
+		elif run.state == "prep":
 			button(Rect2(220, py + 184, 200, 30), "다음 챕터로  (Enter)" if run.chapter_cleared else "다음 아침  (Enter)", "next", UI["gold"], true, true)
 		else:
 			button(Rect2(160, py + 184, 150, 30), "처음 화면  (Enter)", "next", UI["gold"], true, true)

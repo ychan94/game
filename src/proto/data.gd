@@ -715,6 +715,7 @@ const TACTICS := {
 }
 const TACTIC_RARE_NAME := {"common": "일반", "rare": "희귀", "hero": "영웅"}
 const NIGHT_ATK_GROWTH := 0.10    # 밤마다 도깨비 공격력 +10% (2026-12-01 "피가 줄어드는 것도 안 보이고 … 공격을 거의 못하는")
+const STAGE_REPEAT_REWARD := 0.5   # 이미 깬 스테이지를 다시 하면 보상 절반 (2026-12-02 사용자 고름)
 const SKILL_RETRY := 15           # 스킬이 닿는 적이 없으면 0.25초 뒤 다시 본다
 const NIGHT_HP_GROWTH := 0.45     # 챕터 안에서 밤마다 도깨비 체력 +45% (봇 균형 검사)
 ## '완승 아니면 완패' 막기 (2026-11-28 "완승 아니면 완패 현상은 고쳐야"):

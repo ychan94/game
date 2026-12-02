@@ -1463,3 +1463,48 @@ func test_favorite_protected() -> bool:
 	check(run.sacrifice([s["id"]])["count"] == 0, "즐겨찾기는 가마에 바쳐지지 않는다")
 	check(not run.toggle_fav(s["id"]) and run.release(s["id"]), "끄면 다시 보낼 수 있다")
 	return true
+
+
+## 2026-12-02 스테이지 지도: 1-1 만 열림 → 깨면 다음이 열림 · 지면 판이 끝나지 않음 · 다시 깨면 보상 절반
+func test_stage_map() -> bool:
+	var run = KilnRun.new(11)
+	run.stage_mode = true
+	run.clay = 0
+	check(run.stage_unlocked(1, 1) and not run.stage_unlocked(1, 2) and not run.stage_unlocked(2, 1), "처음에는 1-1 만 열림")
+	check(not run.select_stage(1, 3), "안 열린 스테이지는 못 고른다")
+	# 이긴 밤 (적 없이 바로 끝)
+	var win_night := func() -> void:
+		var b = run.start_night()
+		b.units = b.units.filter(func(u): return u.team == "ally")
+		b.spawn_queue = []
+		b.step()
+		run.end_night(b)
+	win_night.call()
+	check(run.state == "prep" and run.is_cleared(1, 1) and run.stage_unlocked(1, 2), "1-1 을 깨면 1-2 가 열린다")
+	check(run.chapter == 1 and run.night == 2, "다음 스테이지로 자리가 옮겨진다")
+	var clay_first: int = run.last_loot["clay"]
+	check(clay_first > 0 and not run.last_loot.get("repeat", false), "처음 깨면 보상 모두")
+	check(run.select_stage(1, 1), "깬 스테이지는 다시 고를 수 있다")
+	win_night.call()
+	check(run.last_repeat and run.last_loot["clay"] == int(floor(PD.CLAY_PER_NIGHT * PD.STAGE_REPEAT_REWARD)), "다시 깨면 흙 절반 (%d)" % run.last_loot["clay"])
+	# 지는 밤: 판이 끝나지 않고 그 자리 그대로
+	check(run.select_stage(1, 2), "1-2 고르기")
+	var b2 = run.start_night()
+	b2.units = b2.units.filter(func(u): return u.team == "enemy")
+	b2.village_hp = 0.0
+	b2.done = true
+	b2.result = "lose"
+	run.end_night(b2)
+	check(run.state == "prep" and run.last_lost and run.chapter == 1 and run.night == 2 and not run.is_cleared(1, 2), "지면 판이 끝나지 않고 그 스테이지 그대로")
+	# 챕터 대장을 깨면 다음 챕터가 열린다
+	for n in range(2, PD.KILN_NIGHTS + 1):
+		check(run.select_stage(1, n), "1-%d 고르기" % n)
+		win_night.call()
+	check(run.chapter_cleared and run.stage_unlocked(2, 1) and run.chapter == 2 and run.night == 1, "대장을 깨면 챕터 2 가 열린다")
+	# 예전 방식 판을 바꾸면 지나온 밤은 깬 것으로
+	var old = KilnRun.new(12)
+	old.chapter = 2
+	old.night = 3
+	old.to_stage_mode()
+	check(old.is_cleared(1, 6) and old.is_cleared(2, 2) and not old.is_cleared(2, 3) and old.stage_unlocked(2, 3), "예전 판: 지나온 밤까지 깬 것으로")
+	return true

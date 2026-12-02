@@ -182,6 +182,20 @@ func _all() -> void:
 	run.tickets = 4
 	k.selected = run.army[-2]["id"]
 	await _snap("p05c_kiln_prep_chapter2")
+	# 스테이지 지도 (2026-12-02): 챕터 1 다 깸 · 2-1~2-2 깸 → 2-3 이 다음
+	var was_mode: bool = run.stage_mode
+	var was_cleared: Dictionary = run.cleared.duplicate()
+	run.stage_mode = true
+	for n in range(1, 7):
+		run.cleared["1-%d" % n] = 3 if n != 4 else 2
+	run.cleared["2-1"] = 3
+	run.cleared["2-2"] = 1
+	k._open_stages()
+	k.stage_pick = Vector2i(2, 3)
+	await _snap("p05s_kiln_stages")
+	k.state = "prep"
+	run.stage_mode = was_mode
+	run.cleared = was_cleared
 	k.show_help = true
 	await _snap("p05d_kiln_help")
 	k.show_help = false

@@ -49,6 +49,12 @@ var last_chapter_time := 0.0     # 방금 넘긴 챕터의 시간
 var total_kills := 0
 var nights_cleared := 0
 var kiln_exp := 0                # 가마 정성 (제물로 쌓인다) → 가마 등급
+# 스테이지 지도 (2026-12-02 "챕터를 선택해서 진행하고 싶은데, 챕터랑 스테이지 선택하는 기능도 없어" → 스테이지 지도 · 다시 하면 보상 절반)
+var stage_mode := false          # 켜면: 깬 스테이지·다음 스테이지를 골라 싸우고, 져도 판이 끝나지 않는다
+var cleared := {}                # "챕터-밤" → 가장 좋은 별 (0~3)
+var last_lost := false           # 방금 스테이지에서 졌다 (화면용)
+var last_repeat := false         # 방금 스테이지는 이미 깬 곳이었다 (보상 절반)
+var all_cleared := false         # 마지막 챕터 대장을 처음 깼다 (화면용)
 var last_chapter: int = D.CHAPTERS.size()   # 이 판의 마지막 챕터 (데모는 D.DEMO_LAST_CHAPTER)
 
 
@@ -633,7 +639,7 @@ func start_night():
 	# 가마 불씨 위력: 그 밤 도깨비 체력 배율만큼 (챕터가 올라도 쓸모 있게)
 	b.ember_power = D.EMBER_BASE * chapter_info()["hp"] * (1.0 + D.NIGHT_HP_GROWTH * (mini(night, D.KILN_NIGHTS - 1) - 1))
 	b.draft_next = D.DRAFT_KILLS
-	b.village_hp = village_hp
+	b.village_hp = D.VILLAGE_HP if stage_mode else village_hp   # 스테이지마다 마을은 새로
 	b.combo_id = combo
 	b.combo_pow_mul = 1.0 + meta.get("combo_pow", 0.0)
 	b.combo_left = D.COMBO_USES + mini(1, int(meta.get("combo_uses", 0.0)))
@@ -820,6 +826,9 @@ func set_home(id: int, pos) -> void:
 
 
 func end_night(b) -> void:
+	if stage_mode:
+		_end_stage(b)
+		return
 	tactics = []
 	draft_offer = []
 	village_hp = maxf(0.0, b.village_hp)
@@ -877,6 +886,116 @@ func end_night(b) -> void:
 		return
 	village_hp = minf(D.VILLAGE_HP, village_hp + D.VILLAGE_REPAIR)
 	state = "prep"
+
+
+# ---------------- 스테이지 지도 ----------------
+static func stage_key(c: int, n: int) -> String:
+	return "%d-%d" % [c, n]
+
+
+func is_cleared(c: int, n: int) -> bool:
+	return cleared.has(stage_key(c, n))
+
+
+func stage_stars(c: int, n: int) -> int:
+	return int(cleared.get(stage_key(c, n), -1))
+
+
+## 열린 스테이지: 1-1, 깬 곳, 깬 곳 바로 다음 (챕터 마지막 밤을 깨면 다음 챕터 1)
+func stage_unlocked(c: int, n: int) -> bool:
+	if c < 1 or n < 1 or n > D.KILN_NIGHTS or c > mini(last_chapter, D.CHAPTERS.size()):
+		return false
+	if (c == 1 and n == 1) or is_cleared(c, n):
+		return true
+	if n > 1:
+		return is_cleared(c, n - 1)
+	return is_cleared(c - 1, D.KILN_NIGHTS)
+
+
+## 아직 안 깬 열린 스테이지 중 가장 앞 (다 깼으면 마지막)
+func next_stage() -> Vector2i:
+	for c in range(1, mini(last_chapter, D.CHAPTERS.size()) + 1):
+		for n in range(1, D.KILN_NIGHTS + 1):
+			if stage_unlocked(c, n) and not is_cleared(c, n):
+				return Vector2i(c, n)
+	return Vector2i(mini(last_chapter, D.CHAPTERS.size()), D.KILN_NIGHTS)
+
+
+func select_stage(c: int, n: int) -> bool:
+	if state != "prep" or not stage_unlocked(c, n):
+		return false
+	chapter = c
+	night = n
+	return true
+
+
+## 지금까지 지나온 판(예전 방식)을 스테이지 지도로: 지금 자리 앞은 모두 깬 것으로
+func to_stage_mode() -> void:
+	if stage_mode:
+		return
+	stage_mode = true
+	for c in range(1, chapter + 1):
+		for n in range(1, D.KILN_NIGHTS + 1):
+			if c < chapter or n < night:
+				cleared[stage_key(c, n)] = 3
+	village_hp = D.VILLAGE_HP
+
+
+## 스테이지 끝: 이기면 보상(다시 한 곳은 절반)·깬 표시·다음 스테이지로, 지면 그 자리 그대로 (판은 끝나지 않는다)
+func _end_stage(b) -> void:
+	tactics = []
+	draft_offer = []
+	last_kills = b.stats["kills"]
+	total_kills += last_kills
+	chapter_time += b.frame / float(D.FPS)
+	chapter_cleared = false
+	all_cleared = false
+	village_hp = D.VILLAGE_HP
+	last_lost = (b.result != "win" and b.result != "hold") or b.village_hp <= 0.0
+	last_repeat = is_cleared(chapter, night)
+	state = "prep"
+	if last_lost:
+		last_loot = {"tickets": 0, "clay": 0, "pearls": 0, "equip": [], "chapter_clay": 0, "boss": false, "stars": 0, "lost": true}
+		return
+	var boss_night := night >= D.KILN_NIGHTS
+	nights_cleared += 1
+	last_stars = D.night_stars(maxf(0.0, b.village_hp) / D.VILLAGE_HP)
+	var half: float = D.STAGE_REPEAT_REWARD if last_repeat else 1.0
+	var bm: float = (D.BOSS_REWARD_MUL if boss_night else 1.0) * half
+	var tk: int = 0
+	if last_stars >= 3:
+		tk = int(floor((D.TICKETS_PER_NIGHT + last_kills / D.TICKET_PER_KILLS + int(meta.get("night_tickets", 0.0))) * bm))
+	var cl: int = int(floor(D.CLAY_PER_NIGHT * bm)) if last_stars >= 1 else 0
+	if last_stars >= 3 and not last_repeat:
+		embers_earned += 1   # 불씨는 처음 ★3 으로 깰 때만
+	pearls += int(meta.get("night_pearls", 0.0) * half)
+	clay += int(meta.get("night_clay", 0.0) * half)
+	tickets += tk
+	clay += cl
+	last_reward = cl
+	var got: Array = []
+	if chapter >= D.EQUIP_FROM_CHAPTER:
+		for i in (D.EQUIP_BOSS if boss_night else D.EQUIP_PER_NIGHT):
+			if not last_repeat or rng.randf() < D.STAGE_REPEAT_REWARD:
+				got.append(_roll_equip(boss_night and i == 0 and not last_repeat))
+	inventory.append_array(got)
+	var pr: int = int(floor(last_kills / maxi(2, D.PEARL_PER_KILLS - int(meta.get("pearl_rate", 0.0))) * bm))
+	pearls += pr
+	restock()
+	free_rerolls = int(meta.get("free_reroll", 0.0))
+	last_loot = {"tickets": tk, "clay": cl, "pearls": pr, "equip": got, "chapter_clay": 0, "boss": boss_night, "stars": last_stars, "repeat": last_repeat}
+	cleared[stage_key(chapter, night)] = maxi(stage_stars(chapter, night), last_stars)
+	if boss_night and not last_repeat:
+		# 챕터를 처음 깼다: 챕터 흙 보너스 · 기록
+		chapter_cleared = true
+		clay += D.CLAY_PER_CHAPTER
+		last_loot["chapter_clay"] = D.CLAY_PER_CHAPTER
+		last_chapter_time = chapter_time
+		chapter_time = 0.0
+		all_cleared = chapter >= mini(last_chapter, D.CHAPTERS.size())
+	var nx: Vector2i = next_stage()
+	chapter = nx.x
+	night = nx.y
 
 
 # ---------------- 장비 (챕터 3부터) ----------------

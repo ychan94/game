@@ -953,13 +953,9 @@ func step_battle() -> void:
 				var sk_role: String = e.get("role", "")
 				var el_s: String = e.get("element", "")
 				if _audio("res://assets/audio/sfx/skill_%s.ogg" % sk_role) != null:
-					sfx("skill_" + sk_role, 1.0, 0.04)
-					if el_s != "":
-						sfx("skill_el_" + el_s, 1.0, 0.04)
+					sfx("skill_" + sk_role, 1.0, 0.04)   # 2026-12-02 "띵띵 소리 … 빼주면": 유약 덧소리(skill_el_*)는 뺐다
 				else:
 					sfx({"fire": "skill_fire", "water": "skill_water", "earth": "skill_earth"}.get(el_s, "skill"))
-				if e.get("star", 1) >= 4:
-					sfx("skill_hit_star5", 0.6, 0.0)   # 별 4 이상: 쓸 때 한 번만 (예전에는 맞는 적마다 2.5초 종소리)
 			"reinforce":
 				sfx("reinforce")
 			"tactic":
@@ -2373,7 +2369,8 @@ func hit_impact(e: Dictionary, d: Vector2) -> void:
 	light(e["pos"], (10.0 if tag == "skill" else 16.0) * power, Color(HIT_COL[kind].r, HIT_COL[kind].g, HIT_COL[kind].b, 0.45 if tag == "skill" else 0.7), 8)
 	# 소리: 공격 종류마다, 스킬은 유약마다 (별 4 이상은 더 웅장하게)
 	if tag == "skill":
-		sfx("skill_hit_" + (el if el != "" else "fire"), 0.9)
+		# 2026-12-02 "스킬 발동 될 때 띵띵 소리": 종소리 섞인 skill_hit_* 대신 둔탁한 타격음 (맞는 적이 여럿이어도 짧은 간격으로 한 번)
+		sfx("hit_" + kind if kind in ["fire", "water", "earth", "blade", "blunt", "arrow"] else "hit_big", 0.9, 0.08)
 	elif tag == "combo":
 		sfx("hit_" + kind, 0.9, 0.1)
 	else:

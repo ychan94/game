@@ -459,12 +459,21 @@ def seq(items):
     return out
 
 
+def ui_tap(amp=0.6, bright=1.0):
+    """나무 톡: 음높이가 거의 없는 짧은 나무 두드림 (걸러낸 잡음 + 낮게 떨어지는 짧은 몸통)"""
+    t = tt(0.07)
+    hit = fft_filter(noise(0.07), 600 * bright, 3800 * bright) * np.exp(-t / 0.006)
+    body = drum(260, 170, 0.07, 0.012, 0.0, 100, 600, 0.35)
+    return fade((hit * 1.2 + body) * amp, 0.0003, 0.01)
+
+
 def sfx_all():
     D4 = 293.66
     s = {}
-    s["click"] = drum(900, 700, 0.06, 0.012, 0.5, 2000, 8000, 0.6)                     # 나무 딸깍
-    s["confirm"] = seq([(0, pluck(587.3, 0.35, 0.8)), (0.07, pluck(880.0, 0.5, 0.8))])  # 두 음 뜯기
-    s["deny"] = seq([(0, pluck(311.1, 0.25, 0.7, 0.6)), (0.08, pluck(277.2, 0.35, 0.7, 0.6))])
+    # UI 소리 (2026-12-02 "띵띵 피아노 음 소리 … 안 어울리니까"): 음높이 있는 뜯는 소리 대신 나무·한지 소리
+    s["click"] = ui_tap(0.55)                                                         # 나무 톡
+    s["confirm"] = seq([(0, ui_tap(0.7, 1.0)), (0.075, ui_tap(0.55, 0.8))])           # 박(나무 딱딱이) 두 번
+    s["deny"] = mix(drum(150, 100, 0.16, 0.035, 0.6, 120, 900, 0.7), ui_tap(0.25, 0.6))  # 둔탁한 퉁
     s["clay"] = mix(drum(140, 70, 0.25, 0.06, 0.4, 100, 900), fft_filter(noise(0.12), 200, 1200) * np.exp(-tt(0.12) / 0.03) * 0.5)  # 흙덩이 철퍽
     s["kiln_load"] = mix(drum(110, 80, 0.4, 0.1, 0.2, 80, 600, 0.7), whoosh(0.5, 300, 900, 0.4))
     s["fire"] = mix(whoosh(1.4, 180, 1400, 1.0, 0.6), crackle(1.4, 60, 0.6))                # 불 지피기
@@ -503,7 +512,7 @@ def sfx_all():
     s["win"] = reverb(seq([(0, janggu("deong", 0.8))] + [(i * 0.13, pluck(note(s2, D4, PYEONG), 0.8, 0.9, 1.2)) for i, s2 in enumerate([0, 2, 4, 5, 7])] + [(0.65, chime(1174.7, 1.5, 0.6)), (0.65, flute(587.3, 1.2, 0.6))]), 1.5, 0.3)
     s["lose"] = reverb(seq([(0, gong(73.4, 3.0, 0.8))] + [(0.1 + i * 0.25, pluck(note(s2, 329.63, GYEMYEON), 1.0, 0.8, 0.7, -0.01)) for i, s2 in enumerate([4, 3, 1, 0])]), 1.8, 0.3)
     s["chapter_clear"] = reverb(seq([(0, gong(146.8, 3.0, 0.8)), (0, janggu("deong", 1.0)), (0.3, janggu("deong", 0.8))] + [(0.3 + i * 0.1, chime(note(i + 5, D4, PYEONG), 1.6, 0.7)) for i in range(8)]), 1.8, 0.3)
-    s["pause"] = pluck(440, 0.4, 0.6, 0.8)
+    s["pause"] = mix(whoosh(0.28, 900, 2600, 0.5, 0.8), ui_tap(0.4, 0.8))  # 한지 넘기는 소리 + 나무 톡 (예전 440Hz 뜯기)
     return s
 
 

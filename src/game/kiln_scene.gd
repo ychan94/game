@@ -456,7 +456,7 @@ func _draw_kiln_up() -> void:
 	text(Vector2(20, 336), "최고 단계!" if lv >= PD.KILN_LEVELS.size() else ("바치면 Lv %d %s!" % [lv + 1, PD.KILN_LEVELS[lv]["name"]] if nx.x + gain >= nx.y else "다음 단계까지 정성 %d" % (nx.y - nx.x - gain)), UI["gold"] if lv < PD.KILN_LEVELS.size() and nx.x + gain >= nx.y else UI["muted"])
 	# 오른쪽: 대기실 병사 (약한 병사부터) — 눌러서 고르기, 휠·▲▼로 넘겨 보기
 	var list: Array = _sac_list()
-	panel(Rect2(312, 56, 322, 300), "대기실 병사 %d명 — 눌러서 고르기" % list.size())
+	panel(Rect2(312, 56, 322, 300), "대기실 병사 %d명" % list.size())
 	hover_sid = -1
 	var rows_all: int = (list.size() + SAC_COLS - 1) / SAC_COLS
 	sac_row = clampi(sac_row, 0, maxi(0, rows_all - SAC_ROWS))
@@ -928,11 +928,12 @@ func _physics_process(_d: float) -> void:
 				shake = maxf(shake, 9.0)
 			if end_t < 56:
 				pass
-			elif run.stage_mode and run.last_lost and clicked("retry"):
+			elif run.stage_mode and run.can_start_night() and (clicked("continue") or pressed(KEY_ENTER) or pressed(KEY_KP_ENTER)):
+				# 이어서: 다음 스테이지(지면 같은 스테이지)를 바로 배치 화면으로
 				battle = null
 				selected = -1
 				_save_run()
-				_open_stages()   # 진 스테이지를 다시 (지도에서 바로 고른 채로)
+				_open_deploy()
 			elif pressed(KEY_ENTER) or pressed(KEY_KP_ENTER) or clicked("next"):
 				if run.state == "prep":
 					state = "prep"
@@ -1205,10 +1206,13 @@ func _prep_input() -> void:
 # ---------------- 스테이지 지도 (2026-12-02) ----------------
 var stage_ch := 1                 # 지도에서 보는 챕터
 var stage_pick := Vector2i(1, 1)  # 고른 스테이지
+var show_factions := false        # 배치 화면: 진영 시너지 펼침
+var stage_detail := false          # 스테이지를 눌러 자세히 보는 중
 
 func _open_stages() -> void:
 	stage_pick = Vector2i(run.chapter, run.night)
 	stage_ch = run.chapter
+	stage_detail = false
 	state = "stages"
 
 
@@ -1225,10 +1229,15 @@ func _stages_input() -> void:
 				if run.stage_unlocked(c, n):
 					stage_pick = Vector2i(c, n)
 					break
+	var hit_node := false
 	for n in range(1, PD.KILN_NIGHTS + 1):
 		if clicked("stn_%d" % n) and run.stage_unlocked(stage_ch, n):
+			hit_node = true
+			# 누르면 그 스테이지를 고르고 자세히 · 같은 곳을 다시 누르면 닫기
+			stage_detail = not (stage_detail and stage_pick == Vector2i(stage_ch, n))
 			stage_pick = Vector2i(stage_ch, n)
-			sfx("click")
+	if not hit_node and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _mouse_prev and stage_detail:
+		stage_detail = false   # 다른 곳을 누르면 닫는다
 	if pressed(KEY_LEFT) and run.stage_unlocked(stage_pick.x, stage_pick.y - 1):
 		stage_pick.y -= 1
 	if pressed(KEY_RIGHT) and run.stage_unlocked(stage_pick.x, stage_pick.y + 1):
@@ -1286,7 +1295,7 @@ func _draw_stages() -> void:
 		var clr: bool = run.is_cleared(stage_ch, n)
 		var boss: bool = n == PD.KILN_NIGHTS
 		var picked: bool = stage_pick == Vector2i(stage_ch, n)
-		var rad: float = 22.0 if boss else 17.0
+		var rad: float = 30.0 if boss else 17.0
 		if open2:
 			buttons.append({"rect": Rect2(p - Vector2(rad, rad), Vector2(rad, rad) * 2.0), "id": "stn_%d" % n})
 		if open2 and not clr:
@@ -1296,7 +1305,7 @@ func _draw_stages() -> void:
 		var mname: String = "stage_node_lock" if not open2 else ("stage_node_boss" if boss else "stage_node")
 		var mtx := tex("ui/" + mname)
 		if mtx != null:
-			var ms: Vector2 = mtx.get_size()
+			var ms: Vector2 = mtx.get_size() * (1.1 if boss else 1.0) * (1.5 if boss and not open2 else 1.0)
 			draw_texture_rect(mtx, Rect2(p - ms / 2.0, ms), false, Color.WHITE if (clr or not open2 or boss) else Color(0.85, 0.9, 0.88))
 		else:
 			var face: Color = (Color("8a2a24") if boss else Color("3a2e26")) if open2 else Color("24202a")
@@ -1305,7 +1314,7 @@ func _draw_stages() -> void:
 		if picked:
 			var rtx := tex("ui/stage_node_ring")
 			if rtx != null:
-				var rs: Vector2 = rtx.get_size() * (1.3 if boss else 1.0)
+				var rs: Vector2 = rtx.get_size() * (1.42 if boss else 1.0)
 				draw_texture_rect(rtx, Rect2(p - rs / 2.0, rs), false)
 			else:
 				draw_arc(p, rad + 4.0, 0, TAU, 36, Color(1, 1, 1, 0.95), 2.0)
@@ -1314,42 +1323,87 @@ func _draw_stages() -> void:
 				draw_rect(Rect2(p + Vector2(-5, -2), Vector2(10, 8)), Color("6b6478"))
 				draw_arc(p + Vector2(0, -2), 4.0, PI, TAU, 10, Color("6b6478"), 2.0)
 		elif boss:
+			# 대장 (2026-12-02 "보스 스테이지가 너무 이상해"): 붉은 메달 안쪽 둥근 창에 대장 얼굴이 꼭 맞게 (밖으로 삐져나오지 않게)
 			var bk: String = ci["boss"]
-			if tex("enemy/" + bk) != null:
-				draw_sprite("enemy/" + bk, p + Vector2(0, -2), 0.9)
-			else:
-				text(p + Vector2(-20, 6), "대장", C["text"], 14, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
+			var btx := tex("enemy/" + bk)
+			draw_circle(p + Vector2(0, 1), 20.0, Color("1a0a0a"))
+			if btx != null:
+				var bs: float = 34.0 / maxf(btx.get_width(), btx.get_height())
+				var bsz: Vector2 = btx.get_size() * bs
+				draw_texture_rect(btx, Rect2(p + Vector2(-bsz.x / 2.0, -bsz.y / 2.0 + 2.0), bsz), false)
+			draw_arc(p + Vector2(0, 1), 20.0, 0, TAU, 32, Color("d9a441"), 1.5)
 		else:
-			# 청자 위 먹 숫자 (그림이 없으면 예전 색)
-			text(p + Vector2(-20, 7), "%d" % n, Color("10201a") if tex("ui/stage_node") != null else (C["text"] if not clr else UI["gold"]), 18, 40.0, HORIZONTAL_ALIGNMENT_CENTER)
+			# 청자 메달에 새긴 숫자 (2026-12-02 "숫자 폰트가 따로 노는 느낌"): 제목 글꼴 + 아래 밝은 줄·위 어두운 줄로 음각
+			var ns := "%d" % n
+			var nw2: float = font_head.get_string_size(ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+			var np2: Vector2 = (p + Vector2(-nw2 / 2.0, 8)).round()
+			draw_string(font_head, np2 + Vector2(0, 1), ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("d8f4e4"))
+			draw_string(font_head, np2, ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("1e3a30"))
 		# 별 (깬 곳)
 		if clr:
 			var st: int = run.stage_stars(stage_ch, n)
 			for i in 3:
-				var sp := p + Vector2((i - 1) * 9.0, rad + 9.0)
+				var sp := p + Vector2((i - 1) * 9.0, rad + (30.0 if boss else 9.0))
 				if i < st:
 					_draw_stars(sp, 1)
 				else:
 					draw_circle(sp, 2.0, Color("4a3e2a"))
-		text(p + Vector2(-40, -rad - 6), "대장" if boss else ("밤 %d" % n), UI["muted"] if open2 else Color("5a5466"), 11, 80.0, HORIZONTAL_ALIGNMENT_CENTER)
-	# 고른 스테이지 정보
-	var ir := Rect2(8, 302, 410, 40)
-	rrect(ir, UI["deep"])
-	rline(ir, UI["bronze"])
+		if boss:
+			# 메달 아래 한지 이름표: 대장 이름 (잠겼으면 '대장')
+			var bname: String = PD.ENEMIES[ci["boss"]]["name"] if open2 else "대장"
+			var bw: float = font.get_string_size(bname, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
+			var br2 := Rect2(p + Vector2(-bw / 2.0, rad + 4.0), Vector2(bw, 17))
+			if not nine("name_tag_9", br2, 6):
+				rrect(br2, UI["lacquer"])
+			text(br2.position + Vector2(0, 13), bname, Color("2a1a14") if open2 else Color("6b6478"), 12, bw, HORIZONTAL_ALIGNMENT_CENTER)
+	# 아래: 고른 스테이지 이름 + 출전 (2026-12-02 "보상 설명·적 그림·맨 밑 설명은 안 적어도 돼" → 자세한 건 눌렀을 때 카드로)
 	var sc: int = stage_pick.x
 	var sn: int = stage_pick.y
-	var repeat: bool = run.is_cleared(sc, sn)
+	var ir := Rect2(8, 304, 410, 40)
+	if not nine("chip_slot_9", ir, 8):
+		rrect(ir, UI["deep"])
 	var head := "스테이지 %d-%d" % [sc, sn] + ("  ·  대장 %s" % PD.ENEMIES[PD.CHAPTERS[sc - 1]["boss"]]["name"] if sn == PD.KILN_NIGHTS else "")
-	text(Vector2(18, 318), head, UI["gold"], 14)
-	text(Vector2(18, 336), "이미 깬 곳 — 보상 절반" if repeat else "처음 — 보상 모두 · 별 3개면 불씨", C["good"] if not repeat else UI["muted"], 11)
-	# 나오는 적 (그림)
+	draw_string(font_head, Vector2(22, 331), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI["gold"])
+	text(Vector2(300, 329), "눌러서 자세히", UI["muted"], 11, 108.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	button(Rect2(426, 304, 206, 40), "출전 → 배치  (Enter)", "stage_go", UI["gold"], run.can_start_night(), true)
+	if stage_detail:
+		_draw_stage_detail(sc, sn)
+
+
+## 스테이지를 누르면: 밤 이름 · 가장 좋은 별 · 나오는 적(그림+이름) · 보상
+func _draw_stage_detail(sc: int, sn: int) -> void:
+	var p: Vector2 = _stage_node_pos(sn)
+	var boss: bool = sn == PD.KILN_NIGHTS
 	var ks: Array = PD.chapter_enemies(sc)
-	for i in mini(ks.size(), 6):
-		var ep := Vector2(250 + i * 28, 334)
-		if tex("enemy/" + ks[i]) != null:
-			draw_sprite("enemy/" + ks[i], ep, 0.7)
-	button(Rect2(426, 302, 206, 40), "출전 → 배치  (Enter)", "stage_go", UI["gold"], run.can_start_night(), true)
-	text(Vector2(8, 360), "깬 스테이지는 언제든 다시 할 수 있습니다. 지면 판이 끝나지 않고 그 스테이지를 다시 하면 됩니다.", UI["muted"], 11, 624.0, HORIZONTAL_ALIGNMENT_CENTER)
+	if boss:
+		ks = [PD.CHAPTERS[sc - 1]["boss"]] + ks
+	ks = ks.slice(0, 6)
+	var w: float = maxf(180.0, 20.0 + ks.size() * 52.0)
+	var h := 118.0
+	# 지도 안에서 스테이지 옆에 (오른쪽이 모자라면 왼쪽) — 위 탭·아래 띠를 가리지 않게
+	var x: float = p.x + 34.0 if p.x + 34.0 + w <= 628.0 else p.x - 34.0 - w
+	var y: float = clampf(p.y - h / 2.0, 98.0, 292.0 - h)
+	var r := Rect2(x, y, w, h)
+	panel(r, "대장의 밤" if boss else "밤 %d" % sn)
+	# 별 기록
+	var st: int = run.stage_stars(sc, sn)
+	for i in 3:
+		var sp := Vector2(r.end.x - 40 + i * 12, r.position.y + 14)
+		if i < st:
+			_draw_stars(sp, 1)
+		else:
+			draw_circle(sp, 2.5, Color("4a3e2a"))
+	text(r.position + Vector2(12, 22), "나오는 적", UI["muted"], 11)
+	for i in ks.size():
+		var cell := Rect2(r.position.x + 14 + i * 52, r.position.y + 28, 40, 40)
+		if not nine("chip_slot_9", cell, 8):
+			rrect(cell, UI["deep"])
+		var k: String = ks[i]
+		if tex("enemy/" + k) != null:
+			draw_sprite("enemy/" + k, cell.get_center() + Vector2(0, 2), 0.9 if not (k in PD.BOSSES) else 0.7)
+		text(Vector2(cell.position.x - 6, cell.end.y + 11), fit(PD.ENEMIES[k]["name"], 52.0), C["text"], 9, 52.0, HORIZONTAL_ALIGNMENT_CENTER)
+	var repeat: bool = run.is_cleared(sc, sn)
+	text(r.position + Vector2(12, h - 10), "다시 하기 — 보상 절반" if repeat else "처음 깨면 보상 모두 · 별 3개면 불씨", UI["muted"] if repeat else C["good"], 11)
 
 
 ## 배치 화면 열기: 전장에 병사를 미리 세워 두고 끌어서 옮긴다 (전투는 아직 안 돈다)
@@ -1409,6 +1463,8 @@ func _deploy_input() -> void:
 	elif not down and mouse_was and drag_id < 0 and not buttons.any(func(b): return b["rect"].has_point(get_local_mouse_position())):
 		tip_sid = -1
 	mouse_was = down
+	if clicked("fac_toggle"):
+		show_factions = not show_factions
 	if clicked("auto"):
 		for sd in run.army:
 			run.set_home(sd["id"], null)
@@ -1937,16 +1993,7 @@ func _draw() -> void:
 	draw_fx()
 
 
-## 시작 화면: 살짝 움직이는 소개 배경 (밤 · 마을 · 가마 · 행군하는 병사 · 다가오는 도깨비) + 소개 문장
-const INTRO := [
-	"밤마다 도깨비 떼가 마을을 덮친다.",
-	"가마에서 빚어 구운 도자기 병사가 마을을 지킨다.",
-	"불을 세게 올리면 요변이 — 운이 좋으면 신화가 나온다.",
-	"같은 병사 셋을 합쳐 별을 올리고, 진영을 맞춰라.",
-	"다섯 밤을 버티면 다음 챕터로.",
-]
-
-
+## 시작 화면: 살짝 움직이는 소개 배경 (밤 · 마을 · 가마 · 행군하는 병사 · 다가오는 도깨비)
 func _draw_title() -> void:
 	# 표지 그림 (Codex, 지시서 10): 세 겹(먼 하늘·산 / 마을·가마 언덕 / 앞쪽 병사들)이 있으면 천천히 서로 다르게 흐른다
 	var far := tex("ui/title_far")
@@ -2055,28 +2102,14 @@ func _draw_title_front(marchers := true) -> void:
 		for oo in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 3)]:
 			draw_string(font_bold, Vector2(320 - w / 2.0, 104).round() + oo, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("1a1208"))
 		draw_string(font_bold, Vector2(320 - w / 2.0, 104).round(), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, UI["gold"])
-	var sub := "도자기 병사로 마을을 지키는 로그라이트 디펜스"
-	text(Vector2(320 - font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0, 124), sub, Color("e8dcc0"))
-	# 버튼
+	# (2026-12-02 "제목 밑에 설명은 안 적어도 돼") 부제 뺌 · 버튼 셋은 같은 크기로
 	_draw_lord_badge(Rect2(8, 8, 170, 44), true)
-	button(Rect2(240, 142, 160, 30), "게임 시작  (Enter)", "start", UI["gold"], true, true)
-	button(Rect2(240, 177, 160, 24), "랭킹", "to_records", UI["gold"])
-	button(Rect2(240, 205, 160, 24), "환경설정", "to_settings", UI["gold"])
+	button(Rect2(240, 136, 160, 28), "게임 시작  (Enter)", "start", UI["gold"], true, true)
+	button(Rect2(240, 170, 160, 28), "랭킹", "to_records", UI["gold"])
+	button(Rect2(240, 204, 160, 28), "환경설정", "to_settings", UI["gold"])
 	if PD.DEMO:
 		text(Vector2(0, 396), "DEMO v%s" % PD.VERSION, Color(0.9, 0.85, 0.7, 0.55), 12, 632.0, HORIZONTAL_ALIGNMENT_RIGHT)
-	# 소개 문장 (4초마다 바뀌며 스며듦)
-	var idx: int = (t / 240) % INTRO.size()
-	var ph2: float = fmod(t, 240.0) / 240.0
-	var al: float = minf(1.0, minf(ph2 * 6.0, (1.0 - ph2) * 6.0))
-	var line: String = INTRO[idx]
-	var lw: float = font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	if tex("ui/title_front") != null:
-		# 표지 그림이 있으면 아래는 병사들 자리 → 소개 문장은 불씨 칩 아래, 마을 지붕 위에 옅은 띠로
-		draw_rect(Rect2(320 - lw / 2.0 - 14, 240, lw + 28, 20), Color(0, 0, 0, 0.5 * al))
-		text(Vector2(320 - lw / 2.0, 254), line, Color(0.95, 0.9, 0.8, al))
-	else:
-		draw_rect(Rect2(0, 352, 640, 30), Color(0, 0, 0, 0.45))
-		text(Vector2(320 - lw / 2.0, 372), line, Color(0.95, 0.9, 0.8, al))
+	# (2026-12-02 "환경 설정 밑에도 설명 지우고") 소개 문장 뺌
 
 
 func _draw_meta() -> void:
@@ -2228,7 +2261,7 @@ func _draw_topbar(title := "", back := false) -> void:
 	# (2026-12-02 "아이콘만 있어 무엇인지 모른다") 칩마다 작은 이름 + 숫자. 흙이 모자라면 붉게, 파편이 다 모이면 금빛으로 반짝
 	var chip_name := {"ticket": "뽑기권", "clay": "흙", "pearl": "진주", "shard": "파편"}
 	for i in chips.size():
-		var r := Rect2(cx0 + i * 58, 13, 54, 26)
+		var r := Rect2(cx0 + i * 58, 11, 54, 30)   # 홈 테두리 안에 이름·숫자가 들어가게 (2026-12-02 "칸을 벗어난")
 		var col2: Color = chips[i][2]
 		if chips[i][0] == "clay" and run.clay < PD.CLAY_DRAW:
 			col2 = C["danger"].lightened(0.2)
@@ -2241,10 +2274,10 @@ func _draw_topbar(title := "", back := false) -> void:
 			rline(r, UI["bronze"])
 		if full:
 			rline(r, Color(1.0, 0.85, 0.35, 0.6 + 0.4 * sin(t * 0.18)))
-		medal(r.position + Vector2(11, 13))
-		draw_icon(chips[i][0], r.position + Vector2(4, 6), 1.0)
-		text(r.position + Vector2(20, 10), chip_name[chips[i][0]], UI["muted"], 9)
-		draw_string(font_bold, (r.position + Vector2(20, 22)).round(), fit(chips[i][1], 32.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col2)
+		medal(r.position + Vector2(12, 15))
+		draw_icon(chips[i][0], r.position + Vector2(5, 8), 1.0)
+		text(r.position + Vector2(22, 13), chip_name[chips[i][0]], UI["muted"], 9)
+		draw_string(font_bold, (r.position + Vector2(22, 25)).round(), fit(chips[i][1], 28.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col2)
 		if r.has_point(get_local_mouse_position()):
 			hover_chip = chips[i][0]
 	button(Rect2(600, 15, 26, 22), "?", "help", UI["gold"])
@@ -2322,8 +2355,8 @@ func _draw_army_grid(origin: Vector2, title: String) -> void:
 		var nm: String = fit(PD.ROLE_NAME_KILN[s["role"]] + ("(전)" if s.get("promo", "") != "" else ""), cw - 4.0)
 		var nw: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		# 이름은 등급 색을 밝게 (어두운 카드 위 보라·파랑이 안 읽혀서) + 별은 카드 안쪽으로 (테두리에 걸쳐 잘리지 않게)
-		text(Vector2(x + (cw - nw) / 2.0, y + ch - 14), nm, rc.lightened(0.35))
-		_draw_stars(Vector2(x + cw / 2.0, y + ch - 7), s["star"])
+		text(Vector2(x + (cw - nw) / 2.0, y + ch - 17), nm, rc.lightened(0.35))
+		_draw_stars(Vector2(x + cw / 2.0, y + ch - 9), s["star"], true)
 		if queued:
 			rrect(r, Color(0.05, 0.03, 0.02, 0.65))
 			text(Vector2(x + 13, y + ch * 0.55), "가마 안", C["fire"].lightened(0.3))
@@ -2350,18 +2383,18 @@ func _draw_prep() -> void:
 		var ng: int = run.merge_groups().size()
 		var np: int = _promo_ready().size()
 		# (2026-12-02) 글이 잘리지 않게 짧게 + 표시 뜻 · 오른쪽 '편성'과 겹치던 버튼, 쓸 수 없는 '전직 0' 은 뺐다 → 할 수 있을 때만 알림
-		text(Vector2(16, 322), "병사를 누르면 정보", UI["muted"])
-		_draw_merge_pips(Vector2(30, 332), 2, 3)
-		text(Vector2(38, 336), "같은 병사 셋 → 별+1", UI["muted"], 9)
-		_draw_yobyeon_seal(Vector2(152, 331), 0.8)
-		text(Vector2(160, 336), "요변", UI["muted"], 9)
+		# 표시 뜻 한 줄 (띠 안에, 2026-12-02 "칸을 벗어난")
+		_draw_merge_pips(Vector2(30, 323), 2, 3)
+		text(Vector2(38, 327), "같은 병사 셋 → 별+1", UI["muted"], 11)
+		_draw_yobyeon_seal(Vector2(150, 323), 0.8)
+		text(Vector2(158, 327), "요변", UI["muted"], 11)
 		if ng > 0:
 			_ready_chip(Rect2(200, 312, 100, 22), "합치기 %d" % ng, "rd_merge", true)
 		if np > 0:
 			_ready_chip(Rect2(304, 312, 100, 22), "전직 %d" % np, "rd_promo", true)
 	else:
 		var gcol: Color = GRADE_COL[PD.ROLE_GRADE[sel["role"]]]
-		text(Vector2(16, 320), fit("%s ★%d · %s" % [sel["name"], sel["star"], PD.TIER_NAME_KILN[sel["tier"]]], 176.0), gcol)
+		text(Vector2(16, 320), fit("%s ★%d%s" % [sel["name"], sel["star"], " · 요변" if sel["tier"] == "legend" else ""], 176.0), gcol)
 		var mp2: Vector2i = run.merge_progress(sel)
 		text(Vector2(16, 334), fit("같은 병사 ★%d %d/%d → ★%d" % [sel["star"], mini(mp2.x, mp2.y), mp2.y, sel["star"] + 1] if sel["star"] < PD.MAX_STAR else "별 최고 ★5", 176.0), UI["muted"])
 		var bx := 196.0
@@ -2429,7 +2462,10 @@ func _draw_prep() -> void:
 			# 칸이 크면 무엇이 필요한지·무엇을 하는지도
 			text(Vector2(426, 260), fit(PD.COMBOS[cid]["name"], 200.0), ctone, 16)
 			text(Vector2(426, 278), fit(PD.combo_need_text(cid), 200.0), UI["muted"], 11)
-			text(Vector2(426, 294), fit(PD.combo_dmg_text(cid), 200.0), UI["muted"], 11)
+			# 효과는 '+' 앞뒤로 두 줄 (한 줄이면 칸을 넘어 잘렸다)
+			var dmg_parts: PackedStringArray = PD.combo_dmg_text(cid).split(" + ")
+			for di in mini(dmg_parts.size(), 2):
+				text(Vector2(426, 293 + di * 13), fit(("+ " if di > 0 else "") + dmg_parts[di], 200.0), UI["muted"], 11)
 		else:
 			text(Vector2(426, 314), fit(PD.COMBOS[cid]["name"], 120.0), ctone)
 		var ok: bool = run.combo_ready(cid)
@@ -2502,7 +2538,7 @@ func _draw_gacha_tables() -> void:
 		text(Vector2(428, y), fit(" · ".join(PD.grade_roles(g).map(func(r2): return PD.ROLE_NAME_KILN[r2])), 200.0), C["text"] if g != "common" else UI["muted"])
 		y += 16.0
 	# 천장
-	panel(Rect2(344, 184, 290, 96), "천장 — 운이 나빠도 반드시")
+	panel(Rect2(344, 184, 290, 96), "천장")
 	var pg: String = run.pity_grade()
 	var yy := 204.0
 	for g2 in ["rare", "hero", "legendary"]:
@@ -2668,7 +2704,7 @@ func draw_unit_tip(sd: Dictionary, pos: Vector2) -> void:
 	_draw_stars(Vector2(pos.x + w - 32.0, y - 4.0), sd["star"])
 	y += 15.0
 	var fd: Dictionary = PD.FACTIONS[f]
-	text(Vector2(x, y), fit("%s · %s · %s %d/%d종%s" % [PD.GRADE_NAME[g], PD.TIER_NAME_KILN[sd["tier"]], fd["name"], fc[f], fd["tiers"][-1], (" · %d단계" % (fl[f] + 1)) if fl[f] >= 0 else ""], w - 16.0), C["dim"])
+	text(Vector2(x, y), fit("%s%s · %s %d/%d종%s" % [PD.GRADE_NAME[g], " · 요변" if sd["tier"] == "legend" else "", fd["name"], fc[f], fd["tiers"][-1], (" · %d단계" % (fl[f] + 1)) if fl[f] >= 0 else ""], w - 16.0), C["dim"])
 	y += 16.0
 	text(Vector2(x, y), "♥ %d" % st["hp"] + ("  (+%d)" % st["shield"] if st["shield"] > 0 else ""), Color("ff8a8a"))
 	text(Vector2(x + 112, y), "공격 %d" % st["atk"], Color("ffd36a"))
@@ -2776,7 +2812,11 @@ func _draw_deploy() -> void:
 		text(Vector2(10, 40), fit("챕터 %d · 밤 %d · %s" % [run.chapter, run.night, aff], 430.0), Color("ffd27a"))
 	else:
 		text(Vector2(10, 40), "챕터 %d · 밤 %d — 전장 어디든 끌어다 둘 수 있습니다" % [run.chapter, run.night], C["dim"])
-	_draw_factions(Vector2(452, 74))
+	# (2026-12-02 "진영 시너지는 아이콘으로 만들어서 보고 싶을 때 볼 수 있게") 버튼 하나 → 누르면 펼침
+	var on_n: int = run.faction_levels().values().filter(func(v): return v >= 0).size()
+	button(Rect2(520, 10, 112, 24), "진영 시너지 %d %s" % [on_n, "▲" if show_factions else "▼"], "fac_toggle", UI["gold"], true, show_factions)
+	if show_factions:
+		_draw_factions(Vector2(446, 60))
 	if tip_sid >= 0 and drag_id < 0:
 		_draw_tip_for_unit()
 	button(Rect2(10, 344, 140, 30), "자동 배치", "auto", C["dim"])
@@ -2790,8 +2830,7 @@ func _draw_factions(pos: Vector2) -> void:
 	var fl: Dictionary = run.faction_levels()
 	var w := 182.0
 	var rows: Array = PD.FACTIONS.keys()
-	panel(Rect2(pos - Vector2(6, 20), Vector2(w + 12, 26 + rows.size() * 30)))
-	text(pos + Vector2(0, -4), "진영 시너지", C["accent"])
+	panel(Rect2(pos - Vector2(12, 8), Vector2(w + 24, 22 + rows.size() * 30)), "진영 시너지")   # 글이 테두리에 붙지 않게 안쪽 여백
 	var hover := ""
 	for i in rows.size():
 		var f: String = rows[i]
@@ -2822,12 +2861,24 @@ func _draw_factions(pos: Vector2) -> void:
 			text(tr.position + Vector2(8, 46 + k * 14), "%d종  %s" % [fd2["tiers"][k], fd2["desc"] % roundi(fd2["vals"][k] * 100.0)], C["text"] if lit2 else C["dim"])
 
 
-func _draw_stars(c: Vector2, n: int) -> void:
-	var w := 7.0
+## 별 (2026-12-02 "병사 밑에 별이 이상하게 보여"): 테 없는 납작한 별 → 검은 테 + 금빛 + 위 밝은 점, 카드에서는 작은 받침 위에
+const STAR_PTS := [Vector2(0, -4), Vector2(1.2, -1.3), Vector2(4, -1.2), Vector2(1.8, 0.8), Vector2(2.6, 4), Vector2(0, 2.2), Vector2(-2.6, 4), Vector2(-1.8, 0.8), Vector2(-4, -1.2), Vector2(-1.2, -1.3)]
+
+func _draw_stars(c: Vector2, n: int, plate := false) -> void:
+	var w := 8.0
+	if plate and n > 0:
+		var pw: float = n * w + 6.0
+		rrect(Rect2(c - Vector2(pw / 2.0, 5), Vector2(pw, 10)), Color(0.04, 0.03, 0.05, 0.85))
 	for i in n:
 		var p := c + Vector2((i - (n - 1) / 2.0) * w, 0)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -3.5), p + Vector2(1, -1), p + Vector2(3.5, -1), p + Vector2(1.5, 0.8),
-			p + Vector2(2.2, 3.5), p + Vector2(0, 2), p + Vector2(-2.2, 3.5), p + Vector2(-1.5, 0.8), p + Vector2(-3.5, -1), p + Vector2(-1, -1)]), C["accent"])
+		var outline := PackedVector2Array()
+		var body := PackedVector2Array()
+		for q in STAR_PTS:
+			outline.append(p + q * 1.3)
+			body.append(p + q)
+		draw_colored_polygon(outline, Color("2a1808"))
+		draw_colored_polygon(body, Color("f0b830"))
+		draw_rect(Rect2(p + Vector2(-1, -2), Vector2(1, 1)), Color("fff0a0"))
 
 
 func _equip_effect(it: Dictionary) -> String:
@@ -3097,15 +3148,19 @@ func _draw_night_end() -> void:
 			rline(br, UI["gold"] if i == 0 else UI["bronze"])
 			draw_icon(items[i][0], br.position + Vector2(9, 9), 2.0)
 			if items[i][2] > 1:
-				text(br.position + Vector2(26, 42), "×%d" % items[i][2], C["text"])
+				# 개수는 칸 안 오른쪽 아래 (두 자리면 칸을 넘던 것 — 2026-12-02)
+				var cnt := "×%d" % items[i][2]
+				var cw2: float = font_bold.get_string_size(cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				draw_rect(Rect2(br.end - Vector2(cw2 + 5, 13), Vector2(cw2 + 4, 12)), Color(0.04, 0.03, 0.05, 0.85))
+				draw_string(font_bold, (br.end - Vector2(cw2 + 3, 3)).round(), cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, C["text"])
 			var nm: String = fit(items[i][1], w - 4.0)
 			text(Vector2(cx - font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0, py + 164), nm, C["text"])
 	if end_t >= 56:
-		if run.stage_mode and lost:
-			button(Rect2(160, py + 184, 150, 30), "로비로  (Enter)", "next", UI["gold"], true, true)
-			button(Rect2(330, py + 184, 150, 30), "다시 도전", "retry", UI["gold"])
-		elif run.stage_mode:
-			button(Rect2(220, py + 184, 200, 30), "로비로  (Enter)", "next", UI["gold"], true, true)
+		if run.stage_mode:
+			# (2026-12-02 "이어서 하고 싶으면 바로 진행 가능하도록") 이기면 다음 스테이지, 지면 같은 스테이지를 바로 배치로
+			var go_lab: String = ("다시 도전 %d-%d" % [run.chapter, run.night]) if lost else ("이어서 %d-%d  (Enter)" % [run.chapter, run.night])
+			button(Rect2(160, py + 184, 150, 30), "로비로", "next", UI["gold"])
+			button(Rect2(330, py + 184, 150, 30), go_lab, "continue", UI["gold"], run.can_start_night(), true)
 		elif run.state == "prep":
 			button(Rect2(220, py + 184, 200, 30), "다음 챕터로  (Enter)" if run.chapter_cleared else "다음 아침  (Enter)", "next", UI["gold"], true, true)
 		else:
@@ -3421,15 +3476,14 @@ func _draw_card(r: Dictionary, p: Vector2, age: int) -> void:
 	draw_set_transform(p, 0.0, Vector2(sc, sc))
 	var rect := Rect2(-58, -62, 116, 124)
 	rrect(Rect2(rect.position + Vector2(0, 3), rect.size), Color(0, 0, 0, 0.45))
-	if not card_box(rect, Color.WHITE.lerp(gc, 0.55)):
+	# (2026-12-02 "아직도 요변이랑 상품이란 폰트가 남아있어") 품질 글자 대신: 요변은 금테 카드 + 낙관, 상품·보통은 표시 없음
+	var big_legend: bool = r["tier"] == "legend" and nine("card_yobyeon_9", rect, 8)
+	if not big_legend and not card_box(rect, Color.WHITE.lerp(gc, 0.55)):
 		rrect(rect, UI["lacquer"])
 		rline(rect, gc)
 	text(Vector2(-50, -44), PD.GRADE_NAME[g], gc)
-	var tier_label: String = PD.TIER_NAME_KILN[r["tier"]]
-	if r.get("refire", false):
-		tier_label = ("%s→%s" % [PD.TIER_NAME_KILN[r["before"]], PD.TIER_NAME_KILN[r["tier"]]]) if r["before"] != r["tier"] else "그대로"
-	var tc: Color = C["accent"] if r["tier"] == "legend" else C["text"] if r["tier"] == "fine" else UI["muted"]
-	text(Vector2(-50, -44), tier_label, tc, 12, 100.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	if r["tier"] == "legend":
+		_draw_yobyeon_seal(Vector2(42, -46), 1.0)
 	# 둥근 도자 받침 (유약 색 테)
 	var ec: Color = C[r["element"]]
 	draw_set_transform(p + Vector2(0, 27) * sc, 0.0, Vector2(sc, sc * 0.3))
@@ -3440,7 +3494,7 @@ func _draw_card(r: Dictionary, p: Vector2, age: int) -> void:
 	draw_set_transform(Vector2.ZERO)
 	draw_ally_shape(p + Vector2(0, -1) * sc, r["role"], r["element"], r["tier"], 2.0 * sc)
 	draw_set_transform(p, 0.0, Vector2(sc, sc))
-	text(Vector2(-58, 52), fit(r["name"], 106.0), gc, 12, 116.0, HORIZONTAL_ALIGNMENT_CENTER)
+	text(Vector2(-58, 49), fit(r["name"], 106.0), gc, 12, 116.0, HORIZONTAL_ALIGNMENT_CENTER)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -3455,11 +3509,12 @@ func _draw_card_small(r: Dictionary, p: Vector2, age: int) -> void:
 	draw_set_transform(p, 0.0, Vector2(sc, sc))
 	var rect := Rect2(-29, -42, 58, 84)
 	rrect(Rect2(rect.position + Vector2(0, 2), rect.size), Color(0, 0, 0, 0.45))
-	if not card_box(rect, Color.WHITE.lerp(gc, 0.55)):
+	var sm_legend: bool = r["tier"] == "legend" and nine("card_yobyeon_9", rect, 8)
+	if not sm_legend and not card_box(rect, Color.WHITE.lerp(gc, 0.55)):
 		rrect(rect, UI["lacquer"])
 		rline(rect, gc)
-	if r["tier"] != "normal":
-		text(Vector2(-27, -28), PD.TIER_NAME_KILN[r["tier"]], C["accent"] if r["tier"] == "legend" else C["text"], 12, 54.0, HORIZONTAL_ALIGNMENT_CENTER)
+	if r["tier"] == "legend":
+		_draw_yobyeon_seal(Vector2(-19, -32), 0.8)   # 요변: 글자 대신 낙관 (상품은 표시 없음)
 	var ec: Color = C[r["element"]]
 	draw_set_transform(p + Vector2(0, 17) * sc, 0.0, Vector2(sc, sc * 0.3))
 	draw_circle(Vector2.ZERO, 18.0, ec.darkened(0.35))
@@ -3467,7 +3522,7 @@ func _draw_card_small(r: Dictionary, p: Vector2, age: int) -> void:
 	draw_set_transform(Vector2.ZERO)
 	draw_ally_shape(p + Vector2(0, 2) * sc, r["role"], r["element"], r["tier"], 1.25 * sc)
 	draw_set_transform(p, 0.0, Vector2(sc, sc))
-	text(Vector2(-29, 36), fit(PD.ROLE_NAME_KILN[r["role"]], 56.0), gc, 12, 58.0, HORIZONTAL_ALIGNMENT_CENTER)
+	text(Vector2(-29, 33), fit(PD.ROLE_NAME_KILN[r["role"]], 56.0), gc, 12, 58.0, HORIZONTAL_ALIGNMENT_CENTER)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -3826,7 +3881,7 @@ func _draw_mini(r: Rect2, s: Dictionary, picked: bool, id: String, pick_col := C
 	if s["tier"] == "legend":
 		glow(self, r.get_center(), 22.0, Color(1.0, 0.95, 0.8, 0.14))
 	draw_ally_shape(Vector2(r.get_center().x, r.position.y + 25), s["role"], s["element"], s["tier"], 1.0, false, s["star"], s.get("promo", "") != "")
-	_draw_stars(Vector2(r.get_center().x, r.end.y - 4), s["star"])
+	_draw_stars(Vector2(r.get_center().x, r.end.y - 8), s["star"], true)
 	if s["tier"] == "legend":
 		_draw_yobyeon_seal(r.position + Vector2(8, 8), 0.8)
 	if state == "barracks":

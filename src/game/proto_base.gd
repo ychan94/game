@@ -447,6 +447,15 @@ func draw_background(ci: CanvasItem) -> void:
 		bf = tex("field/battlefield")
 	if bf != null:
 		ci.draw_texture_rect(bf, Rect2(o, Vector2(640, 260)), false)
+		# (2026-12-02 "검은 배경이 화면을 침범") 전장 위·아래 빈 띠도 땅으로: 가장자리를 거울처럼 뒤집어 잇고 어둡게
+		var ts: Vector2 = bf.get_size()
+		var ky: float = ts.y / 260.0
+		var top_h: float = o.y
+		var bot_h: float = VIEW.y - (o.y + 260.0)
+		if top_h > 0.0:
+			ci.draw_texture_rect_region(bf, Rect2(Vector2(o.x, o.y), Vector2(640, -top_h)), Rect2(0, 0, ts.x, top_h * ky), Color(0.62, 0.62, 0.68))
+		if bot_h > 0.0:
+			ci.draw_texture_rect_region(bf, Rect2(Vector2(o.x, o.y + 260.0 + bot_h), Vector2(640, -bot_h)), Rect2(0, ts.y - bot_h * ky, ts.x, bot_h * ky), Color(0.62, 0.62, 0.68))
 	else:
 		if ground_tex == null:
 			ground_tex = _make_ground()
@@ -505,7 +514,10 @@ func draw_front(ci: CanvasItem) -> void:
 		glow(ci, o + Vector2(fx_x, 245 - i * 8), 120.0, Color(0.75, 0.82, 0.95, 0.06), 0.25)
 	ci.draw_rect(Rect2(o, Vector2(640, 260)), CH_NIGHT.get(bg_chapter, CH_NIGHT[1]))   # 챕터마다 밤 색감
 	_draw_weather(ci, o)
-	ci.draw_texture_rect(vignette_tex, Rect2(o + Vector2(-40, -30), Vector2(720, 320)), false)
+	# 가장자리 어둡게: 전장만이 아니라 화면 전체에 (전장 위아래에 검은 띠가 생기던 것 — 2026-12-02)
+	ci.draw_rect(Rect2(Vector2(o.x, 0), Vector2(640, o.y)), CH_NIGHT.get(bg_chapter, CH_NIGHT[1]))
+	ci.draw_rect(Rect2(Vector2(o.x, o.y + 260.0), Vector2(640, VIEW.y - o.y - 260.0)), CH_NIGHT.get(bg_chapter, CH_NIGHT[1]))
+	ci.draw_texture_rect(vignette_tex, Rect2(Vector2(-40, -30), Vector2(720, 460)), false, Color(1, 1, 1, 0.8))
 
 
 ## 빛층에 더하는 것: 마을 등불, 반딧불
@@ -2355,6 +2367,9 @@ func _skill_fx(e: Dictionary) -> void:
 			rings.append({"pos": tp + Vector2(0, -8), "r0": 4.0, "r1": 26.0 if heavy else 18.0, "t": 0, "life": 9, "color": Color(1.0, 0.95, 0.85)})
 			burst(tp + FIELD_OFFSET + Vector2(0, -10), col.lightened(0.3), 6, 2.6, 2.0)
 	# 돕는 스킬: 도움을 받은 병사마다 작은 빛기둥 (무엇이 걸렸는지 보이게)
+	var help_lab: String = HELP_LABEL.get(role, "")
+	if help_lab != "" and not e.get("helped", []).is_empty():
+		floats.append({"pos": p + FIELD_OFFSET + Vector2(-26, -46), "text": help_lab, "color": col.lightened(0.4), "size": 12, "t": 50, "life": 50})
 	for hp2 in e.get("helped", []).slice(0, 8):
 		rings.append({"pos": hp2 + Vector2(0, -6), "r0": 16.0, "r1": 4.0, "t": 0, "life": 12, "color": col})
 		light(hp2, 18.0, Color(col.r, col.g, col.b, 0.5), 12)
@@ -3225,27 +3240,33 @@ func _draw_ally_in_battle(u, base: Vector2) -> void:
 	draw_rect(Rect2(bp, Vector2(28 * hk, 4)), hcol)
 	if u.shield_hp > 0.0:
 		draw_rect(Rect2(bp, Vector2(28 * clampf(u.shield_hp / u.max_hp, 0.0, 1.0), 1)), Color(0.7, 0.9, 1.0))
-	# 상태 표시 (빛 대신): 보호막 = 체력 바 위 하늘색 줄(위) · 공격력↑ 주황 ▲ · 방패 벽 회색 ◆ · 요변 금빛 ◆
-	var mx: float = bp.x + 30.0
+	# 상태 표시 (2026-12-02 "버프가 표시되어 있는 것 같은데, 이걸로는 뭔지도 몰라"):
+	# 뜻 모를 점·세모 대신 머리 위에 한 글자 표찰 — 공(공격력↑) 빠(공격 속도↑) 방(방패 벽) 막(보호막) / 느(느려짐) 독 불 · 기절은 도는 별
+	# 요변 금빛 ◆ 는 뺐다 (요변은 로비 카드에서 보인다)
+	var tags: Array = []
 	if u.buff_t > 0:
-		draw_colored_polygon(PackedVector2Array([Vector2(mx, bp.y + 4), Vector2(mx + 5, bp.y + 4), Vector2(mx + 2.5, bp.y - 1)]), Color(1.0, 0.6, 0.25))
-		mx += 6.0
+		tags.append(["공", Color(1.0, 0.6, 0.25)])
+	if u.haste_t > 0:
+		tags.append(["빠", Color(1.0, 0.85, 0.35)])
 	if u.guard_t > 0:
-		draw_colored_polygon(PackedVector2Array([Vector2(mx + 2.5, bp.y - 1), Vector2(mx + 5, bp.y + 1.5), Vector2(mx + 2.5, bp.y + 4), Vector2(mx, bp.y + 1.5)]), Color(0.85, 0.85, 0.75))
-		mx += 6.0
-	# 적이 건 것 (2026-12-01 챕터 적): 느려짐 하늘색 · 독 초록 · 불화살 주황 · 기절 별
+		tags.append(["방", Color(0.85, 0.85, 0.75)])
+	if u.shield_hp > 0.0:
+		tags.append(["막", Color(0.6, 0.85, 1.0)])
 	if u.slow_t > 0:
-		draw_circle(Vector2(mx + 2.5, bp.y + 2), 2.5, Color(0.55, 0.85, 1.0))
-		mx += 6.0
+		tags.append(["느", Color(0.55, 0.75, 1.0)])
 	if u.dot_t > 0:
-		draw_circle(Vector2(mx + 2.5, bp.y + 2), 2.5, Color(1.0, 0.55, 0.2) if u.burn_t > 0 else Color(0.55, 0.95, 0.3))
-		mx += 6.0
+		tags.append(["불" if u.burn_t > 0 else "독", Color(1.0, 0.45, 0.25) if u.burn_t > 0 else Color(0.55, 0.95, 0.3)])
+	var tx0: float = u.pos.x - (tags.size() * 11.0 - 1.0) / 2.0
+	for ti in tags.size():
+		var tr2 := Rect2(Vector2(tx0 + ti * 11.0, u.pos.y - 40.0), Vector2(10, 10))
+		draw_rect(tr2.grow(1), Color(0.04, 0.03, 0.05, 0.9))
+		draw_rect(tr2, Color(tags[ti][1].r * 0.35, tags[ti][1].g * 0.35, tags[ti][1].b * 0.35))
+		draw_rect(tr2, tags[ti][1], false, 1.0)
+		draw_string(font_bold, (tr2.position + Vector2(1, 8.5)).round(), tags[ti][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, tags[ti][1].lightened(0.3))
 	if u.stun_t > 0:
 		for k2 in 3:
 			var a2 := t * 0.15 + k2 * 2.1
 			draw_rect(Rect2(u.pos + Vector2(cos(a2) * 7.0, -30 + sin(a2) * 2.0) - Vector2.ONE, Vector2(2, 2)), C["accent"])
-	if u.tier == "legend":
-		draw_colored_polygon(PackedVector2Array([Vector2(mx + 2.5, bp.y - 1), Vector2(mx + 5, bp.y + 1.5), Vector2(mx + 2.5, bp.y + 4), Vector2(mx, bp.y + 1.5)]), UI["gold"])
 	if not u.skills.is_empty():
 		var full: float = D_SKILL_CD(u)
 		var k2: float = clampf(1.0 - float(u.skill_t[0]) / full, 0.0, 1.0)
@@ -3404,6 +3425,10 @@ const ENEMY_HEAL_FX := {"tree_spirit": "enemy_heal_tree", "marsh_shaman": "enemy
 const ENEMY_PROJ_KEY := {"foxfire": "foxfire", "spit": "spit", "icicle": "icicle", "fire_arrow": "fire_arrow", "rock": "rock"}
 
 
+## 돕는 스킬이 걸렸을 때 쓴 병사 머리 위에 뜨는 말 (2026-12-02 버프가 무엇인지 보이게)
+const HELP_LABEL := {"shield": "방패 벽 · 받는 피해↓", "general": "진군의 북 · 공격력↑", "healer": "큰 굿 · 회복", "hyeonmu": "등딱지 · 보호막"}
+
+
 ## 한 대가 무거운 스킬: 더 오래 멈칫하고 더 크게 흔들린다
 const SKILL_HEAVY := ["spear", "axe", "slinger", "cavalry", "baekho", "sniper", "cannon", "cheoyong", "haetae", "dragon", "jujak"]
 
@@ -3543,15 +3568,15 @@ func _enemy_fx(e: Dictionary) -> void:
 func draw_battle_hud(title: String) -> void:
 	# (2026-12-01 "정보를 다 알려주려고 ... 복잡하고 눈에 들어오지 않아") 위 띠는 세 가지만: 어디 · 마을 · 남은 적
 	draw_string(font_bold, Vector2(12, 26), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["accent"])
+	# 마을 체력: 위 가운데 띠 대신 마을(집들) 바로 위에 (2026-12-02 "그냥 집 위에 보이도록")
 	var vk: float = clampf(battle.village_hp / PD.VILLAGE_HP, 0.0, 1.0)
-	var bar := Rect2(220, 16, 200, 12)
-	draw_rect(bar.grow(2), Color(0.05, 0.03, 0.05, 0.9))
+	var bar := Rect2(FIELD_OFFSET + Vector2(10, 6), Vector2(84, 7))
+	draw_rect(bar.grow(2), Color(0.05, 0.03, 0.05, 0.85))
 	draw_rect(bar, Color("3a2430"))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * vk, bar.size.y)), C["good"] if vk > 0.5 else C["accent"] if vk > 0.25 else C["danger"])
-	draw_string(font_bold, Vector2(bar.position.x, bar.position.y + 10), "마을", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.85))
-	draw_string(font_bold, Vector2(bar.end.x - 34, bar.position.y + 10), "%d%%" % roundi(vk * 100.0), HORIZONTAL_ALIGNMENT_RIGHT, 30, 11, Color(1, 1, 1, 0.85))
+	draw_string(font_bold, bar.position + Vector2(0, -4), "마을 %d%%" % roundi(vk * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.9))
 	var left: int = battle.spawn_queue.size()
-	draw_string(font_bold, Vector2(432, 26), "적 %d" % (left + battle._count("enemy")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["text"])
+	draw_string(font_bold, Vector2(330, 26), "남은 적 %d" % (left + battle._count("enemy")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C["text"])
 	_draw_synergy_cooldowns()
 	# 대장 체력: 화면 아래 큰 바 (이름 + 깎이는 꼬리)
 	for u in battle.units:
@@ -3599,16 +3624,18 @@ func _draw_synergy_cooldowns() -> void:
 	buttons.append({"rect": r, "id": "combo_go"})
 	if ok:
 		glow(self, r.get_center(), 70.0, Color(col.r, col.g, col.b, 0.18 + 0.1 * sin(t * 0.2)))
-	rrect(r, Color(0.08, 0.06, 0.1, 0.95) if not ok else col.darkened(0.55))
-	rline(r, col if ok else Color("4a4458"))
+	# (2026-12-02 "합동 기술 폰트도 이상하게") 나무 판 + 왼쪽 그림 칸 + 제목 글꼴 이름 · 아래 작은 상태
+	if not nine("btn_sub_9" if ok else "btn_off_9", r, 8):
+		rrect(r, Color(0.08, 0.06, 0.1, 0.95) if not ok else col.darkened(0.55))
+		rline(r, col if ok else Color("4a4458"))
 	if has_method("draw_combo_icon"):
-		call("draw_combo_icon", battle.combo_id, r.position + Vector2(20, 20), 26.0)
-	draw_string(font_bold, r.position + Vector2(38, 17), fit(c["name"], 90.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col if ok else Color("8a8494"))
+		call("draw_combo_icon", battle.combo_id, r.position + Vector2(7, 7), 26.0)
+	draw_string(font_head, (r.position + Vector2(40, 21)).round(), fit(c["name"], 80.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, col if ok else Color("8a8494"))
 	var st: String = "누르거나 Q" if ok else ("이번 밤 다 씀" if battle.combo_left <= 0 else "병사 부족")
-	draw_string(font_bold, r.position + Vector2(38, 33), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI["gold"] if ok else Color("8a8494"))
+	draw_string(font, (r.position + Vector2(40, 34)).round(), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI["gold"] if ok else Color("8a8494"))
 	for k in battle.combo_left + battle.stats["synergies"]:
 		var on: bool = k < battle.combo_left
-		draw_circle(r.position + Vector2(r.size.x - 34 + k * 12, 29), 4.0, col if on else Color("3a3346"))
+		draw_circle(r.position + Vector2(r.size.x - 30 + k * 10, 31), 3.5, col if on else Color("3a3346"))
 
 
 func draw_result(win: bool, retry: String) -> void:

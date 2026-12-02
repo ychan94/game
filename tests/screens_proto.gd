@@ -193,6 +193,14 @@ func _all() -> void:
 	k._open_stages()
 	k.stage_pick = Vector2i(2, 3)
 	await _snap("p05s_kiln_stages")
+	k.stage_detail = true
+	await _snap("p05s2_kiln_stage_detail")
+	# 대장 스테이지가 열린 지도 (챕터 1 다 깸 → 1-6 고름)
+	k.stage_ch = 1
+	k.stage_pick = Vector2i(1, 6)
+	k.stage_detail = false
+	await _snap("p05s3_kiln_stage_boss")
+	k.stage_detail = false
 	k.state = "prep"
 	run.stage_mode = was_mode
 	run.cleared = was_cleared
